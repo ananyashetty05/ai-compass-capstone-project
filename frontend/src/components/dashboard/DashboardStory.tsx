@@ -102,7 +102,7 @@ export function DashboardStory() {
         const tf = `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`;
         dotRef.current?.setAttribute('transform', tf);
         // comet tail: a bright segment ending at the node, stretching with scroll speed
-        const tail = Math.min(pos, 90 + vel * 520);
+        const tail = Math.min(pos, 70 + vel * 220);
         const tp = tailPathRef.current;
         if (tp) { tp.style.strokeDasharray = `${tail} ${len + 400}`; tp.style.strokeDashoffset = `${tail - pos}`; }
         // waypoints light up as the node passes them

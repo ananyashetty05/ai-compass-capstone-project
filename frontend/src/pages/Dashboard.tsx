@@ -9,7 +9,6 @@ import type { Kpi } from '../components/dashboard/KpiRow';
 import { ReadinessBar } from '../components/dashboard/ReadinessBar';
 import { HistoryInsights } from '../components/dashboard/HistoryInsights';
 import { WelcomeInsights } from '../components/dashboard/WelcomeInsights';
-import { RegistryCard } from '../components/dashboard/RegistryCard';
 import { summariseModels, timeAgo, topBlockReason } from '../components/dashboard/insights';
 import { ButtonLink } from '../components/ui/Button';
 import { Status } from '../components/ui/Badge';
@@ -97,7 +96,7 @@ export function Dashboard() {
   const activity = useAsync((signal) => getRegistryActivity(signal), []);
   const history = useAsync(() => fetchRoutingHistory(), []);
 
-  const summary = models.data ? summariseModels(models.data) : null;
+  const summary = models.data ? summariseModels(models.data, 'pool') : null;
   const highlights = (summary?.inference ?? []).slice().sort((a, b) => a.fallback_priority - b.fallback_priority).slice(0, 4);
   const healthSummary = health ? summariseHealth(health) : null;
   const topBlock = summary ? topBlockReason(summary.inference) : null;
@@ -122,7 +121,7 @@ export function Dashboard() {
     {
       id: 'eligible', label: 'Comparison-ready', icon: KpiIcons.routing, loading: models.isInitialLoad,
       value: summary?.eligible ?? null, of: summary && summary.eligible !== null ? summary.inference.length : null,
-      detail: summary?.eligible !== null && summary ? (topBlock ? `${topBlock.count} blocked: ${topBlock.label}` : `${summary.executable} can be run with current credentials`) : 'This registry does not report eligibility per model',
+      detail: summary?.eligible !== null && summary ? (topBlock ? `${topBlock.count} blocked: ${topBlock.label}` : summary.executable > 0 ? `${summary.executable} can be run with current credentials` : 'Compared from published metadata — no credential needed') : 'This registry does not report eligibility per model',
     },
     {
       id: 'providers', label: 'Providers ready', icon: KpiIcons.providers, loading: isChecking && !health,
@@ -258,11 +257,8 @@ export function Dashboard() {
 
       {summary ? (
         <div className="cx-grid cx-grid--2 dash-eco">
-          <div className="dash-eco-stack">
-            <ProviderDistribution summary={summary} />
-            <CapabilityOverview summary={summary} />
-          </div>
-          <RegistryCard status={registry.data} error={registry.error?.message ?? null} loading={registry.isInitialLoad} onRetry={registry.reload} />
+          <ProviderDistribution summary={summary} />
+          <CapabilityOverview summary={summary} />
         </div>
       ) : models.error ? (
         <ErrorState title="Model ecosystem unavailable" message={models.error.message} hint={models.error.hint} compact onRetry={models.reload} />
@@ -283,8 +279,8 @@ export function Dashboard() {
         ) : highlights.length === 0 ? (
           <EmptyState
             icon={<Database />}
-            title="No inference models registered"
-            description="The registry returned no API models to highlight."
+            title="No models registered"
+            description="The registry returned no entries to highlight."
             align="start"
             action={<ButtonLink to="/models" variant="secondary" size="sm">Open model pool</ButtonLink>}
           />

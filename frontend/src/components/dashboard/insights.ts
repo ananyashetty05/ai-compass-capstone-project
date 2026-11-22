@@ -22,8 +22,12 @@ export interface ModelSummary {
   modalities: { name: string; count: number }[];
 }
 
-export function summariseModels(models: ModelInfo[]): ModelSummary {
-  const inference = models.filter(isInference);
+/**
+ * `scope: 'inference'` counts API models only (default). `scope: 'pool'` counts every entry in the active pool — the same
+ * population `/models/pool-stats` reports as `pool_total` — so the dashboard agrees with the Model Pool page.
+ */
+export function summariseModels(models: ModelInfo[], scope: 'inference' | 'pool' = 'inference'): ModelSummary {
+  const inference = scope === 'pool' ? models : models.filter(isInference);
   const byProvider = new Map<string, { total: number; active: number }>();
   const caps = new Map<string, number>();
   const mods = new Map<string, number>();

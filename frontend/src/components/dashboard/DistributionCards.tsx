@@ -42,7 +42,7 @@ export function ProviderDistribution({ summary }: { summary: ModelSummary }) {
           {showAll ? 'Show fewer providers' : `Show ${hidden} more provider${hidden === 1 ? '' : 's'}`}
         </button>
       ) : null}
-      <p className="cx-note">Counts are API inference models from the registry.</p>
+      <p className="cx-note">Counts cover every entry in the active model pool.</p>
     </Reveal>
   );
 }

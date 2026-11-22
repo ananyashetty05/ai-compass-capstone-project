@@ -487,21 +487,21 @@ li:first-child > .cp-group { margin-top: 4px; }
 .dsty-grid { position: absolute; inset: -40px 0; opacity: .5; background-image: radial-gradient(color-mix(in srgb, var(--color-text-primary) 12%, transparent) 1px, transparent 1px); background-size: 32px 32px;
   background-position: 0 calc(var(--y) * -.35px); mask-image: radial-gradient(90% 80% at 50% 40%, #000, transparent 85%); -webkit-mask-image: radial-gradient(90% 80% at 50% 40%, #000, transparent 85%); }
 .dsty-route { position: absolute; inset: 0; overflow: visible; }
-.dsty-route-base { stroke: color-mix(in srgb, var(--sc1) 45%, transparent); stroke-width: 1.6; stroke-dasharray: 2 10; stroke-linecap: round; opacity: .7; animation: dsty-flow 1.6s linear infinite; }
+.dsty-route-base { stroke: color-mix(in srgb, var(--sc1) 40%, transparent); stroke-width: 1.4; stroke-dasharray: 2 10; stroke-linecap: round; opacity: .26; animation: dsty-flow 3.2s linear infinite; }
 @keyframes dsty-flow { to { stroke-dashoffset: -24; } }
-.dsty-route-glow { stroke: url(#dsty-grad); stroke-width: 16; stroke-linecap: round; opacity: calc(.10 + var(--v, 0) * .22); stroke-dashoffset: 99999; }
-.dsty-route-trail { stroke: url(#dsty-grad); stroke-width: 3.2; stroke-linecap: round; opacity: calc(.78 + var(--v, 0) * .22); stroke-dashoffset: 99999; }
+.dsty-route-glow { stroke: url(#dsty-grad); stroke-width: 14; stroke-linecap: round; opacity: calc(.06 + var(--v, 0) * .08); stroke-dashoffset: 99999; }
+.dsty-route-trail { stroke: url(#dsty-grad); stroke-width: 2.6; stroke-linecap: round; opacity: calc(.24 + var(--v, 0) * .05); stroke-dashoffset: 99999; }
 .dsty-wp { opacity: .9; }
 .dsty-wp-ring { fill: none; stroke: color-mix(in srgb, var(--sc1) 55%, transparent); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; transform: scale(.6); opacity: 0; transition: transform .6s cubic-bezier(.34, 1.56, .64, 1), opacity .4s; }
 .dsty-wp-core { fill: var(--color-bg, #0b0d12); stroke: color-mix(in srgb, var(--color-text-muted) 60%, transparent); stroke-width: 2; transition: fill .3s, stroke .3s; }
 .dsty-wp[data-on] .dsty-wp-ring { transform: scale(1); opacity: 1; }
 .dsty-wp[data-on] .dsty-wp-core { fill: var(--sc1); stroke: #fff; }
-.dsty-comet { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: visible; mix-blend-mode: screen; --sc1: #5b9bff; }
-.dsty-comet-tail { stroke: #8fb8ff; stroke-width: 3.5; stroke-linecap: round; opacity: .6; }
-.dsty-dot { fill: #fff; filter: drop-shadow(0 0 6px #9ec2ff); }
-.dsty-dot-halo { fill: rgb(91 155 255 / 22%); transform-box: fill-box; transform-origin: center; transform: scale(calc(1 + var(--v, 0) * 1.1)); }
-.dsty-dot-pulse { fill: none; stroke: rgb(143 184 255 / 70%); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; animation: dsty-pulse 2.2s cubic-bezier(.22, 1, .36, 1) infinite; }
-@keyframes dsty-pulse { from { transform: scale(.7); opacity: .9; } to { transform: scale(3.2); opacity: 0; } }
+.dsty-comet { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: visible; opacity: .65; }
+.dsty-comet-tail { stroke: color-mix(in srgb, #8fb8ff 80%, transparent); stroke-width: 3; stroke-linecap: round; opacity: .5; }
+.dsty-dot { fill: #dbe8ff; opacity: .6; }
+.dsty-dot-halo { fill: rgb(91 155 255 / 14%); transform-box: fill-box; transform-origin: center; transform: scale(calc(1 + var(--v, 0) * .5)); }
+.dsty-dot-pulse { fill: none; stroke: rgb(143 184 255 / 40%); stroke-width: 1.2; transform-box: fill-box; transform-origin: center; animation: dsty-pulse 3.6s cubic-bezier(.22, 1, .36, 1) infinite; }
+@keyframes dsty-pulse { from { transform: scale(.7); opacity: .6; } to { transform: scale(2.6); opacity: 0; } }
 
 .dsty-rail { position: fixed; right: clamp(8px, 1.1vw, 18px); top: 50%; transform: translateY(-50%); z-index: 5; display: grid; gap: 14px; justify-items: center; padding: 14px 6px; }
 .dsty-rail-line { position: absolute; top: 14px; bottom: 14px; left: 50%; width: 2px; margin-left: -1px; border-radius: 2px; background: color-mix(in srgb, var(--color-border) 80%, transparent); overflow: hidden; }
@@ -522,3 +522,8 @@ li:first-child > .cp-group { margin-top: 4px; }
 :root[data-reduced-motion='true'] .dsty-layer, :root[data-reduced-motion='true'] :is(.dsty-rail-dot, .dsty-rail-tip) { transition: none; }
 /* A finished page-enter animation must not keep a transform, or the fixed scroll-story layer is trapped inside the page box. */
 .app-shell .app-page-transition:has(.dsty-layer) { animation-fill-mode: backwards; }
+
+/* Scroll-story path stays strictly behind the content: dashboard cards are opaque so it only shows in the gaps. */
+.dashboard-redesign { --cx-card-bg: var(--color-surface); }
+.dashboard-redesign .dash-welcome { background-color: var(--color-surface); }
+.dsty-comet { opacity: .5; }
