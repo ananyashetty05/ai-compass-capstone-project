@@ -1,13 +1,12 @@
 /**
  * Motion layer for the signed-in application (never mounted on the landing or auth pages).
  *
- *  - ScrollProgress: a thin reading-progress bar under the top navigation (one rAF-throttled scroll listener).
  *  - BackToTop: appears after a screenful of scrolling and glides back up.
  *  - useAutoReveal: staggered, one-shot entrance for the main blocks of every page without editing each page. It only ever
  *    animates opacity/transform, skips anything already handled by <Reveal>, skips big virtualised grids, never leaves content
  *    hidden (timer fallback), and does nothing for reduced-motion users.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { scrollToTop } from '../../utils/scroll';
 
@@ -93,25 +92,6 @@ export function useAutoReveal(pathname: string): void {
       void batch;
     };
   }, [pathname]);
-}
-
-export function ScrollProgress() {
-  const bar = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-      if (bar.current) { bar.current.style.transform = `scaleX(${p})`; bar.current.dataset.on = p > 0.002 ? 'true' : 'false'; }
-    };
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); if (raf) cancelAnimationFrame(raf); };
-  }, []);
-  return <div className="mo-progress" ref={bar} aria-hidden="true" data-on="false" />;
 }
 
 export function BackToTop() {

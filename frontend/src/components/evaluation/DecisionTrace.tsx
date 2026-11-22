@@ -497,42 +497,43 @@ function WhySection({ e }: { e: EngineResult }) {
             </details>
           ) : null}
         </Card>
-        <Card id="xai-alt-title" title="Suggested alternatives" sub="Ranks 2 to 4 of the same ranking, and where they fell short.">
-          {alts.length ? (
-            <div className="xai-table-wrap xai-flush">
-              <table className="xai-table xai-compact">
-                <thead><tr><th>#</th><th>Model</th><th className="num">Score</th><th className="num">Gap</th></tr></thead>
-                <tbody>
-                  {alts.map((c) => (
-                    <tr key={c.model_id}>
-                      <td className="rank">{c.rank}</td>
-                      <td><strong>{c.model_name}</strong><small>{reasonFor(c.model_id) ?? c.provider}</small></td>
-                      <td className="num score"><strong>{fmt(c.robust_score)}</strong></td>
-                      <td className="num">{top ? fmt(c.robust_score - top.robust_score, 3) : '—'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : <p className="xai-muted">Only one model satisfied the constraints, so there was nothing to compare it against.</p>}
+        <div className="xai-col">
+          <Card id="xai-alt-title" title="Suggested alternatives" sub="Ranks 2 to 4 of the same ranking, and where they fell short.">
+            {alts.length ? (
+              <div className="xai-table-wrap xai-flush">
+                <table className="xai-table xai-compact">
+                  <thead><tr><th>#</th><th>Model</th><th className="num">Score</th><th className="num">Gap</th></tr></thead>
+                  <tbody>
+                    {alts.map((c) => (
+                      <tr key={c.model_id}>
+                        <td className="rank">{c.rank}</td>
+                        <td><strong>{c.model_name}</strong><small>{reasonFor(c.model_id) ?? c.provider}</small></td>
+                        <td className="num score"><strong>{fmt(c.robust_score)}</strong></td>
+                        <td className="num">{top ? fmt(c.robust_score - top.robust_score, 3) : '—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : <p className="xai-muted">Only one model satisfied the constraints, so there was nothing to compare it against.</p>}
+          </Card>
+        <Card id="xai-cf-title" title="What would change the answer" sub="Each scenario re-runs the real filtering and scoring with one input changed. These are recomputed, not estimated.">
+          {cfs.length ? (
+            <ul className="xai-cf">
+              {cfs.map((c) => (
+                <li key={c.scenario} data-changed={c.changed}>
+                  <span className="xai-cf-tag">{SCENARIO_SHORT[c.changed_input] ?? c.changed_input}</span>
+                  <p className="xai-cf-s">{c.scenario}</p>
+                  <span className="xai-cf-out" data-changed={c.changed}>{c.changed ? 'Different winner' : 'Same winner'}</span>
+                  <strong>{c.winner.model_name}</strong>
+                  <small>{c.changed ? `${c.winner.model_name} would be chosen instead.` : 'The selected model still wins.'}</small>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="xai-muted">No counterfactual could be computed for this run.</p>}
         </Card>
+        </div>
       </div>
-
-      <Card id="xai-cf-title" title="What would change the answer" sub="Each scenario re-runs the real filtering and scoring with one input changed. These are recomputed, not estimated.">
-        {cfs.length ? (
-          <ul className="xai-cf">
-            {cfs.map((c) => (
-              <li key={c.scenario} data-changed={c.changed}>
-                <span className="xai-cf-tag">{SCENARIO_SHORT[c.changed_input] ?? c.changed_input}</span>
-                <p className="xai-cf-s">{c.scenario}</p>
-                <span className="xai-cf-out" data-changed={c.changed}>{c.changed ? 'Different winner' : 'Same winner'}</span>
-                <strong>{c.winner.model_name}</strong>
-                <small>{c.changed ? `${c.winner.model_name} would be chosen instead.` : 'The selected model still wins.'}</small>
-              </li>
-            ))}
-          </ul>
-        ) : <p className="xai-muted">No counterfactual could be computed for this run.</p>}
-      </Card>
     </>
   );
 }

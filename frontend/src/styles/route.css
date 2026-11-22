@@ -187,7 +187,7 @@
 .cp-input em { color: var(--color-text-muted); font-style: normal; font-size: var(--font-size-sm); font-weight: 500; }
 
 .cp-toggles { display: flex; flex-wrap: wrap; gap: 6px; }
-.cp-pill { display: inline-flex; align-items: center; gap: 6px; height: 2rem; padding: 0 12px; border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-text-secondary); font: inherit; font-size: var(--font-size-xs); font-weight: 550; text-transform: capitalize; cursor: pointer; transition: all 160ms ease; }
+.cp-pill { display: inline-flex; align-items: center; gap: 6px; height: 2rem; padding: 0 12px; border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-text-secondary); font: inherit; font-size: var(--font-size-xs); font-weight: 550; text-transform: capitalize; cursor: pointer; transition-property: background-color, border-color, color, opacity, box-shadow, transform; transition-duration: 160ms; transition-timing-function: ease; }
 .cp-pill small { padding: 0 6px; border-radius: var(--radius-pill); background: var(--color-surface-muted); color: var(--color-text-muted); font-size: calc(0.68rem * var(--font-scale, 1)); font-weight: 650; }
 .cp-pill:hover:not(:disabled) { border-color: var(--color-border-strong); color: var(--color-text-primary); }
 .cp-pill[aria-pressed='true'] { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-text-on-primary); }

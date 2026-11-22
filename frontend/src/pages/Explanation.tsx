@@ -357,49 +357,88 @@ export function Explanation() {
 
         {/* 5. The arithmetic behind the winner */}
         <div className="split">
-          {selectedScore ? (
+          <div className="xp-col">
+            {selectedScore ? (
+              <Card>
+                <CardHeader
+                  title="Score detail"
+                  compact
+                  description={`The sub-scores and weighted total for ${result.selected_model_name}.`}
+                  icon={<BookOpen />}
+                />
+                <CardBody>
+                  <div className="dimension-list">
+                    <DimensionRow label="Quality" value={selectedScore.quality_score} />
+                    <DimensionRow label="Cost efficiency" value={selectedScore.cost_score} />
+                    <DimensionRow label="Latency" value={selectedScore.latency_score} />
+                    <DimensionRow label="Reliability" value={selectedScore.reliability_score} />
+                    <DimensionRow
+                      label="Risk suitability"
+                      value={selectedScore.risk_score}
+                      description="Higher values indicate greater suitability for the query's risk requirements."
+                    />
+                    <DimensionRow label="Task/capability-fit proxy" value={selectedScore.preference_alignment} description="This score estimates query-to-model task/domain fit; it is not a validated semantic measure of personal preference." />
+                  </div>
+                  <p className="panel-note">
+                    Research limitation: the fit proxy is derived from query characteristics and model capabilities.
+                    It should not be interpreted as a validated measure of individual preference alignment.
+                  </p>
+                  {selectedScore.score_breakdown ? (
+                    <details className="disclosure">
+                      <summary>
+                        <FileSearch aria-hidden="true" />
+                        Full score breakdown
+                      </summary>
+                      <div className="disclosure-body">
+                        <MetadataRow label="Full score breakdown" columns="2">
+                          {Object.entries(selectedScore.score_breakdown).map(([key, value]) => (
+                            <MetadataEntry key={key} label={key.replace(/_/g, ' ')} value={formatPercent(value, 3)} />
+                          ))}
+                        </MetadataRow>
+                      </div>
+                    </details>
+                  ) : null}
+                </CardBody>
+              </Card>
+            ) : null}
+
+          {/* 6. The engine's stated reasons */}
+          {reasons.length > 0 ? (
             <Card>
               <CardHeader
-                title="Score detail"
+                title="Why this model"
                 compact
-                description={`The sub-scores and weighted total for ${result.selected_model_name}.`}
-                icon={<BookOpen />}
+                description="The reasons the router reported for its selection."
               />
               <CardBody>
-                <div className="dimension-list">
-                  <DimensionRow label="Quality" value={selectedScore.quality_score} />
-                  <DimensionRow label="Cost efficiency" value={selectedScore.cost_score} />
-                  <DimensionRow label="Latency" value={selectedScore.latency_score} />
-                  <DimensionRow label="Reliability" value={selectedScore.reliability_score} />
-                  <DimensionRow
-                    label="Risk suitability"
-                    value={selectedScore.risk_score}
-                    description="Higher values indicate greater suitability for the query's risk requirements."
-                  />
-                  <DimensionRow label="Task/capability-fit proxy" value={selectedScore.preference_alignment} description="This score estimates query-to-model task/domain fit; it is not a validated semantic measure of personal preference." />
-                </div>
-                <p className="panel-note">
-                  Research limitation: the fit proxy is derived from query characteristics and model capabilities.
-                  It should not be interpreted as a validated measure of individual preference alignment.
-                </p>
-                {selectedScore.score_breakdown ? (
-                  <details className="disclosure">
-                    <summary>
-                      <FileSearch aria-hidden="true" />
-                      Full score breakdown
-                    </summary>
-                    <div className="disclosure-body">
-                      <MetadataRow label="Full score breakdown" columns="2">
-                        {Object.entries(selectedScore.score_breakdown).map(([key, value]) => (
-                          <MetadataEntry key={key} label={key.replace(/_/g, ' ')} value={formatPercent(value, 3)} />
-                        ))}
-                      </MetadataRow>
-                    </div>
-                  </details>
-                ) : null}
+                <ol className="reason-list">
+                  {reasons.map((reason) => (
+                    <li key={reason}>{reason}</li>
+                  ))}
+                </ol>
               </CardBody>
             </Card>
           ) : null}
+
+          {/* 7. The pipeline, collapsed — reference rather than narrative */}
+          <details className="disclosure">
+            <summary>
+              <Workflow aria-hidden="true" />
+              Pipeline executed
+            </summary>
+            <div className="disclosure-body">
+              <ol className="pipeline pipeline-compact">
+                {PIPELINE_STAGES.map((stage) => (
+                  <li key={stage.id} className="pipeline-step" data-state="done">
+                    <span className="pipeline-marker" aria-hidden="true" />
+                    <span className="pipeline-title">{stage.label}</span>
+                    <span className="pipeline-detail">{stage.detail}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </details>
+          </div>
 
           <Card>
             <CardHeader
@@ -411,7 +450,7 @@ export function Explanation() {
             />
             <CardBody>
               {result.filtered_models.length > 0 ? (
-                <ul className="elimination-list">
+                <ul className="elimination-list" tabIndex={0} aria-label="Eliminated candidates and reasons">
                   {result.filtered_models.map((filtered) => (
                     <li key={filtered.model_id} className="elimination-item">
                       <span className="elimination-model mono">{filtered.model_id}</span>
@@ -429,43 +468,6 @@ export function Explanation() {
             </CardBody>
           </Card>
         </div>
-
-        {/* 6. The engine's stated reasons */}
-        {reasons.length > 0 ? (
-          <Card>
-            <CardHeader
-              title="Why this model"
-              compact
-              description="The reasons the router reported for its selection."
-            />
-            <CardBody>
-              <ol className="reason-list">
-                {reasons.map((reason) => (
-                  <li key={reason}>{reason}</li>
-                ))}
-              </ol>
-            </CardBody>
-          </Card>
-        ) : null}
-
-        {/* 7. The pipeline, collapsed — reference rather than narrative */}
-        <details className="disclosure">
-          <summary>
-            <Workflow aria-hidden="true" />
-            Pipeline executed
-          </summary>
-          <div className="disclosure-body">
-            <ol className="pipeline pipeline-compact">
-              {PIPELINE_STAGES.map((stage) => (
-                <li key={stage.id} className="pipeline-step" data-state="done">
-                  <span className="pipeline-marker" aria-hidden="true" />
-                  <span className="pipeline-title">{stage.label}</span>
-                  <span className="pipeline-detail">{stage.detail}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </details>
 
         <Notice tone="info" title="How to read this">
           Scores are computed from registry metadata, not from live benchmarks. A higher overall score means the model

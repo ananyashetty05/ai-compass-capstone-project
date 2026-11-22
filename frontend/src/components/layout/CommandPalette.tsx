@@ -80,16 +80,16 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
             return (
               <li key={c.id} role="presentation">
                 {header ? <p className="cp-group">{header}</p> : null}
-                <button type="button" id={`cp-${c.id}`} role="option" aria-selected={i === active} data-active={i === active} className="cp-item" onMouseMove={() => setActive(i)} onClick={() => run(c)}>
-                  <c.icon aria-hidden="true" />
+                <button type="button" id={`cp-${c.id}`} role="option" aria-selected={i === active} data-active={i === active} className="cp-item" style={{ ["--i" as string]: Math.min(i, 12) }} onMouseMove={() => setActive(i)} onClick={() => run(c)}>
+                  <span className="cp-ico"><c.icon aria-hidden="true" /></span>
                   <span className="cp-item-text"><strong>{c.label}</strong><small>{c.hint}</small></span>
-                  {i === active ? <CornerDownLeft aria-hidden="true" className="cp-enter" /> : null}
+                  <CornerDownLeft aria-hidden="true" className="cp-enter" />
                 </button>
               </li>
             );
           })}
         </ul>
-        <p className="cp-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>Ctrl</kbd>/<kbd>⌘</kbd><kbd>K</kbd> toggle</span></p>
+        <p className="cp-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>Ctrl</kbd>/<kbd>⌘</kbd><kbd>K</kbd> toggle</span><span className="cp-count" aria-live="polite">{results.length} {results.length === 1 ? 'result' : 'results'}</span></p>
       </div>
     </div>,
     document.body,

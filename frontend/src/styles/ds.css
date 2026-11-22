@@ -82,7 +82,7 @@
 .ds-select-text { display: grid; gap: 2px; min-width: 0; padding-right: 1.25rem; }
 .ds-select-text strong { font-size: var(--font-size-base); font-weight: 600; }
 .ds-select-text small { font-size: var(--font-size-xs); color: var(--color-text-secondary); line-height: 1.35; }
-.ds-select-mark { position: absolute; top: 0.7rem; right: 0.7rem; width: 1rem; height: 1rem; border-radius: 50%; border: 1.5px solid var(--color-border-strong); transition: all var(--ds-t-fast) var(--ds-ease); }
+.ds-select-mark { position: absolute; top: 0.7rem; right: 0.7rem; width: 1rem; height: 1rem; border-radius: 50%; border: 1.5px solid var(--color-border-strong); transition-property: background-color, border-color, color, opacity, box-shadow, transform; transition-duration: var(--ds-t-fast); transition-timing-function: var(--ds-ease); }
 .ds-select-card[data-selected] .ds-select-mark { border-color: var(--color-primary); background: radial-gradient(circle, var(--color-primary) 0 45%, transparent 50%); }
 
 /* ── Data display ────────────────────────────────────────────────── */

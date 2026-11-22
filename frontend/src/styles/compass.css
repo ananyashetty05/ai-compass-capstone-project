@@ -688,7 +688,7 @@
 .po-head-text { flex: 1; min-width: 0; }
 .po-head-text h3 { margin: 0; font-size: var(--font-size-lg); font-weight: 650; letter-spacing: -.01em; }
 .po-head-text p { margin: .2rem 0 0; font-size: var(--font-size-sm); color: var(--color-text-secondary); line-height: 1.5; }
-.po-badge { flex: none; padding: .3rem .8rem; border-radius: 999px; font-size: var(--font-size-xs); font-weight: 600; border: 1px solid var(--color-border); color: var(--color-text-muted); background: var(--color-surface-muted); transition: all var(--duration-base) var(--ease-out); }
+.po-badge { flex: none; padding: .3rem .8rem; border-radius: 999px; font-size: var(--font-size-xs); font-weight: 600; border: 1px solid var(--color-border); color: var(--color-text-muted); background: var(--color-surface-muted); transition-property: background-color, border-color, color, opacity, box-shadow, transform; transition-duration: var(--duration-base); transition-timing-function: var(--ease-out); }
 .po-badge[data-ready='true'] { color: var(--color-primary-text, var(--color-primary)); border-color: var(--color-primary-border); background: var(--color-primary-subtle); }
 
 .po-section { display: grid; gap: .85rem; }
@@ -853,7 +853,7 @@ details.eng-adv > summary:focus-visible { outline: 2px solid var(--color-primary
 
 .rl-steps { display: grid; gap: .6rem; width: min(30rem, 100%); margin: .5rem 0 0; padding: 0; list-style: none; text-align: left; }
 .rl-steps li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .85rem; padding: .7rem .9rem; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--color-surface) 88%, transparent); opacity: .55; animation: rl-rise 520ms var(--ease-out) both; transition: opacity 400ms, border-color 400ms, background 400ms, transform 400ms var(--ease-out), box-shadow 400ms; }
-.rl-step-icon { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 10px; color: var(--color-text-muted); background: var(--color-surface-muted); transition: all 400ms var(--ease-out); }
+.rl-step-icon { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 10px; color: var(--color-text-muted); background: var(--color-surface-muted); transition-property: background-color, border-color, color, opacity, box-shadow, transform; transition-duration: 400ms; transition-timing-function: var(--ease-out); }
 .rl-step-icon svg { width: 1rem; height: 1rem; }
 .rl-step-text { display: grid; gap: 1px; min-width: 0; } .rl-step-text strong { font-size: var(--font-size-sm); font-weight: 600; } .rl-step-text small { font-size: var(--font-size-xs); color: var(--color-text-muted); }
 .rl-step-status { width: .6rem; height: .6rem; border-radius: 50%; background: var(--color-border-strong, var(--color-border)); }
@@ -1051,4 +1051,141 @@ details.eng-adv > summary:focus-visible { outline: 2px solid var(--color-primary
 .pz-main > .pz-card:last-child { align-self: start; }
 
 /* Dashboard: the distribution / coverage cards size to their content rather than stretching to the (much taller) provider-refresh card, which left them mostly empty. Only applies when the three sit side by side. */
-@media (min-width: 1081px) { .cx-grid--3 { align-items: start; } }
+
+
+/* Personalization: the learned-preferences and feedback-history cards share the wide right column beside the priorities card, so nothing sits in dead space. */
+.pz-col { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
+
+/* Dashboard ecosystem row: provider distribution and capability coverage stack in one column beside the (taller) provider-refresh card, so the three cards fill the row evenly instead of two sparse tall boxes. */
+.dash-eco { align-items: stretch; }
+.dash-eco-stack { display: grid; grid-template-rows: auto 1fr; gap: var(--space-4); min-width: 0; }
+.dash-eco > .cx-card { align-self: stretch; }
+@media (min-width: 900px) { .dash-eco { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
+/* Recent routing / registry activity: compact, content-sized cards. */
+.dash-pair .cx-empty, .dash-pair [class*='empty'] { padding-block: var(--space-4); }
+
+/* ── Route Query · Best Match card ─────────────────────────────────── */
+/* Match score is labelled: caption beside the ring says what the number is. */
+.rq-rec-score { display: inline-flex; align-items: center; gap: var(--space-3); flex: none; }
+.rq-rec-score-text { display: grid; gap: 1px; text-align: right; line-height: 1.2; }
+.rq-rec-score-title { font-size: var(--font-size-sm); font-weight: var(--weight-semibold); color: var(--color-text-primary); }
+.rq-rec-score-sub { font-size: var(--font-size-xs); color: var(--color-text-muted); }
+
+/* Primary + copy buttons share one full-width row: equal height, the primary action takes the larger share, so there is no dead space to the right. */
+.rq-rec-cta { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--space-3); margin-top: var(--space-4); }
+.rq-rec-cta > .rq-route-btn, .rq-rec-cta > .rq-clear-btn { width: 100%; min-height: 2.875rem; padding-inline: var(--space-4); border-radius: var(--radius-lg); font-size: var(--font-size-sm); font-weight: var(--weight-semibold); text-align: center; }
+.rq-rec-cta > .rq-hint { grid-column: 1 / -1; }
+.rq-rec-cta > .rq-route-btn:only-child { grid-column: 1 / -1; }
+.rq-rec-cta > .rq-hint + .rq-clear-btn { grid-column: 1 / -1; }
+.rq-rec-cta .rq-clear-btn:hover { border-color: var(--color-primary-border); background: var(--color-surface-hover, var(--color-surface)); }
+
+/* Quick actions now live on the card: two tiles that read as actions, not buried links. */
+.rq-rec-explore { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--color-border-subtle); }
+.rq-rec-explore-link { display: flex; align-items: center; gap: var(--space-3); min-width: 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); color: var(--color-text-primary); text-decoration: none; transition: border-color var(--motion-base, .2s) var(--motion-ease, ease), background-color var(--motion-base, .2s) var(--motion-ease, ease), translate var(--motion-base, .2s) var(--motion-ease, ease); }
+.rq-rec-explore-link:hover { border-color: var(--color-primary-border); background: var(--color-primary-subtle, var(--color-surface-hover, var(--color-surface))); translate: 0 -1px; }
+.rq-rec-explore-link:active { translate: 0 0; }
+.rq-rec-explore-link > svg { flex: none; width: 1rem; height: 1rem; color: var(--color-text-muted); transition: translate var(--motion-base, .2s) var(--motion-ease, ease), color var(--motion-base, .2s); }
+.rq-rec-explore-link:hover > svg { translate: 3px 0; color: var(--color-primary-text, var(--color-primary)); }
+.rq-rec-explore-icon { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; border-radius: var(--radius-md); background: var(--color-primary-subtle, rgba(59, 130, 246, .12)); color: var(--color-primary-text, var(--color-primary)); }
+.rq-rec-explore-icon svg { width: 1.05rem; height: 1.05rem; }
+.rq-rec-explore-text { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.rq-rec-explore-text strong { font-size: var(--font-size-sm); font-weight: var(--weight-semibold); }
+.rq-rec-explore-text small { font-size: var(--font-size-xs); color: var(--color-text-muted); line-height: 1.35; }
+@media (max-width: 720px) {
+  .rq-rec-cta, .rq-rec-explore { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .rq-rec-explore-link, .rq-rec-explore-link > svg { transition: none; } }
+
+/* Full explanation: the score detail, reasons and pipeline stack in the left column beside the long eliminated list, and the list scrolls inside its card instead of stretching the page and leaving dead space. */
+.xp-col { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
+.elimination-list { max-height: 34rem; overflow-y: auto; overscroll-behavior: contain; padding-right: var(--space-1); }
+.elimination-list:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; border-radius: var(--radius-md); }
+
+/* Settings: the Session card fills the column beneath Theme so it ends level with the Accessibility card (no dead space), with its actions centred in the spare height. */
+@media (min-width: 1001px) {
+  #settings-session { align-self: stretch; }
+  #settings-session > * { height: 100%; display: flex; flex-direction: column; }
+  #settings-session .card-body { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+}
+
+/* Profile: the priorities card stretches to the height of the right-hand stack, so the slider block takes the spare height (rows spaced evenly) and the save bar stays anchored at the bottom instead of leaving an empty strip under it. */
+@media (min-width: 901px) {
+  .pf-grid > .pf-card:first-child { display: flex; flex-direction: column; }
+  .pf-grid > .pf-card:first-child .pf-sliders { flex: 1 1 auto; align-content: space-evenly; }
+  /* The card is shorter than the viewport here, so the bar sits in place at the card's foot rather than floating over the last slider. */
+  .pf-grid > .pf-card:first-child .save-bar { position: static; }
+  .pf-grid > .pf-card:first-child .inline-note { order: 1; }
+}
+
+/* ---- Final polish: card sizing + candidates header ---------------- */
+.dash-pair > .cx-card { align-self: start; }
+
+.rq-cand-card > .rq-alts-header {
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+.rq-cand-card > .rq-alts-header svg { flex: none; }
+.rq-cand-card > .rq-alts-header .rq-alts-hint { flex: 1 1 14rem; margin-left: auto; text-align: right; line-height: 1.4; }
+@media (max-width: 640px) {
+  .rq-cand-card > .rq-alts-header .rq-alts-hint { text-align: left; flex-basis: 100%; margin-left: 0; }
+}
+
+/* ---- Brand title: bold, animated, reactive ------------------------ */
+.topnav-brand { border-radius: var(--radius-lg); outline-offset: 4px; }
+.brand { gap: var(--space-3); }
+.brand .brand-mark { width: 2.5rem; height: 2.5rem; transition: transform .35s var(--mo-spring, ease), filter .35s ease; }
+.brand .brand-name {
+  font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.625rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.brand-name-ai, .brand-name-compass { display: inline-block; transition: transform .3s var(--mo-ease, ease), letter-spacing .3s ease; }
+.brand-name-compass {
+  background: linear-gradient(100deg, var(--color-primary) 0%, #7aa8ff 35%, var(--color-primary) 70%);
+  background-size: 220% 100%;
+  background-position: 0% 50%;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+.brand-needle { transform-box: view-box; transform-origin: 32px 32px; transition: transform .7s cubic-bezier(.34, 1.3, .5, 1); }
+
+@media (hover: hover) {
+  .brand:hover .brand-mark { transform: scale(1.08) rotate(-4deg); filter: drop-shadow(0 4px 14px rgb(79 140 255 / 45%)); }
+  .brand:hover .brand-needle { transform: rotate(360deg); }
+  .brand:hover .brand-name-ai { transform: translateY(-1px); }
+  .brand:hover .brand-name-compass { animation: brand-shimmer 1.4s linear infinite; }
+}
+.brand:active .brand-mark { transform: scale(.94); }
+.topnav-brand:focus-visible .brand-needle, .brand:focus-visible .brand-needle { transform: rotate(360deg); }
+.brand-mark svg { animation: brand-sway 6s ease-in-out infinite; }
+.topnav-brand .brand-needle { animation: none; }
+
+@keyframes brand-shimmer { to { background-position: -220% 50%; } }
+@keyframes brand-sway { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(3deg); } }
+
+@media (max-width: 42rem) {
+  .brand .brand-mark { width: 2.125rem; height: 2.125rem; }
+  .brand .brand-name { font-size: 1.125rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-mark svg, .brand-name-compass { animation: none !important; }
+  .brand-needle, .brand-mark { transition: none; }
+}
+:root[data-reduced-motion='true'] .brand-mark svg,
+:root[data-reduced-motion='true'] .brand-name-compass { animation: none !important; }
+
+/* KPI strip: never leave an orphan card (4 → 4 / 2×2 / 1) */
+.cx-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .cx-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .cx-kpis { grid-template-columns: 1fr; } }
+
+/* Registry changes: match the neighbour's height and fill it, no dead space */
+.dash-pair > .cx-card { align-self: stretch; display: flex; flex-direction: column; }
+.dash-pair > .cx-card > .state-block { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 14rem; }
+.dash-pair > .cx-card > .state-block[data-align='start'] { align-items: center; text-align: center; }
+.dash-pair > .cx-card > .state-block .state-description { max-width: 34ch; margin-inline: auto; }
+.dash-pair > .cx-card > .cx-rows { flex: 1 1 auto; }

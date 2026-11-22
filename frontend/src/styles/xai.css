@@ -414,3 +414,14 @@ li[data-open='true'] .xai-chev { transform: rotate(180deg); }
 @media (max-width: 560px) { .rq-cand-row { grid-template-columns: auto minmax(0, 1fr) auto; } .rq-cand-row .rq-tool-link { grid-column: 2 / -1; justify-self: start; } }
 @media (prefers-reduced-motion: reduce) { .rq-cand-row, .rq-cand-bar i { transition: none; } .rq-cand-row:hover { transform: none; } }
 .rq-est-note { grid-column: 1 / -1; margin: var(--space-2) 0 0; font-size: 0.75rem; color: var(--color-text-muted); line-height: 1.4; }
+
+/* Why-this-match: suggested alternatives and the what-would-change scenarios share the right column beside the long reasons card, so there is no dead space under the alternatives table. */
+.xai-col { display: grid; gap: var(--x-gap); align-content: start; min-width: 0; }
+.xai-col .xai-cf { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.xai-col .xai-cf li { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-3); row-gap: 2px; padding: var(--space-3) var(--space-4); }
+.xai-col .xai-cf-tag { grid-column: 1; grid-row: 1; }
+.xai-col .xai-cf-s { grid-column: 2; grid-row: 1; min-height: 0; font-size: var(--font-size-xs); }
+.xai-col .xai-cf-out { grid-column: 3; grid-row: 1; }
+.xai-col .xai-cf li strong { grid-column: 1 / 3; grid-row: 2; font-size: var(--font-size-md); }
+.xai-col .xai-cf li small { grid-column: 2 / 4; grid-row: 2; justify-self: end; text-align: right; }
+@media (max-width: 1100px) { .xai-col .xai-cf li { grid-template-columns: minmax(0, 1fr); } .xai-col .xai-cf li > * { grid-column: 1 !important; grid-row: auto !important; justify-self: start !important; text-align: left !important; } }

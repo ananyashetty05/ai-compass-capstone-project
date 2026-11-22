@@ -10,7 +10,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Header } from './Header';
 import { scrollToTop } from '../../utils/scroll';
-import { BackToTop, ScrollProgress, useAutoReveal, useCardSpotlight } from './MotionLayer';
+import { BackToTop, useAutoReveal, useCardSpotlight } from './MotionLayer';
 import { CommandPalette, useCommandPalette } from './CommandPalette';
 
 export function AppShell() {
@@ -43,7 +43,6 @@ export function AppShell() {
         Skip to main content
       </a>
 
-      <ScrollProgress />
       <div className="app-frame" data-route={pathname}>
         <Header onOpenPalette={() => palette.setOpen(true)} />
         <main

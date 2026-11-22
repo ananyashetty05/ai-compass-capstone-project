@@ -110,34 +110,35 @@ export function Personalization() {
                 </Surface>
               ) : null}
 
-              <Surface className="pz-card" aria-labelledby="pz-learned">
-                <SectionHeader id="pz-learned" kicker="Learned from feedback" title="Learned model preferences"
-                  description="Satisfaction estimates from your ratings, with confidence per model." />
-                {learningState.satisfaction_estimates.length > 0 ? (
-                  <>
-                    <div className="personalization-satisfaction-list">
-                      {learningState.satisfaction_estimates.map((est) => <SatisfactionRow key={est.model_id} est={est} />)}
-                    </div>
-                    <p className="pz-muted">A Bayesian prior limits the impact of early ratings; learned preference influence is bounded and never replaces capability filtering or your priorities.</p>
-                  </>
+              <div className="pz-col">
+                <Surface className="pz-card" aria-labelledby="pz-learned">
+                  <SectionHeader id="pz-learned" kicker="Learned from feedback" title="Learned model preferences"
+                    description="Satisfaction estimates from your ratings, with confidence per model." />
+                  {learningState.satisfaction_estimates.length > 0 ? (
+                    <>
+                      <div className="personalization-satisfaction-list">
+                        {learningState.satisfaction_estimates.map((est) => <SatisfactionRow key={est.model_id} est={est} />)}
+                      </div>
+                      <p className="pz-muted">A Bayesian prior limits the impact of early ratings; learned preference influence is bounded and never replaces capability filtering or your priorities.</p>
+                    </>
+                  ) : (
+                    <EmptyState icon={<Brain />} title="No learned preferences yet" description="Rate models after routing tasks to build a preference ranking." align="start" />
+                  )}
+                </Surface>
+              <Surface className="pz-card" aria-labelledby="pz-history">
+                <SectionHeader id="pz-history" kicker="Activity" title="Feedback history"
+                  description="Ratings submitted after a recommendation, newest first." actions={<Tag>{formatNumber(history?.length ?? 0, 0)} entries</Tag>} />
+                {!history || history.length === 0 ? (
+                  <EmptyState icon={<Star />} title="Your model feedback starts here"
+                    description="After routing a task, rate the recommended model. AI Compass uses those ratings to build a per-model preference profile." align="start" />
                 ) : (
-                  <EmptyState icon={<Brain />} title="No learned preferences yet" description="Rate models after routing tasks to build a preference ranking." align="start" />
+                  <div className="personalization-history pz-history-grid">
+                    {history.map((fb) => <FeedbackHistoryItem key={fb.feedback_id} fb={fb} />)}
+                  </div>
                 )}
               </Surface>
+              </div>
             </Grid>
-
-            <Surface className="pz-card" aria-labelledby="pz-history">
-              <SectionHeader id="pz-history" kicker="Activity" title="Feedback history"
-                description="Ratings submitted after a recommendation, newest first." actions={<Tag>{formatNumber(history?.length ?? 0, 0)} entries</Tag>} />
-              {!history || history.length === 0 ? (
-                <EmptyState icon={<Star />} title="Your model feedback starts here"
-                  description="After routing a task, rate the recommended model. AI Compass uses those ratings to build a per-model preference profile." align="start" />
-              ) : (
-                <div className="personalization-history pz-history-grid">
-                  {history.map((fb) => <FeedbackHistoryItem key={fb.feedback_id} fb={fb} />)}
-                </div>
-              )}
-            </Surface>
           </div>
         ) : null}
       </div>

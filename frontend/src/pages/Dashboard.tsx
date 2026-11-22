@@ -1,12 +1,14 @@
 import { ArrowRight, Clock3, Database, GitCommitHorizontal, Sparkles } from 'lucide-react';
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { HeroOrbit, RouteFlow } from '../components/dashboard/HeroOrbit';
+import { DashboardStory } from '../components/dashboard/DashboardStory';
+import { RouteFlow } from '../components/dashboard/HeroOrbit';
 import { CapabilityOverview, ProviderDistribution, providerName } from '../components/dashboard/DistributionCards';
 import { KpiIcons, KpiRow } from '../components/dashboard/KpiRow';
 import type { Kpi } from '../components/dashboard/KpiRow';
 import { ReadinessBar } from '../components/dashboard/ReadinessBar';
 import { HistoryInsights } from '../components/dashboard/HistoryInsights';
-import { PathsCard } from '../components/dashboard/PathsCard';
+import { WelcomeInsights } from '../components/dashboard/WelcomeInsights';
 import { RegistryCard } from '../components/dashboard/RegistryCard';
 import { summariseModels, timeAgo, topBlockReason } from '../components/dashboard/insights';
 import { ButtonLink } from '../components/ui/Button';
@@ -33,6 +35,11 @@ function historyTime(value: string): string {
 
 function todayLabel(): string {
   return new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+}
+
+function greeting(): string {
+  const h = new Date().getHours();
+  return h < 5 ? 'Late night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : h < 22 ? 'Good evening' : 'Late night';
 }
 
 const HEALTH_LABEL = { online: 'Operational', degraded: 'Partially available', offline: 'Unreachable', unknown: 'Checking status' } as const;
@@ -63,6 +70,24 @@ function ModelHighlight({ model }: { model: ModelInfo }) {
 
 export function Dashboard() {
   useDocumentTitle('Dashboard');
+  // Cursor-reactive glow + orbit parallax: writes CSS variables only (no re-render).
+  const heroRef = useRef<HTMLElement>(null);
+  const onHeroMove = (e: React.PointerEvent<HTMLElement>) => {
+    const el = heroRef.current;
+    if (!el || e.pointerType === 'touch') return;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const y = (e.clientY - r.top) / r.height;
+    el.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+    el.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+    el.style.setProperty('--px', ((x - 0.5) * 2).toFixed(3));
+    el.style.setProperty('--py', ((y - 0.5) * 2).toFixed(3));
+  };
+  const onHeroLeave = () => {
+    const el = heroRef.current;
+    if (!el) return;
+    el.style.setProperty('--px', '0'); el.style.setProperty('--py', '0');
+  };
   const { user } = useAuth();
   const firstName = user?.name?.trim().split(/\s+/)[0] ?? '';
   const { result } = useRouteResult();
@@ -116,10 +141,11 @@ export function Dashboard() {
 
   return (
     <div className="dashboard-redesign">
+      <DashboardStory />
       <div className="dash-top">
-        <section className="dash-welcome" aria-labelledby="dash-welcome-title">
+        <section className="dash-welcome" aria-labelledby="dash-welcome-title" ref={heroRef} onPointerMove={onHeroMove} onPointerLeave={onHeroLeave}>
           <div className="dash-welcome-copy">
-            <p className="dashboard-eyebrow"><span /> {todayLabel()}</p>
+            <p className="dashboard-eyebrow"><span /> {todayLabel()} · {greeting()}</p>
             <h1 id="dash-welcome-title">Welcome back{firstName ? `, ${firstName}` : ''}.</h1>
             <p className="dashboard-hero-description">
               Route each task to the model that fits it best, with the reasoning shown. Here is the current state of your routing workspace.
@@ -131,10 +157,20 @@ export function Dashboard() {
               </span>
             </div>
           </div>
-          <div className="dash-welcome-orbit" aria-hidden="true"><HeroOrbit /></div>
+          <WelcomeInsights
+            group={user?.user_group}
+            preferences={user?.routing_preferences}
+            customized={Boolean(user?.preferences_customized)}
+            entries={historyEntries}
+            historyKnown={history.data?.availability === 'available'}
+            sessionQuery={result ? { query: result.query, model: result.final_model_name } : null}
+            models={summary ? summary.inference.length : null}
+            comparisonReady={summary?.eligible ?? null}
+            providersReady={healthSummary ? healthSummary.available : null}
+            providersTotal={healthSummary?.total ?? null}
+          />
           <RouteFlow />
         </section>
-        <PathsCard />
       </div>
 
       <KpiRow kpis={kpis} />
@@ -221,9 +257,11 @@ export function Dashboard() {
       </div>
 
       {summary ? (
-        <div className="cx-grid cx-grid--3">
-          <ProviderDistribution summary={summary} />
-          <CapabilityOverview summary={summary} />
+        <div className="cx-grid cx-grid--2 dash-eco">
+          <div className="dash-eco-stack">
+            <ProviderDistribution summary={summary} />
+            <CapabilityOverview summary={summary} />
+          </div>
           <RegistryCard status={registry.data} error={registry.error?.message ?? null} loading={registry.isInitialLoad} onRetry={registry.reload} />
         </div>
       ) : models.error ? (

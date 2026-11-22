@@ -20,7 +20,7 @@ export function Brand({ to, tagline = 'Routing intelligence', className }: Brand
         <BrandMark />
       </span>
       <span className="brand-text">
-        <span className="brand-name">AI Compass</span>
+        <span className="brand-name"><span className="brand-name-ai">AI</span> <span className="brand-name-compass">Compass</span></span>
         <span className="brand-tagline">{tagline}</span>
       </span>
     </>

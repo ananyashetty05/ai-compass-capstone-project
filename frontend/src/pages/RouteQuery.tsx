@@ -6,6 +6,7 @@
  * are all surfaced in a premium card-based layout.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   BarChart3,
@@ -606,16 +607,6 @@ export function RouteQuery() {
             View learning settings
           </ButtonLink>
         </section>
-
-        <section className="rq-context-card rq-quick-actions">
-          <h2>Quick actions</h2>
-          <ButtonLink to="/explanation" variant="ghost" size="sm" leadingIcon={<BarChart3 />}>
-            Full explanation
-          </ButtonLink>
-          <ButtonLink to="/evaluation" variant="ghost" size="sm" leadingIcon={<Layers />}>
-            Compare strategies
-          </ButtonLink>
-        </section>
       </aside>
     </div>
   );
@@ -735,13 +726,19 @@ function RecommendationCard({
             </p>
           </div>
           {pct !== null && (
-            <div className="rq-rec-score-ring">
-              <svg viewBox="0 0 44 44" className="rq-score-svg" aria-hidden="true">
-                <circle cx="22" cy="22" r="18" className="rq-score-track" />
-                <circle cx="22" cy="22" r="18" className="rq-score-fill"
-                  style={{ strokeDashoffset: `${113 - (113 * pct) / 100}` }} />
-              </svg>
-              <span className="rq-score-label">{pct}</span>
+            <div className="rq-rec-score" title="Overall weighted score of this model across your routing priorities, out of 100">
+              <div className="rq-rec-score-text">
+                <span className="rq-rec-score-title">Match score</span>
+                <span className="rq-rec-score-sub">out of 100</span>
+              </div>
+              <div className="rq-rec-score-ring">
+                <svg viewBox="0 0 44 44" className="rq-score-svg" aria-hidden="true">
+                  <circle cx="22" cy="22" r="18" className="rq-score-track" />
+                  <circle cx="22" cy="22" r="18" className="rq-score-fill"
+                    style={{ strokeDashoffset: `${113 - (113 * pct) / 100}` }} />
+                </svg>
+                <span className="rq-score-label">{pct}</span>
+              </div>
             </div>
           )}
         </div>
@@ -798,7 +795,7 @@ function RecommendationCard({
           </div>
         </div>
 
-        <div className="rq-rec-actions" style={{ justifyContent: 'flex-start', marginTop: 'var(--space-4)' }}>
+        <div className="rq-rec-cta">
           {result.recommended_destination.official_url ? (
             <a className="rq-route-btn" href={result.recommended_destination.official_url} target="_blank" rel="noreferrer noopener">
               <ExternalLink aria-hidden="true" /> Open {result.final_model_name} + optimized prompt
@@ -807,10 +804,22 @@ function RecommendationCard({
             <span className="rq-hint">Official consumer destination is not recorded for this API model.</span>
           )}
           <button type="button" className="rq-clear-btn" onClick={() => onCopy()}>
-            <Clipboard aria-hidden="true" /> Copy optimized prompt
+            {copied ? <Check aria-hidden="true" /> : <Clipboard aria-hidden="true" />} {copied ? 'Copied' : 'Copy optimized prompt'}
           </button>
         </div>
         <p className="rq-hint">Evidence: {result.recommended_destination.data_provenance.replaceAll('_', ' ')}{result.recommended_destination.last_verified_at ? ` · verified ${new Date(result.recommended_destination.last_verified_at).toLocaleDateString()}` : ''}</p>
+        <nav className="rq-rec-explore" aria-label="Quick actions">
+          <Link to="/explanation" className="rq-rec-explore-link">
+            <span className="rq-rec-explore-icon"><BarChart3 aria-hidden="true" /></span>
+            <span className="rq-rec-explore-text"><strong>Full explanation</strong><small>See how this model was chosen, step by step</small></span>
+            <ArrowRight aria-hidden="true" />
+          </Link>
+          <Link to="/evaluation" className="rq-rec-explore-link">
+            <span className="rq-rec-explore-icon"><Layers aria-hidden="true" /></span>
+            <span className="rq-rec-explore-text"><strong>Compare strategies</strong><small>Benchmark against baseline routing</small></span>
+            <ArrowRight aria-hidden="true" />
+          </Link>
+        </nav>
 
         {result.generated_response && (
           <div className="rq-rec-response-preview">

@@ -19,9 +19,11 @@ export function BrandMark({ className }: { className?: string }) {
       <circle cx="32" cy="13" r="3.4" fill="#fff" />
       <circle cx="48.5" cy="41.5" r="3.4" fill="#fff" fillOpacity=".8" />
       <circle cx="15.5" cy="41.5" r="3.4" fill="#fff" fillOpacity=".8" />
-      <g transform="rotate(35 32 32)">
-        <path d="M32 14 L38 32 L26 32 Z" fill="#fff" />
-        <path d="M32 50 L38 32 L26 32 Z" fill="#fff" fillOpacity=".45" />
+      <g className="brand-needle">
+        <g transform="rotate(35 32 32)">
+          <path d="M32 14 L38 32 L26 32 Z" fill="#fff" />
+          <path d="M32 50 L38 32 L26 32 Z" fill="#fff" fillOpacity=".45" />
+        </g>
       </g>
       <circle cx="32" cy="32" r="2.6" fill="#1f4fd8" />
     </svg>
