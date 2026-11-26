@@ -28,6 +28,10 @@
     {
       "path": "/api/v1/catalog/cron",
       "schedule": "17 5 * * *"
+    },
+    {
+      "path": "/api/v1/registry/cron",
+      "schedule": "47 5 * * *"
     }
   ]
 }

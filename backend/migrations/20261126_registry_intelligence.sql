@@ -123,9 +123,7 @@ CREATE TABLE IF NOT EXISTS registry_benchmarks (
     source_id TEXT NOT NULL,
     evidence_id BIGINT REFERENCES registry_evidence (evidence_id),
     retrieved_at TIMESTAMPTZ NOT NULL,
-    value_hash TEXT NOT NULL,
-    FOREIGN KEY (metric_key, metric_version) REFERENCES registry_metric_definitions (metric_key, metric_version),
-    UNIQUE (canonical_key, metric_key, metric_version, source_id, value_hash)
+    FOREIGN KEY (metric_key, metric_version) REFERENCES registry_metric_definitions (metric_key, metric_version)
 );
 CREATE INDEX IF NOT EXISTS registry_benchmarks_current_idx ON registry_benchmarks (canonical_key, metric_key, source_id, retrieved_at DESC);
 

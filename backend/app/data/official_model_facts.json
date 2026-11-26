@@ -1,0 +1,123 @@
+{
+ "_comment": "WHERE to find each fact, never the fact list itself. services/model_intel/official_docs.py fetches every page, requires each 'evidence' string to be present (whitespace-normalised) and extracts languages from the named section of the live page. A claim whose evidence is gone is dropped and reported.",
+ "pages": {
+  "sarvam_bulbul": "https://docs.sarvam.ai/api/api-guides-tutorials/models/bulbul.md",
+  "sarvam_saaras": "https://docs.sarvam.ai/api/api-guides-tutorials/models/saaras.md",
+  "sarvam_mayura": "https://docs.sarvam.ai/api/api-guides-tutorials/models/mayura.md",
+  "sarvam_translate": "https://docs.sarvam.ai/api/api-guides-tutorials/models/sarvam-translate.md",
+  "sarvam_105b": "https://docs.sarvam.ai/api/token-factory/models/sarvam-105b.md",
+  "eleven_models": "https://elevenlabs.io/docs/overview/models.md",
+  "eleven_stt": "https://elevenlabs.io/docs/overview/capabilities/speech-to-text.md",
+  "openai_tts_guide": "https://developers.openai.com/api/docs/guides/text-to-speech.md",
+  "openai_mini_tts": "https://developers.openai.com/api/docs/models/gpt-4o-mini-tts.md",
+  "openai_transcribe": "https://developers.openai.com/api/docs/models/gpt-transcribe.md",
+  "openai_sol": "https://developers.openai.com/api/docs/models/gpt-6.2-sol.md",
+  "openai_astra": "https://developers.openai.com/api/docs/models/gpt-6.2-astra.md",
+  "gemini_tts": "https://ai.google.dev/gemini-api/docs/speech-generation.md.txt",
+  "gemini_transcribe_model": "https://ai.google.dev/gemini-api/docs/models/gemini-3.5-transcribe.md.txt",
+  "gemini_transcribe_guide": "https://ai.google.dev/gemini-api/docs/transcribe.md.txt",
+  "gemini_translate_model": "https://ai.google.dev/gemini-api/docs/models/gemini-3.5-live-translate-preview.md.txt",
+  "gemini_translate_guide": "https://ai.google.dev/gemini-api/docs/live-api/live-translate.md.txt",
+  "gemini_argon": "https://ai.google.dev/gemini-api/docs/models/gemini-4-argon.md.txt",
+  "gemini_flash": "https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash.md.txt",
+  "gemini_embedding": "https://ai.google.dev/gemini-api/docs/models/gemini-embedding-2.md.txt",
+  "anthropic_overview": "https://platform.claude.com/docs/en/about-claude/models/overview.md"
+ },
+ "models": [
+  {"developer": "sarvam", "provider": "Sarvam AI", "model_id": "bulbul:v3", "name": "Bulbul v3", "claims": [
+    {"capability": "text-to-speech", "page": "sarvam_bulbul", "in": ["text"], "out": ["audio"], "evidence": ["Converts text into natural speech in 11 languages", "bulbul:v3"],
+     "languages": {"page": "sarvam_bulbul", "section": ["## Language Support", "## Available Speakers"], "format": "code", "directions": ["input", "output"]}}]},
+  {"developer": "sarvam", "provider": "Sarvam AI", "model_id": "bulbul:v4-flash", "name": "Bulbul v4 Flash", "claims": [
+    {"capability": "text-to-speech", "page": "sarvam_bulbul", "in": ["text"], "out": ["audio"], "evidence": ["Converts text into natural speech in 11 languages", "bulbul:v4-flash"],
+     "languages": {"page": "sarvam_bulbul", "section": ["## Language Support", "## Available Speakers"], "format": "code", "directions": ["input", "output"]}}]},
+  {"developer": "sarvam", "provider": "Sarvam AI", "model_id": "saaras:v4", "name": "Saaras v4", "claims": [
+    {"capability": "speech-to-text", "page": "sarvam_saaras", "in": ["audio"], "out": ["text"], "evidence": ["speech-to-text model for 22 Indian languages and English", "saaras:v4"],
+     "languages": {"page": "sarvam_saaras", "section": ["## Language Support", "## API Response Format"], "format": "code", "directions": ["input"]}},
+    {"capability": "speech-translation", "page": "sarvam_saaras", "in": ["audio"], "out": ["text"], "evidence": ["Translates speech from any supported Indic language to English", "saaras:v4"],
+     "languages": {"page": "sarvam_saaras", "section": ["## Language Support", "## API Response Format"], "format": "code", "directions": ["input"], "exclude": ["en"]},
+     "fixed_languages": [{"tag": "en", "direction": "output", "evidence": "Translates speech from any supported Indic language to English"}]}]},
+  {"developer": "sarvam", "provider": "Sarvam AI", "model_id": "mayura:v1", "name": "Mayura v1", "claims": [
+    {"capability": "translation", "pivot": {"tag": "en", "evidence": "All Indian languages support bidirectional translation with English"}, "page": "sarvam_mayura", "in": ["text"], "out": ["text"], "evidence": ["convert text between English and Indian languages", "mayura:v1"],
+     "languages": {"page": "sarvam_mayura", "section": ["## Language Support", "## Corpus BLEU"], "format": "code", "directions": ["input", "output"]}}]},
+  {"developer": "sarvam", "provider": "Sarvam AI", "model_id": "sarvam-translate:v1", "name": "Sarvam Translate v1", "claims": [
+    {"capability": "translation", "pivot": {"tag": "en", "evidence": "translation between English and 22 Indian languages"}, "page": "sarvam_translate", "in": ["text"], "out": ["text"], "evidence": ["translation between English and 22 Indian languages", "sarvam-translate:v1"],
+     "languages": {"page": "sarvam_translate", "section": ["## At a Glance", "## Corpus BLEU"], "format": "code", "directions": ["input", "output"]}}]},
+  {"developer": "sarvam", "provider": "Sarvam AI", "model_id": "sarvam-105b", "name": "Sarvam-105B", "claims": [
+    {"capability": "general-assistant", "in": ["text"], "out": ["text"], "page": "sarvam_105b", "evidence": ["Flagship chat LLM", "our flagship chat model"]},
+    {"capability": "text-generation", "page": "sarvam_105b", "in": ["text"], "out": ["text"], "evidence": ["Flagship chat LLM, complex reasoning, coding, and agentic workflows"]},
+    {"capability": "reasoning", "page": "sarvam_105b", "in": ["text"], "out": ["text"], "evidence": ["Flagship chat LLM, complex reasoning, coding, and agentic workflows"]},
+    {"capability": "coding", "page": "sarvam_105b", "in": ["text"], "out": ["text"], "evidence": ["Flagship chat LLM, complex reasoning, coding, and agentic workflows"]},
+    {"capability": "tool_calling", "page": "sarvam_105b", "in": ["text"], "out": ["text"], "evidence": ["Optimized for tool use"]}]},
+
+  {"developer": "elevenlabs", "provider": "ElevenLabs", "model_id": "eleven_v4", "name": "Eleven v4", "claims": [
+    {"capability": "text-to-speech", "page": "eleven_models", "in": ["text"], "out": ["audio"], "evidence": ["`eleven_v4`", "### Text to Speech"],
+     "languages": {"page": "eleven_models", "section": ["## Eleven v4", "## Eleven v4 Turbo"], "format": "paren", "directions": ["input", "output"]}}]},
+  {"developer": "elevenlabs", "provider": "ElevenLabs", "model_id": "eleven_v3", "name": "Eleven v3", "claims": [
+    {"capability": "text-to-speech", "page": "eleven_models", "in": ["text"], "out": ["audio"], "evidence": ["`eleven_v3`", "Human-like and expressive speech generation"],
+     "languages": {"page": "eleven_models", "section": ["## Eleven v3", "## Eleven v3 Conversational"], "format": "paren", "directions": ["input", "output"]}}]},
+  {"developer": "elevenlabs", "provider": "ElevenLabs", "model_id": "eleven_multilingual_v2", "name": "Eleven Multilingual v2", "claims": [
+    {"capability": "text-to-speech", "page": "eleven_models", "in": ["text"], "out": ["audio"], "evidence": ["`eleven_multilingual_v2`", "Our lifelike model with rich emotional expression"],
+     "languages": {"page": "eleven_models", "section": ["## Multilingual v2", "## Flash v2.5"], "format": "names", "directions": ["input", "output"]}}]},
+  {"developer": "elevenlabs", "provider": "ElevenLabs", "model_id": "scribe_v3", "name": "Scribe v3", "claims": [
+    {"capability": "speech-to-text", "page": "eleven_models", "in": ["audio"], "out": ["text"], "evidence": ["`scribe_v3`", "Our most accurate speech recognition model for recorded audio"],
+     "languages": {"page": "eleven_stt", "section": ["## Supported languages", "## FAQ"], "format": "paren", "directions": ["input"]}}]},
+
+  {"developer": "openai", "provider": "OpenAI", "model_id": "gpt-4o-mini-tts", "name": "GPT-4o mini TTS", "deprecated": true, "expires_at": "2027-01-06", "deprecation_evidence": {"page": "openai_tts_guide", "evidence": "shut down on **January 6, 2027**"}, "claims": [
+    {"capability": "text-to-speech", "page": "openai_mini_tts", "in": ["text"], "out": ["audio"], "evidence": ["Text-to-speech model powered by GPT-4o mini", "Status: Deprecated"],
+     "languages": {"page": "openai_tts_guide", "section": ["## Supported languages", "## Custom voices"], "format": "names", "directions": ["input", "output"]}}]},
+  {"developer": "openai", "provider": "OpenAI", "model_id": "gpt-transcribe", "name": "GPT-Transcribe", "claims": [
+    {"capability": "speech-to-text", "page": "openai_transcribe", "in": ["audio"], "out": ["text"], "evidence": ["High-accuracy speech-to-text model", "`gpt-transcribe`"]}]},
+  {"developer": "openai", "provider": "OpenAI", "model_id": "gpt-6.2-sol", "name": "GPT-6.2 Sol", "claims": [
+    {"capability": "general-assistant", "in": ["text"], "out": ["text"], "page": "openai_sol", "evidence": ["go-to model for everyday work", "`gpt-6.2-sol`"]},
+    {"capability": "text-generation", "page": "openai_sol", "in": ["text"], "out": ["text"], "evidence": ["accepts text and image inputs and produces text"]},
+    {"capability": "image_understanding", "page": "openai_sol", "in": ["image"], "out": ["text"], "evidence": ["accepts text and image inputs and produces text"]},
+    {"capability": "coding", "page": "openai_sol", "in": ["text"], "out": ["text"], "evidence": ["from coding to powering agents at scale"]},
+    {"capability": "reasoning", "page": "openai_sol", "in": ["text"], "out": ["text"], "evidence": ["reasoning effort"]}]},
+  {"developer": "openai", "provider": "OpenAI", "model_id": "gpt-6.2-astra", "name": "GPT-6.2 Astra", "claims": [
+    {"capability": "text-generation", "page": "openai_astra", "in": ["text"], "out": ["text"], "evidence": ["It accepts text and images and responds with text"]},
+    {"capability": "image_understanding", "page": "openai_astra", "in": ["image"], "out": ["text"], "evidence": ["It accepts text and images and responds with text"]},
+    {"capability": "coding", "page": "openai_astra", "in": ["text"], "out": ["text"], "evidence": ["can build and revise software"]},
+    {"capability": "reasoning", "page": "openai_astra", "in": ["text"], "out": ["text"], "evidence": ["reasoning effort"]}]},
+
+  {"developer": "google", "provider": "Google", "model_id": "gemini-3.8-flash-tts", "name": "Gemini 3.8 Flash TTS", "claims": [
+    {"capability": "text-to-speech", "page": "gemini_tts", "in": ["text"], "out": ["audio"], "evidence": ["# Text-to-speech generation (TTS)", "`gemini-3.8-flash-tts`"],
+     "languages": {"page": "gemini_tts", "section": ["## Supported languages", "## Supported models"], "format": "table_column", "column": 1, "directions": ["input", "output"]}}]},
+  {"developer": "google", "provider": "Google", "model_id": "gemini-3.8-flash-lite-tts", "name": "Gemini 3.8 Flash-Lite TTS", "claims": [
+    {"capability": "text-to-speech", "page": "gemini_tts", "in": ["text"], "out": ["audio"], "evidence": ["# Text-to-speech generation (TTS)", "`gemini-3.8-flash-lite-tts`"],
+     "languages": {"page": "gemini_tts", "section": ["## Supported languages", "## Supported models"], "format": "table_column", "column": 2, "directions": ["input", "output"]}}]},
+  {"developer": "google", "provider": "Google", "model_id": "gemini-3.5-transcribe", "name": "Gemini 3.5 Transcribe", "claims": [
+    {"capability": "speech-to-text", "page": "gemini_transcribe_model", "in": ["audio"], "out": ["text"], "evidence": ["Gemini 3.5 Transcribe is a speech-to-text model", "`gemini-3.5-transcribe`"],
+     "languages": {"page": "gemini_transcribe_guide", "section": ["## Supported languages", "## Supported audio formats"], "format": "table_codes", "directions": ["input"]}}]},
+  {"developer": "google", "provider": "Google", "model_id": "gemini-3.5-live-translate-preview", "name": "Gemini 3.5 Live Translate (preview)", "claims": [
+    {"capability": "speech-translation", "page": "gemini_translate_model", "in": ["audio"], "out": ["audio", "text"], "evidence": ["audio-to-audio model optimized for real-time translation of spoken conversations", "bidirectional translation"],
+     "languages": {"page": "gemini_translate_guide", "section": ["## Supported languages", "## What's next"], "format": "table_codes", "directions": ["input", "output"]}}]},
+  {"developer": "google", "provider": "Google", "model_id": "gemini-4-argon", "name": "Gemini 4 Argon", "claims": [
+    {"capability": "text-generation", "page": "gemini_argon", "in": ["text"], "out": ["text"], "evidence": ["**Inputs** Text, Image, Video, Audio, and PDF **Output** Text"]},
+    {"capability": "image_understanding", "page": "gemini_argon", "in": ["image"], "out": ["text"], "evidence": ["**Inputs** Text, Image, Video, Audio, and PDF **Output** Text"]},
+    {"capability": "video-understanding", "page": "gemini_argon", "in": ["video"], "out": ["text"], "evidence": ["**Inputs** Text, Image, Video, Audio, and PDF **Output** Text"]},
+    {"capability": "reasoning", "page": "gemini_argon", "in": ["text"], "out": ["text"], "evidence": ["frontier reasoning model"]},
+    {"capability": "tool_calling", "page": "gemini_argon", "in": ["text"], "out": ["text"], "supported_badge": "Function calling", "evidence": ["`gemini-4-argon`"]}]},
+  {"developer": "google", "provider": "Google", "model_id": "gemini-3.8-flash", "name": "Gemini 3.8 Flash", "claims": [
+    {"capability": "text-generation", "page": "gemini_flash", "in": ["text"], "out": ["text"], "evidence": ["**Inputs** Text, Image, Video, Audio, and PDF **Output** Text"]},
+    {"capability": "image_understanding", "page": "gemini_flash", "in": ["image"], "out": ["text"], "evidence": ["**Inputs** Text, Image, Video, Audio, and PDF **Output** Text"]},
+    {"capability": "video-understanding", "page": "gemini_flash", "in": ["video"], "out": ["text"], "evidence": ["**Inputs** Text, Image, Video, Audio, and PDF **Output** Text"]},
+    {"capability": "coding", "page": "gemini_flash", "in": ["text"], "out": ["text"], "evidence": ["long-horizon software engineering"]},
+    {"capability": "tool_calling", "page": "gemini_flash", "in": ["text"], "out": ["text"], "supported_badge": "Function calling", "evidence": ["`gemini-3.8-flash`"]}]},
+  {"developer": "google", "provider": "Google", "model_id": "gemini-embedding-2", "name": "Gemini Embedding 2", "claims": [
+    {"capability": "embedding", "page": "gemini_embedding", "in": ["text", "image", "video", "audio"], "out": ["embeddings"], "evidence": ["multimodal embedding model", "`gemini-embedding-2`"]}]},
+
+  {"developer": "anthropic", "provider": "Anthropic", "model_id": "claude-opus-5-5", "name": "Claude Opus 5.5", "claims": [
+    {"capability": "general-assistant", "in": ["text"], "out": ["text"], "page": "anthropic_overview", "evidence": ["start with [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview) for most workloads"]},
+    {"capability": "text-generation", "page": "anthropic_overview", "in": ["text"], "out": ["text"], "evidence": ["All current models support text and image input, text output", "`claude-opus-5-5`"]},
+    {"capability": "image_understanding", "page": "anthropic_overview", "in": ["image"], "out": ["text"], "evidence": ["All current models support text and image input, text output", "`claude-opus-5-5`"]},
+    {"capability": "tool_calling", "page": "anthropic_overview", "in": ["text"], "out": ["text"], "evidence": ["vision, and tool use", "`claude-opus-5-5`"]},
+    {"capability": "reasoning", "page": "anthropic_overview", "in": ["text"], "out": ["text"], "evidence": ["Adaptive thinking lets the model decide how much to think", "`claude-opus-5-5`"]},
+    {"capability": "coding", "page": "anthropic_overview", "in": ["text"], "out": ["text"], "evidence": ["For long-running agentic coding and knowledge work", "`claude-opus-5-5`"]}]},
+  {"developer": "anthropic", "provider": "Anthropic", "model_id": "claude-sonnet-5-5", "name": "Claude Sonnet 5.5", "claims": [
+    {"capability": "text-generation", "page": "anthropic_overview", "in": ["text"], "out": ["text"], "evidence": ["All current models support text and image input, text output", "`claude-sonnet-5-5`"]},
+    {"capability": "image_understanding", "page": "anthropic_overview", "in": ["image"], "out": ["text"], "evidence": ["All current models support text and image input, text output", "`claude-sonnet-5-5`"]},
+    {"capability": "tool_calling", "page": "anthropic_overview", "in": ["text"], "out": ["text"], "evidence": ["vision, and tool use", "`claude-sonnet-5-5`"]},
+    {"capability": "reasoning", "page": "anthropic_overview", "in": ["text"], "out": ["text"], "evidence": ["Adaptive thinking lets the model decide how much to think", "`claude-sonnet-5-5`"]},
+    {"capability": "coding", "page": "anthropic_overview", "in": ["text"], "out": ["text"], "evidence": ["Top-tier results in reasoning, coding", "`claude-sonnet-5-5`"]}]}
+ ]
+}

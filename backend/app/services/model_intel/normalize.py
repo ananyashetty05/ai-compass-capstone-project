@@ -140,19 +140,68 @@ class Match:
 
 
 def norm_name(s: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "", s.lower())
+    return re.sub(r"[^a-z0-9]+", "", s.lower().replace("+", "plus"))      # '+' names a different model (Command A+ is not Command A)
+
+
+MATCHER_VERSION = "m2"              # bump when matching rules change, so unchanged source data is re-matched on the next sync
+
+# Creator names Artificial Analysis uses that the catalogue's developer aliases do not list. Identity of an organisation only; a model still has to match.
+CREATOR_ALIASES = {"zai": "zhipu", "kimi": "moonshot", "spacexai": "xai"}
+
+
+def _bare_name(name: str) -> str:
+    return re.sub(r"^[A-Za-z0-9 .\-]{2,24}:\s+", "", name)                 # aggregator listings write "Developer: Model"
+
+
+def _id_tails(e: CatalogEntry) -> set:
+    return {norm_name(o.split("/", 1)[-1]) for o in e.offering_ids if ":" not in o}      # ':batch' / ':free' are different endpoints
+
+
+def _tokens(s: str) -> frozenset:
+    return frozenset(re.findall(r"[a-z]+|\d+", s.lower()))
 
 
 def match(facts: AAModelFacts, catalog: Iterable[CatalogEntry], creator_to_slug: Dict[str, str]) -> Match:
-    """Conservative: an id join is certain; a name join must be unique within the same developer. Everything else stays a candidate (never auto-created)."""
+    """Attached automatically only on an exact identifier, or an exact name within the same developer, and only if unique.
+    Anything weaker is a SUGGESTION kept on the unattached candidate for human review: variant qualifiers ('(high)') and re-ordered words are never attached."""
     entries = list(catalog)
     if facts.openrouter_api_id:
         hits = [e for e in entries if facts.openrouter_api_id in e.offering_ids]
         if len({e.canonical_key for e in hits}) == 1:
             return Match("matched", hits[0].canonical_key, "openrouter_api_id")
-    slug = creator_to_slug.get(norm_name(facts.creator_name or ""))
-    if slug:
-        hits = [e for e in entries if e.developer_slug == slug and norm_name(e.name) == norm_name(facts.name)]
-        if len({e.canonical_key for e in hits}) == 1:
-            return Match("matched", hits[0].canonical_key, "developer+normalised_name")
+    creator = norm_name(facts.creator_name or "")
+    slug = creator_to_slug.get(creator) or CREATOR_ALIASES.get(creator)
+    if not slug:
+        return Match("candidate")
+    own = [e for e in entries if e.developer_slug == slug]
+    unique = lambda hits: hits[0].canonical_key if len({e.canonical_key for e in hits}) == 1 else None
+    hit = unique([e for e in own if norm_name(facts.name) in (norm_name(e.name), norm_name(_bare_name(e.name)))])
+    if hit:
+        return Match("matched", hit, "developer+normalised_name")
+    qualified = "(" in facts.name
+    if facts.slug and not qualified:
+        hit = unique([e for e in own if norm_name(facts.slug) in _id_tails(e)])
+        if hit:             # one catalogue record can group several releases (base / instruct, dated snapshots), so an id hit is not proof of identity
+            return Match("candidate", basis=f"suggested: {hit} (a model id equals the source slug; confirm the release and variant)")
+    base = re.sub(r"\s*\([^)]*\)", "", facts.name).strip()
+    if qualified:
+        hit = unique([e for e in own if norm_name(_bare_name(e.name)) == norm_name(base)])
+        if hit:
+            return Match("candidate", basis=f"suggested: {hit} (variant of this model)")
+    hit = unique([e for e in own if _tokens(_bare_name(e.name)) == _tokens(base)])
+    if hit:
+        return Match("candidate", basis=f"suggested: {hit} (same words, different order or punctuation)")
     return Match("candidate")
+
+
+def match_all(facts: Iterable[AAModelFacts], catalog: Iterable[CatalogEntry], creator_to_slug: Dict[str, str]) -> Dict[str, Match]:
+    """``match`` for a whole snapshot. If several AA rows (e.g. reasoning-effort variants) land on one catalogue model, none is attached:
+    merging them would mix the benchmarks and prices of different variants, and picking one would be a guess."""
+    entries = list(catalog)
+    out = {f.external_id: match(f, entries, creator_to_slug) for f in facts}
+    claims: Dict[str, int] = {}
+    for m in out.values():
+        if m.canonical_key:
+            claims[m.canonical_key] = claims.get(m.canonical_key, 0) + 1
+    return {k: Match("candidate", basis=f"ambiguous: {claims[m.canonical_key]} source variants for {m.canonical_key}")
+            if m.canonical_key and claims[m.canonical_key] > 1 else m for k, m in out.items()}

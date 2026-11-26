@@ -325,6 +325,8 @@ def freshness() -> dict:
     st = state()
     srcs = []
     for s in st.sources.values():
+        if s.kind == "model_intelligence":                       # registry-sync bookkeeping, reported by /registry/sync/status
+            continue
         srcs.append({"source_id": s.source_id, "kind": s.kind, "status": s.status, "last_attempt_at": s.last_attempt_at, "last_success_at": s.last_success_at,
                      "consecutive_failures": s.consecutive_failures, "last_count": s.last_count, "last_error": s.last_error,
                      "refresh_interval_minutes": s.refresh_interval_minutes})

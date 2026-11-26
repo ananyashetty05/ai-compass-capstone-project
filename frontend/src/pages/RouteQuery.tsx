@@ -682,6 +682,17 @@ function RecommendationEmpty() {
   );
 }
 
+/** The badge never claims more than the decision does: a tie is not a "best match". */
+function recommendationBadge(result: RouteResponse): string {
+  switch (result.engine?.selection.decision_status) {
+    case 'indistinguishable': return 'Tied · listed first';
+    case 'needs_clarification': return 'Provisional match';
+    case 'insufficient_evidence': return 'Best supported · unverified';
+    case 'no_eligible_candidates': return 'No eligible match';
+    default: return 'Best Match';
+  }
+}
+
 function RecommendationCard({
   result, selectedScore, onCopy, copied,
 }: {
@@ -700,7 +711,7 @@ function RecommendationCard({
       <div className="rq-rec-header">
         <div className="rq-rec-badge">
           <Star aria-hidden="true" />
-          Best Match
+          {recommendationBadge(result)}
         </div>
         {result.escalation_info.escalated && (
           <div className="rq-rec-escalated-badge">Escalated</div>

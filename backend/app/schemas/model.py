@@ -109,6 +109,8 @@ class ModelMetadata(BaseModel):
     strengths: List[str] = Field(default_factory=list, description="Curated feature tags from the vendor's published positioning; matched against features requested in the query")
     ecosystem_approved: bool = Field(default=False, description="True only for entries on the approved model-pool list")
 
+    registry: Optional[dict] = Field(default=None, description="Set only on registry-discovered candidates: the model variant, endpoint, verified capabilities, languages and evidence")
+
     # Live-registry bookkeeping (all optional; static catalog rows leave them unset)
     canonical_key: Optional[str] = Field(default=None, description="'<provider-lower>:<provider model id>'")
     first_seen_at: Optional[str] = None

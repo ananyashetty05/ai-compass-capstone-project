@@ -3,7 +3,7 @@
 Each sentence is rendered from a fact record that is returned alongside the text
 (``DecisionExplanation.facts``), so the narrative can be audited against the numbers.
 """
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from app.services.routing_engine import scoring as scoring_mod
 from app.services.routing_engine.preferences import DIMENSIONS
@@ -16,7 +16,9 @@ def _pct(x: float) -> str:
     return f"{round(x * 100)}%"
 
 
-def build(profile: QueryProfileV2, prefs: ResolvedPreferences, rows: List[CandidateScore], excluded: List[ExclusionRecord], sel: Selection) -> DecisionExplanation:
+def build(profile: QueryProfileV2, prefs: ResolvedPreferences, rows: List[CandidateScore], excluded: List[ExclusionRecord], sel: Selection,
+          registry: Optional[Dict[str, Any]] = None) -> DecisionExplanation:
+    """``registry``: the registry discovery report when the REGISTRY pool was compared; the pool sentence then describes that pool, not the query's audience."""
     facts: List[Dict[str, Any]] = []
     if not rows or not sel.selected_model_id:
         by: Dict[str, int] = {}
@@ -27,6 +29,8 @@ def build(profile: QueryProfileV2, prefs: ResolvedPreferences, rows: List[Candid
                                    unavailable_data=[], confidence_statement="No decision was made.", facts=facts,
                                    why_alternatives_ranked_lower=[{"model_id": e.model_id, "reason": e.reason} for e in excluded[:10]])
     top = rows[0]
+    # Equal leading scores are a tie whatever the status label (a "needs clarification" result can also be tied); only the user's own feedback ("qualified") separates them.
+    tied = len(rows) > 1 and sel.score_margin == 0 and sel.decision_status != "qualified"
     why: List[str] = []
     pw = top.score_weights or {}
     contribs = sorted(((d, top.contributions[d]) for d in DIMENSIONS if pw.get(d, 0) > 0), key=lambda kv: -kv[1])
@@ -37,7 +41,23 @@ def build(profile: QueryProfileV2, prefs: ResolvedPreferences, rows: List[Candid
             f"for any objective, so they cannot be compared and rank below every scored model)") if scored != len(rows) else f"{len(rows)} eligible candidate{'s' if len(rows) != 1 else ''}"
     facts.append({"type": "pool", "eligible": len(rows), "scored": scored, "unscored": len(rows) - scored})
     aud = profile.audience
-    if aud.category == "developer_api":
+    if registry:
+        need = registry["requirement"]
+        caps = ", ".join(c.replace("_", " ") for c in need["capabilities"])
+        langs = "; ".join(f"{d} language {', '.join(need[d + '_languages'])}" for d in ("input", "output") if need[d + "_languages"])
+        eligible = [registry["candidates"][r.model_id] for r in rows if r.model_id in registry["candidates"]]
+        bases = sorted({c["gate_basis"] or "classified as a conversational model" for c in eligible})
+        facts.append({"type": "pool_source", "source": "model_registry", "requirement": need, "eligibility_bases": bases})
+        why.append(f"The model registry supplied the candidates: each has verified evidence for {caps}{' (' + langs + ')' if langs else ''}. "
+                   f"Basis for answering this kind of request: {'; '.join(bases)}. Whether AI Compass can run a model is separate and did not affect the ranking.")
+        chosen = registry["candidates"].get(top.model_id)
+        if chosen:
+            links = sorted({e["url"] for m in chosen["matched_capabilities"].values() for e in m["evidence"] if e.get("url")})
+            why.append(f"{chosen['model_variant']} is offered by {chosen['provider']} as endpoint '{chosen['endpoint_model_id']}'."
+                       + (f" Evidence: {', '.join(links)}" if links else ""))
+        if tied and registry.get("ranking_basis", {}).get("why"):
+            why.append("Why this is a tie: " + " ".join(registry["ranking_basis"]["why"]))
+    elif aud.category == "developer_api":
         facts.append({"type": "category", "category": "developer_api", "signals": list(aud.signals)})
         why.append("Your request reads as building or integrating AI into a project, so Developer & API models (provider APIs, hosted inference, aggregators and model hubs) were considered. "
                    "Whether a model can be run from AI Compass is shown separately and did not affect the ranking.")
@@ -45,7 +65,7 @@ def build(profile: QueryProfileV2, prefs: ResolvedPreferences, rows: List[Candid
         facts.append({"type": "category", "category": "conversational", "ambiguous": aud.ambiguous})
         why.append("Your request reads as asking for an AI assistant, so only Conversational AI models were considered; Developer & API offerings were not mixed in."
                    + (" The request could also mean finding a model to build with: " + (aud.clarifying_question or "") if aud.ambiguous else ""))
-    why.append(f"{top.model_name} ranked first of {pool} with an evidence-credited score of {top.robust_score:.3f}. "
+    why.append(f"{top.model_name} {'is listed first among the tied leaders of' if tied else 'ranked first of'} {pool} with an evidence-credited score of {top.robust_score:.3f}. "
                f"The score counts only evidence that may rank candidates: {', '.join(LABEL[d] for d in pw) or 'nothing'}.")
     if sel.decision_reason:
         why.append(f"Decision status: {sel.decision_status.replace('_', ' ')}. {sel.decision_reason}")
@@ -95,12 +115,12 @@ def build(profile: QueryProfileV2, prefs: ResolvedPreferences, rows: List[Candid
     facts.append({"type": "data_quality", "missing": top.missing_dimensions, "estimated": groups["unverified_estimate"], "evidence_by_tier": groups, "ranking_objectives": list(pw)})
 
     conf = f"{sel.confidence_level.capitalize()} decision-reliability index ({sel.confidence_value:.2f}); this is a heuristic index, not a probability of being correct."
-    if sel.weight_stability is not None:
+    if sel.weight_stability is not None and not tied:
         conf += f" The winner survives {_pct(sel.weight_stability)} of a 10% re-weighting in the least favourable direction (weight stability)."
     if sel.score_margin is not None:
         conf += f" Margin over the runner-up: {sel.score_margin:.3f}."
     if sel.tie_break_applied:
-        conf += f" A near-tie was resolved by {sel.tie_break_applied}."
+        conf += (f" There is no winner; the tied candidates are ordered by {sel.tie_break_applied}." if tied else f" A near-tie was resolved by {sel.tie_break_applied}.")
     facts.append({"type": "confidence", "level": sel.confidence_level, "value": sel.confidence_value, "stability": sel.weight_stability, "margin": sel.score_margin})
     if prefs.adjustments:
         why.append("Weights were adjusted for this query: " + "; ".join(f"{LABEL[a.dimension]} ×{a.factor:g} ({a.reason.lower()})" for a in prefs.adjustments) + ".")
@@ -109,7 +129,9 @@ def build(profile: QueryProfileV2, prefs: ResolvedPreferences, rows: List[Candid
     lead = {"recommended": "recommends", "qualified": "tentatively recommends", "insufficient_evidence": "lists as best-supported (unverified)", "indistinguishable": "cannot separate its top candidates, and lists first",
             "needs_clarification": "provisionally lists"}.get(sel.decision_status, "recommends")
     summary = (f"AI Compass {lead} {top.model_name} ({top.provider}): {hc}"
-               f"{'; ' + str(len(excluded)) + ' candidate(s) were excluded' if excluded else ''}, and it ranked first of {scored} scored model{'s' if scored != 1 else ''} under your {prefs.weight_source.replace('_', ' ')} objective weights.")
+               f"{'; ' + str(len(excluded)) + ' candidate(s) were excluded' if excluded else ''}, "
+               + (f"and the leaders among {scored} scored model{'s' if scored != 1 else ''} have equal scores under your {prefs.weight_source.replace('_', ' ')} objective weights." if tied else
+                  f"and it ranked first of {scored} scored model{'s' if scored != 1 else ''} under your {prefs.weight_source.replace('_', ' ')} objective weights."))
     return DecisionExplanation(summary=summary, why_selected=why, why_alternatives_ranked_lower=lower, hard_constraints_applied=_constraints(prefs),
                                influential_objectives=influential, unavailable_data=unavailable, tradeoffs=tradeoffs, confidence_statement=conf, facts=facts)
 

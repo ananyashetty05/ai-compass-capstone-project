@@ -91,9 +91,11 @@ def _build_response(req: QueryRequest, user, res: "pipeline.PipelineResult", rou
     final_id = ex.final_model_id or top.model_id
     final_model = by_model.get(final_id, selected)
     eco = top.ecosystem_category is not None
+    # On the approved and registry pools an objective without rankable evidence stays null ("unavailable"); showing it as 0 would read as a measured bad score.
+    keep_unknown = eco or res.catalogue_summary.get("pool_source") == "model_registry"
     legacy_scores = []
     for r in rows:
-        u = {k: (v if (v is not None or eco) else 0.0) for k, v in r.utilities.items()}
+        u = {k: (v if (v is not None or keep_unknown) else 0.0) for k, v in r.utilities.items()}
         legacy_scores.append({
             "model_id": r.model_id, "quality_score": r.utilities.get("quality"), "cost_score": u["cost"], "latency_score": u["latency"], "reliability_score": u["reliability"],
             "risk_score": u["risk"], "preference_alignment": u["preference_alignment"], "overall_score": round(r.robust_score, 4),

@@ -60,7 +60,9 @@ def _audience_checks(model: ModelMetadata, profile: QueryProfileV2, fail) -> Non
         return
     ev = dict(model_category=prof.model_category, access_type=prof.access_type, model_type=model.model_type)
     if aud.kind == "conversational":
-        if prof.model_category == access_category.DEVELOPER_API:
+        # A developer-route registry candidate passes only with a recorded basis: a dedicated task (the capability is what was asked for) or documented
+        # general-purpose evidence. A verified coding / reasoning / vision capability alone does NOT make a model suitable for ordinary requests.
+        if prof.model_category == access_category.DEVELOPER_API and not (model.registry and model.registry.get("gate_basis")):
             fail("developer_only_model", "ordinary questions use Conversational AI models",
                  f"{model.model_name} is a developer/API offering ({model.provider}, {prof.access_type.replace('_', ' ')}); it is shown only when you say you are building something",
                  "permanent", **ev)

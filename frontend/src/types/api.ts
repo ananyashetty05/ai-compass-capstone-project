@@ -716,10 +716,29 @@ export interface EngineResult {
   provenance?: EngineProvenance;
   confidence_report?: EngineConfidenceReport;
   executable_alternative?: { model_id: string | null; model_name?: string; provider?: string; rank?: number; score_gap_to_best_match?: number | null; statement: string; substituted: boolean } | null;
-  catalogue_summary?: { catalogue_total: number; considered: number; excluded_by_registry: number; eligible: number; excluded_by_constraints: number; scored: number; selected: number; credentials_used_for_comparison: boolean; audience: string; category?: 'conversational' | 'developer_api'; intent_ambiguous?: boolean; pool_source?: string; category_resolved?: EcosystemCategory | null; category_members?: number | null };
+  catalogue_summary?: { catalogue_total: number; considered: number; excluded_by_registry: number; eligible: number; excluded_by_constraints: number; scored: number; selected: number; credentials_used_for_comparison: boolean; audience: string; category?: 'conversational' | 'developer_api'; intent_ambiguous?: boolean; pool_source?: string; registry?: RegistryReport | null; category_resolved?: EcosystemCategory | null; category_members?: number | null };
   scoring_config?: { version: string; uncertainty_penalty: number; missing_policy: string; missing_prior?: number; near_tie_margin?: number; safe_weight_shift?: number } | null;
   trace_available?: boolean;
   recorded_at?: string;
+}
+
+export interface RegistryCandidateRecord {
+  canonical_key: string; model_variant: string; provider: string; endpoint_model_id: string; endpoint_authority: string | null; specialised: boolean;
+  matched_capabilities: Record<string, {
+    verification: string; sources: string[]; input_modalities: string[]; output_modalities: string[];
+    languages: { input: Record<string, unknown>; output: Record<string, unknown> };
+    evidence: { source_id: string; status: string; verification: string; url?: string | null; retrieved_at?: string | null; quote?: string | null }[];
+  }>;
+  benchmarks: { metric: string; version: string | null; value: number | null; unit: string | null; source: string; used_in_ranking: boolean }[];
+  gate_basis: string | null; pivot_language: string | null;
+  evaluations?: { task: string; status: 'completed' | 'incomplete' | 'pending' | 'failed'; reason: string | null; n_cases: number; n_scored: number }[];
+}
+
+export interface RegistryReport {
+  used: boolean; fallback_reason: string | null; execution_note?: string; verified_candidates: number; registry_models_with_capability_records: number;
+  requirement: { applicable: boolean; capabilities: string[]; input_modalities: string[]; output_modalities: string[]; input_languages: string[]; output_languages: string[] };
+  unmet_reasons: Record<string, number>; catalogue_version: number | null; candidates: Record<string, RegistryCandidateRecord>;
+  ranking_basis?: { ranking_objectives: string[]; distinct_scores: number; tied: boolean; why: string[]; task_evaluation_records_used: number; evidence_bridge_enabled: boolean };
 }
 
 export interface EngineProvenance {

@@ -1,0 +1,56 @@
+{
+ "id": "hindi_tts",
+ "version": "v1",
+ "task": "tts",
+ "language": "hi",
+ "description": "Sentences covering numbers, dates, currency, nukta sounds, conjuncts, questions and Hindi-English mixing. Audio must be synthesised by the model under test and rated by native Hindi listeners.",
+ "human_protocol": {
+  "min_raters_per_clip": 3,
+  "blind": "raters must not see the model name; clip order is randomised",
+  "naturalness": "1-5 mean opinion score",
+  "pronunciation": "1-5 correctness of sounds, numbers and names",
+  "intelligibility": "raters type what they hear before seeing the text; scored as word error rate against the sentence"
+ },
+ "cases": [
+  {
+   "id": "h01",
+   "text": "आपका ऑर्डर गुरुवार को पहुँच जाएगा।"
+  },
+  {
+   "id": "h02",
+   "text": "बैठक का समय शाम पाँच बजकर तीस मिनट है।"
+  },
+  {
+   "id": "h03",
+   "text": "इस किताब की क़ीमत 1,250 रुपये है।"
+  },
+  {
+   "id": "h04",
+   "text": "क्या आप मुझे स्टेशन का रास्ता बता सकते हैं?"
+  },
+  {
+   "id": "h05",
+   "text": "15 अगस्त 1947 को भारत आज़ाद हुआ।"
+  },
+  {
+   "id": "h06",
+   "text": "डॉक्टर ने दिन में दो बार दवा लेने को कहा है।"
+  },
+  {
+   "id": "h07",
+   "text": "मेरा फ़ोन अभी update हो रहा है, मैं बाद में call करूँगा।"
+  },
+  {
+   "id": "h08",
+   "text": "विद्यार्थी ने प्रश्न का स्पष्ट उत्तर दिया।"
+  },
+  {
+   "id": "h09",
+   "text": "तेज़ बारिश के कारण उड़ान रद्द कर दी गई।"
+  },
+  {
+   "id": "h10",
+   "text": "कृपया अपना पासवर्ड किसी के साथ साझा न करें।"
+  }
+ ]
+}

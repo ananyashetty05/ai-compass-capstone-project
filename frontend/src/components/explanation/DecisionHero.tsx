@@ -8,8 +8,8 @@ import type { ModelScore } from '../../types';
  * the routing payload: the selected model's overall score, the gap to the
  * next-ranked candidate, and the leading candidates' overall scores.
  */
-export function DecisionHero({ ranked, selectedId, selectedName, finalName, escalated, profile }: {
-  ranked: ModelScore[]; selectedId: string; selectedName: string; finalName: string; escalated: boolean; profile: string;
+export function DecisionHero({ ranked, selectedId, selectedName, finalName, escalated, profile, tied }: {
+  ranked: ModelScore[]; selectedId: string; selectedName: string; finalName: string; escalated: boolean; profile: string; tied?: boolean;
 }) {
   const top = ranked.slice(0, 5);
   const winner = ranked.find((s) => s.model_id === selectedId) ?? null;
@@ -22,9 +22,11 @@ export function DecisionHero({ ranked, selectedId, selectedName, finalName, esca
         <p className="ds-kicker"><Trophy aria-hidden="true" /> Decision</p>
         <h2 id="xp-hero-title" className="xp-hero-title">{selectedName}</h2>
         <p className="xp-hero-sub">
-          Selected for the {profile} profile
+          {tied ? 'Listed first, tied with at least one other candidate, for the' : 'Selected for the'} {profile} profile
           {winner ? <> with an overall score of <strong>{formatPercent(winner.overall_score, 1)}</strong></> : null}
-          {margin !== null && runnerUp
+          {tied
+            ? <>. The leading scores are exactly equal, so no candidate is ahead; the order among them is not a quality judgement.</>
+            : margin !== null && runnerUp
             ? <>, {margin >= 0 ? 'ahead of' : 'behind'} the next scored candidate by <strong>{formatPercent(Math.abs(margin), 1)}</strong> points.</>
             : <>. The router reported only this one scored candidate for the run.</>}
         </p>

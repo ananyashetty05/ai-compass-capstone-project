@@ -333,7 +333,13 @@ function FunnelSection({ e }: { e: EngineResult }) {
   const groups = groupRejections(e);
   const [open, setOpen] = useState<string | null>(null);
   const eco = cs?.pool_source === 'approved_ecosystem';
-  const steps = cs ? (eco ? [
+  const fromRegistry = cs?.pool_source === 'model_registry';
+  const steps = cs ? (fromRegistry ? [
+    { k: 'Registry candidates', v: cs.considered, note: 'Verified for every required capability and language' },
+    { k: 'Eligible', v: cs.eligible, note: 'Passed every hard constraint' },
+    { k: 'Scored', v: cs.scored, note: 'Ranked on the objectives' },
+    { k: 'Listed first', v: cs.selected, note: 'A tie is reported as a tie' },
+  ] : eco ? [
     { k: 'Approved pool', v: cs.catalogue_total, note: 'Every approved product, key or no key' },
     { k: 'Serve the category', v: cs.category_members ?? cs.eligible, note: `Category: ${e.profile.category?.label ?? 'unknown'}` },
     { k: 'Compared', v: cs.eligible, note: 'Passed every hard constraint' },
@@ -347,7 +353,7 @@ function FunnelSection({ e }: { e: EngineResult }) {
   ]) : [];
   const max = Math.max(1, ...steps.map((s) => s.v));
   return (
-    <Card id="xai-funnel-title" title="Category gate & filtering" sub="A product outside the query's category is never ranked against it, and a hard constraint removes a product outright. A missing credential never removes anything.">
+    <Card id="xai-funnel-title" title={fromRegistry ? 'Capability matching & filtering' : 'Category gate & filtering'} sub={fromRegistry ? 'Only model variants with verified evidence for every requirement are candidates, and a hard constraint removes one outright. A missing credential never removes anything.' : "A product outside the query's category is never ranked against it, and a hard constraint removes a product outright. A missing credential never removes anything."}>
       {steps.length ? (
         <ol className="xai-funnel">
           {steps.map((s, i) => (

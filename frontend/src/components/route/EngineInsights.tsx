@@ -7,6 +7,7 @@
 import { AlertTriangle, Ban, CheckCircle2, CircleDashed, Gauge, ListChecks, Network, ScanSearch, Scale, Siren, XCircle } from 'lucide-react';
 import { Reveal } from '../ui/Reveal';
 import { RoutingJourney } from './RoutingJourney';
+import { RegistryEvidence } from './RegistryEvidence';
 import { StageTimeline } from './StageTimeline';
 import { humanizeToken, formatPercent, formatInteger, formatDuration, formatUsd } from '../../utils/format';
 import type { EngineCandidate, EngineResult, EngineStage } from '../../types';
@@ -34,7 +35,7 @@ export function PipelineTrace({ engine }: { engine: EngineResult }) {
       <header className="cx-card-head">
         <div><p className="cx-kicker">Decision pipeline</p><h2 id="eng-pipe-title">What actually ran</h2></div>
         <span className="cx-note-inline">
-          {engine.catalogue_summary?.category ? <>Pool: <strong>{engine.catalogue_summary.category === 'developer_api' ? 'Developer & API Models' : 'Conversational AI Models'}</strong>{engine.catalogue_summary.intent_ambiguous ? ' (intent unclear; not mixed)' : ''} · </> : null}{formatDuration(engine.routing_latency_ms)} total · engine {engine.version}</span>
+          {engine.catalogue_summary?.pool_source === 'model_registry' ? <>Pool: <strong>Model registry (verified variants)</strong> · </> : engine.catalogue_summary?.category ? <>Pool: <strong>{engine.catalogue_summary.category === 'developer_api' ? 'Developer & API Models' : 'Conversational AI Models'}</strong>{engine.catalogue_summary.intent_ambiguous ? ' (intent unclear; not mixed)' : ''} · </> : null}{formatDuration(engine.routing_latency_ms)} total · engine {engine.version}</span>
       </header>
       <ol className="eng-stages">
         {engine.stages.map((s, i) => (
@@ -374,6 +375,7 @@ export function EngineInsights({ engine }: { engine: EngineResult }) {
       <StageTimeline engine={engine} />
       <PipelineTrace engine={engine} />
       <QueryUnderstanding engine={engine} />
+      <RegistryEvidence engine={engine} />
       <PreferencesPanel engine={engine} />
       <CandidateComparison engine={engine} />
       <ExclusionsPanel engine={engine} />

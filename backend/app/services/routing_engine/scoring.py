@@ -103,6 +103,11 @@ def is_scored(row: CandidateScore) -> bool:
     return any(e.tier in ("measured", "documented") and e.used_in_ranking is not None and row.utilities.get(d) is not None for d, e in row.evidence.items())
 
 
+def default_store():
+    """The evidence store scoring uses when none is supplied."""
+    return _store(None)
+
+
 def _store(store):
     if store is not None:
         return store

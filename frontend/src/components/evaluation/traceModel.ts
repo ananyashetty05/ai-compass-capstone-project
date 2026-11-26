@@ -93,7 +93,7 @@ export function buildReport(e: EngineResult): string {
   L.push(`- Weights (${e.preferences.weight_source.replace(/_/g, ' ')}): ` + DIMS.map((d) => `${DIM_LABEL[d]} ${pct(e.preferences.weights[d] ?? 0)}`).join(', '));
   L.push(`- Hard constraints: ${e.explanation.hard_constraints_applied.join('; ') || 'none set'}`);
   const cs = e.catalogue_summary;
-  if (cs) L.push('', '## 4. Candidate funnel', `${cs.catalogue_total} catalogue entries → ${cs.considered} considered → ${cs.eligible} eligible after hard constraints → ${cs.scored} scored → ${cs.selected} selected. API credentials were not used for this comparison.`);
+  if (cs) L.push('', '## 4. Candidate funnel', `${cs.catalogue_total} ${cs.pool_source === 'model_registry' ? 'verified registry candidates' : 'catalogue entries'} → ${cs.considered} considered → ${cs.eligible} eligible after hard constraints → ${cs.scored} scored → ${cs.selected} selected. API credentials were not used for this comparison.`);
   const rej = groupRejections(e);
   if (rej.length) { L.push('', '### Why other models were removed'); for (const g of rej) L.push(`- ${g.count} × ${g.label}: ` + g.items.slice(0, 4).map((i) => i.name).join(', ') + (g.items.length > 4 ? ', …' : '')); }
   L.push('', '## 5. Why this model');

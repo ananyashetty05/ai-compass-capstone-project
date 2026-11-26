@@ -175,6 +175,7 @@ export function Explanation() {
           finalName={result.final_model_name}
           escalated={result.escalation_info.escalated}
           profile={groupLabel(result.profile)}
+          tied={result.engine?.selection.score_margin === 0 && result.engine.selection.decision_status !== 'qualified'}
         />
 
         {/* 1. The decision itself, in the engine's own words */}
@@ -355,7 +356,7 @@ export function Explanation() {
           </details>
         </section>
 
-        {/* 5. The arithmetic behind the winner */}
+        {/* 5. The arithmetic behind the selected model */}
         <div className="split">
           <div className="xp-col">
             {selectedScore ? (

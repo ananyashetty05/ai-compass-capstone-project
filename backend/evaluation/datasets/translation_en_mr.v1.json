@@ -1,0 +1,55 @@
+{
+ "id": "translation_en_mr",
+ "version": "v1",
+ "task": "translation",
+ "source_language": "en",
+ "target_language": "mr",
+ "references_status": "not_supplied",
+ "description": "Source sentences only. Reference translations must be written or checked by a competent Marathi speaker (or taken from a licensed corpus such as FLORES-200) before chrF can be computed. Semantic preservation is judged by humans with the rubric below.",
+ "human_rubric": {
+  "semantic_preservation": "1 meaning lost or reversed; 2 major omissions or errors; 3 main idea kept, details wrong; 4 minor inaccuracy; 5 meaning fully preserved",
+  "min_raters_per_item": 3
+ },
+ "cases": [
+  {
+   "id": "t01",
+   "source": "Your order has been shipped and will arrive on Thursday."
+  },
+  {
+   "id": "t02",
+   "source": "Please do not share this password with anyone."
+  },
+  {
+   "id": "t03",
+   "source": "The meeting was moved from three o'clock to five o'clock."
+  },
+  {
+   "id": "t04",
+   "source": "We could not process your payment, so no money was taken."
+  },
+  {
+   "id": "t05",
+   "source": "Take one tablet after dinner for seven days."
+  },
+  {
+   "id": "t06",
+   "source": "The train to Pune leaves from platform four."
+  },
+  {
+   "id": "t07",
+   "source": "I will call you back if I do not hear from you by tomorrow."
+  },
+  {
+   "id": "t08",
+   "source": "The refund does not include the delivery charge."
+  },
+  {
+   "id": "t09",
+   "source": "Farmers expect good rain this season, but they are still cautious."
+  },
+  {
+   "id": "t10",
+   "source": "If the light turns red, switch off the machine immediately."
+  }
+ ]
+}

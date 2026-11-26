@@ -103,12 +103,28 @@ class CategoryResolution(BaseModel):
     method: str = "category_lexical_rules_v2"
 
 
+class CapabilityRequirement(BaseModel):
+    """What a candidate must verifiably do. Built by routing_engine/requirements.py; used only for registry-backed discovery."""
+    applicable: bool = True
+    capabilities: List[str] = []
+    input_modalities: List[str] = []
+    output_modalities: List[str] = []
+    input_languages: List[str] = []
+    output_languages: List[str] = []
+    mentioned_languages: List[str] = []
+    specialised: bool = False
+    signals: List[str] = []
+    reason: str = ""
+
+
 class QueryProfileV2(BaseModel):
     """Canonical profile passed through filtering, scoring, execution and explanation.
 
     ``original_query`` is the analysed text. It is kept in the in-memory profile
     for the response but is never written to routing history.
     """
+
+    capability_requirement: Optional[CapabilityRequirement] = None
     version: str = ENGINE_VERSION
     original_query: str
     primary_intent: str

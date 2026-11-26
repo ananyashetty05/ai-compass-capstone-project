@@ -1,0 +1,7 @@
+{
+ "id": "image_qa",
+ "version": "v1",
+ "task": "image_qa",
+ "seed": 20261127,
+ "description": "36 shape-counting questions on rendered images. Tests basic visual counting only, not charts, text or photographs."
+}

@@ -5,11 +5,12 @@ creates catalogue models. Writes are idempotent (content hashes) so a repeated s
 """
 from __future__ import annotations
 
-import json
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from typing import Any, Dict, Iterable, List, Optional
 
 from app.core.config import settings
+from app.services.catalog.state import SourceState, record_dict
 from app.services.model_intel import normalize as N
 from app.services.model_intel.vocab import CAPABILITIES, VOCAB_VERSION
 
@@ -29,7 +30,23 @@ def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
+def sync_record(source_id: str, status: str, data: Dict[str, Any], previous: Optional[Dict[str, Any]], now: str) -> Dict[str, Any]:
+    """The ``catalog_sources.data`` payload for a registry source. The catalogue engine loads EVERY row of that table as a ``SourceState``, so this must
+    be exactly that shape (a foreign shape makes the whole catalogue fail to load). The payload hash lives in ``etag``, which survives a catalogue save.
+    A failed attempt keeps the last successful hash, count and time."""
+    prev = previous or {}
+    failed = status not in ("ok", "partial")
+    return record_dict(SourceState(
+        source_id=source_id, kind="model_intelligence", refresh_interval_minutes=max(1, settings.AA_CACHE_SECONDS // 60),
+        status="failed" if failed else status, last_attempt_at=now, last_success_at=prev.get("last_success_at") if failed else now,
+        consecutive_failures=int(prev.get("consecutive_failures") or 0) + 1 if failed else 0,
+        last_count=int(prev.get("last_count") or 0) if failed else int(data.get("models") or 0),
+        last_error=data.get("last_error") if failed else None, etag=prev.get("etag") if failed else data.get("content_hash")))
+
+
 class RegistryStore:
+    LOCK_KEY = 7314303                                    # the catalogue engine uses 7314202
+
     def __init__(self, dsn: Optional[str] = None):
         self._dsn = dsn or settings.DATABASE_URL
         if psycopg is None or not self._dsn:
@@ -105,11 +122,14 @@ class RegistryStore:
                     c.execute("""INSERT INTO registry_metric_definitions (metric_key, metric_version, source_id, name, description, unit, scale_min, scale_max, higher_is_better, task_scopes)
                                  VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (metric_key, metric_version) DO NOTHING""",
                               (d.metric_key, d.metric_version, d.source_id, d.name, d.description, d.unit, d.scale_min, d.scale_max, d.higher_is_better, list(d.task_scopes)))
-                    vh = json.dumps([d.metric_key, d.metric_version, b.value])
-                    cur = c.execute("""INSERT INTO registry_benchmarks (canonical_key, metric_key, metric_version, value, source_id, evidence_id, retrieved_at, value_hash)
-                                       VALUES (%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (canonical_key, metric_key, metric_version, source_id, value_hash) DO NOTHING""",
-                                    (m.canonical_key, d.metric_key, d.metric_version, b.value, N.SOURCE_ID, evidence_id, now, vh))
-                    stats["benchmarks_new"] += cur.rowcount
+                    # Append only when the value differs from the LATEST row, so a value that returns to an earlier one is recorded again.
+                    last = c.execute("""SELECT value FROM registry_benchmarks WHERE canonical_key=%s AND metric_key=%s AND metric_version=%s AND source_id=%s
+                                        ORDER BY retrieved_at DESC, benchmark_id DESC LIMIT 1""", (m.canonical_key, d.metric_key, d.metric_version, N.SOURCE_ID)).fetchone()
+                    if last and last["value"] == b.value:
+                        continue
+                    c.execute("""INSERT INTO registry_benchmarks (canonical_key, metric_key, metric_version, value, source_id, evidence_id, retrieved_at)
+                                 VALUES (%s,%s,%s,%s,%s,%s,%s)""", (m.canonical_key, d.metric_key, d.metric_version, b.value, N.SOURCE_ID, evidence_id, now))
+                    stats["benchmarks_new"] += 1
                 if f.price:
                     cur_row = c.execute("SELECT price_id, price_hash FROM registry_pricing_history WHERE canonical_key=%s AND offering_key IS NULL AND source_id=%s AND unit=%s AND valid_to IS NULL",
                                         (m.canonical_key, N.SOURCE_ID, f.price.unit)).fetchone()
@@ -142,13 +162,136 @@ class RegistryStore:
 
     def save_sync_state(self, source_id: str, status: str, data: Dict[str, Any]) -> None:
         with self._conn() as c:
+            row = c.execute("SELECT data FROM catalog_sources WHERE source_id = %s", (source_id,)).fetchone()
+            rec = sync_record(source_id, status, data, (row or {}).get("data"), _now().isoformat())
             c.execute("""INSERT INTO catalog_sources (source_id, status, data) VALUES (%s,%s,%s)
-                         ON CONFLICT (source_id) DO UPDATE SET status = EXCLUDED.status, data = EXCLUDED.data, updated_at = now()""", (source_id, status, Jsonb(data)))
+                         ON CONFLICT (source_id) DO UPDATE SET status = EXCLUDED.status, data = EXCLUDED.data, updated_at = now()""", (source_id, rec["status"], Jsonb(rec)))
+
+    def source_state(self, source_id: str) -> Optional[Dict[str, Any]]:
+        with self._conn() as c:
+            row = c.execute("SELECT data FROM catalog_sources WHERE source_id = %s", (source_id,)).fetchone()
+        return (row or {}).get("data")
+
+    @contextmanager
+    def try_lock(self):
+        """Single flight for scheduled refreshes. Transaction-scoped (session locks leak behind a transaction pooler)."""
+        with self._conn() as c, c.transaction():
+            yield c.execute("SELECT pg_try_advisory_xact_lock(%s) AS ok", (self.LOCK_KEY,)).fetchone()["ok"]
 
     def load_sync_state(self, source_id: str) -> Optional[Dict[str, Any]]:
         with self._conn() as c:
             row = c.execute("SELECT status, data FROM catalog_sources WHERE source_id = %s", (source_id,)).fetchone()
-        return {"status": row["status"], **(row["data"] or {})} if row else None
+        if not row:
+            return None
+        d = row["data"] or {}
+        return {"status": row["status"], "content_hash": d.get("etag"), "models": d.get("last_count"), "last_success_at": d.get("last_success_at")}
+
+    # ── capability / language registry ────────────────────────────────────────
+    def evidence_for(self, *, source_id: str, source_kind: str, url: Optional[str], content_hash: Optional[str], note: Optional[str] = None) -> int:
+        """The evidence row for this exact retrieval (source, URL, content). Unchanged content re-uses its row, so a repeated sync appends nothing."""
+        with self._conn() as c:
+            row = c.execute("SELECT evidence_id FROM registry_evidence WHERE source_id=%s AND source_kind=%s AND url IS NOT DISTINCT FROM %s AND content_hash IS NOT DISTINCT FROM %s "
+                            "AND note IS NOT DISTINCT FROM %s ORDER BY evidence_id LIMIT 1", (source_id, source_kind, url, content_hash, note)).fetchone()
+        return row["evidence_id"] if row else self.add_evidence(source_id=source_id, source_kind=source_kind, url=url, content_hash=content_hash, note=note)
+
+    def upsert_capabilities(self, rows: List[tuple]) -> int:
+        """rows: (canonical_key, capability, source_id, status, verification, input_modalities, output_modalities, evidence_id, pivot_language). Only real changes are written."""
+        if not rows:
+            return 0
+        now = _now()
+        with self._conn() as c, c.cursor() as cur:
+            cur.executemany("""INSERT INTO registry_model_capabilities AS t (canonical_key, capability_key, source_id, status, verification, input_modalities, output_modalities, evidence_id, pivot_language, asserted_at)
+                               VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                               ON CONFLICT (canonical_key, capability_key, source_id) DO UPDATE SET status=EXCLUDED.status, verification=EXCLUDED.verification,
+                                 input_modalities=EXCLUDED.input_modalities, output_modalities=EXCLUDED.output_modalities, evidence_id=EXCLUDED.evidence_id, pivot_language=EXCLUDED.pivot_language, asserted_at=EXCLUDED.asserted_at
+                               WHERE (t.status, t.verification, t.input_modalities, t.output_modalities, t.evidence_id, t.pivot_language)
+                                     IS DISTINCT FROM (EXCLUDED.status, EXCLUDED.verification, EXCLUDED.input_modalities, EXCLUDED.output_modalities, EXCLUDED.evidence_id, EXCLUDED.pivot_language)""",
+                            [(*r, now) for r in rows])
+            return max(cur.rowcount, 0)
+
+    def upsert_capability_languages(self, rows: List[tuple]) -> int:
+        """rows: (canonical_key, capability, language_tag, direction, source_id, verification, evidence_id)."""
+        if not rows:
+            return 0
+        now = _now()
+        with self._conn() as c, c.cursor() as cur:
+            cur.executemany("""INSERT INTO registry_capability_languages AS t (canonical_key, capability_key, language_tag, direction, source_id, verification, evidence_id, asserted_at)
+                               VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
+                               ON CONFLICT (canonical_key, capability_key, language_tag, direction, source_id) DO UPDATE SET verification=EXCLUDED.verification,
+                                 evidence_id=EXCLUDED.evidence_id, asserted_at=EXCLUDED.asserted_at
+                               WHERE (t.verification, t.evidence_id) IS DISTINCT FROM (EXCLUDED.verification, EXCLUDED.evidence_id)""", [(*r, now) for r in rows])
+            return max(cur.rowcount, 0)
+
+    def retract_unasserted(self, asserted: Dict[tuple, set]) -> int:
+        """A capability a source no longer states becomes 'unknown' (never deleted). Call only after a fully successful retrieval."""
+        n = 0
+        with self._conn() as c:
+            for (ck, source), caps in asserted.items():
+                n += c.execute("UPDATE registry_model_capabilities SET status='unknown', verification='unknown', asserted_at=%s WHERE canonical_key=%s AND source_id=%s "
+                               "AND status<>'unknown' AND NOT (capability_key = ANY(%s))", (_now(), ck, source, sorted(caps))).rowcount
+        return n
+
+    def capability_rows(self) -> List[Dict[str, Any]]:
+        with self._conn() as c:
+            return c.execute("""SELECT m.canonical_key, m.capability_key, m.source_id, m.status, m.verification, m.input_modalities, m.output_modalities, m.pivot_language, e.url, e.retrieved_at, e.note
+                                FROM registry_model_capabilities m LEFT JOIN registry_evidence e USING (evidence_id)""").fetchall()
+
+    def language_rows(self) -> List[Dict[str, Any]]:
+        with self._conn() as c:
+            return c.execute("""SELECT l.canonical_key, l.capability_key, l.language_tag, l.direction, l.source_id, l.verification, e.url
+                                FROM registry_capability_languages l LEFT JOIN registry_evidence e USING (evidence_id)""").fetchall()
+
+    def prices_for(self, canonical_key: str) -> List[Dict[str, Any]]:
+        with self._conn() as c:
+            return c.execute("SELECT source_id, unit, currency, input_price, output_price, cache_read_price, cache_write_price, valid_from, valid_to FROM registry_pricing_history "
+                             "WHERE canonical_key=%s ORDER BY valid_from DESC", (canonical_key,)).fetchall()
+
+    def external_ids(self, status: Optional[str] = None, limit: int = 200, offset: int = 0) -> List[Dict[str, Any]]:
+        with self._conn() as c:
+            return c.execute("""SELECT system, external_id, external_slug, external_name, canonical_key, match_status, match_basis, last_seen_at FROM registry_external_ids
+                                WHERE kind='model' AND (%s::text IS NULL OR match_status=%s) ORDER BY external_name LIMIT %s OFFSET %s""", (status, status, limit, offset)).fetchall()
+
+    def status_counts(self) -> Dict[str, Any]:
+        with self._conn() as c:
+            out: Dict[str, Any] = {}
+            for t in ("registry_evidence", "registry_external_ids", "registry_benchmarks", "registry_pricing_history", "registry_model_capabilities", "registry_capability_languages"):
+                out[t] = c.execute(f"SELECT count(*) AS n FROM {t}").fetchone()["n"]          # fixed table names, never user input
+            out["registry_eval_runs"] = c.execute("SELECT count(*) AS n FROM registry_eval_runs").fetchone()["n"]
+            out["sources"] = c.execute("SELECT source_id, status, data->>'last_attempt_at' AS last_attempt_at, data->>'last_success_at' AS last_success_at, data->>'last_error' AS last_error, "
+                                       "(data->>'consecutive_failures')::int AS consecutive_failures FROM catalog_sources ORDER BY source_id").fetchall()
+        return out
+
+    def add_benchmark(self, canonical_key: str, d: "N.MetricDef", value: float, source_id: str, evidence_id: int) -> None:
+        """Appends one measured value (each completed run is part of the history)."""
+        with self._conn() as c:
+            c.execute("""INSERT INTO registry_metric_definitions (metric_key, metric_version, source_id, name, description, unit, scale_min, scale_max, higher_is_better, task_scopes)
+                         VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (metric_key, metric_version) DO NOTHING""",
+                      (d.metric_key, d.metric_version, source_id, d.name, d.description, d.unit, d.scale_min, d.scale_max, d.higher_is_better, list(d.task_scopes)))
+            c.execute("INSERT INTO registry_benchmarks (canonical_key, metric_key, metric_version, value, source_id, evidence_id, retrieved_at) VALUES (%s,%s,%s,%s,%s,%s,%s)",
+                      (canonical_key, d.metric_key, d.metric_version, value, source_id, evidence_id, _now()))
+
+    # ── task evaluations ──────────────────────────────────────────────────────
+    def save_eval_run(self, run: Dict[str, Any]) -> bool:
+        """Stores a run. A repeat of the same unresolved 'pending' state is not stored again, so scheduled or repeated attempts do not pile up."""
+        cols = ("run_id", "canonical_key", "task", "capability_key", "language_tag", "dataset_id", "dataset_version", "dataset_sha256", "executor", "endpoint_model_id",
+                "status", "reason", "n_cases", "n_scored", "metrics", "cases", "cost_usd", "started_at", "finished_at")
+        self.ensure_vocabulary()
+        with self._conn() as c:
+            if run["status"] == "pending":
+                last = c.execute("SELECT status, reason FROM registry_eval_runs WHERE canonical_key=%s AND task=%s AND dataset_sha256=%s ORDER BY started_at DESC LIMIT 1",
+                                 (run["canonical_key"], run["task"], run["dataset_sha256"])).fetchone()
+                if last and last["status"] == "pending" and last["reason"] == run["reason"]:
+                    return False
+            c.execute(f"INSERT INTO registry_eval_runs ({', '.join(cols)}) VALUES ({', '.join(['%s'] * len(cols))})",
+                      [Jsonb(run[k]) if k in ("metrics", "cases") else run[k] for k in cols])
+        return True
+
+    def eval_runs(self, canonical_key: Optional[str] = None, task: Optional[str] = None, limit: int = 2000) -> List[Dict[str, Any]]:
+        with self._conn() as c:
+            return c.execute("""SELECT run_id, canonical_key, task, capability_key, language_tag, dataset_id, dataset_version, dataset_sha256, executor, endpoint_model_id,
+                                       status, reason, n_cases, n_scored, metrics, cost_usd, started_at, finished_at FROM registry_eval_runs
+                                WHERE (%s::text IS NULL OR canonical_key=%s) AND (%s::text IS NULL OR task=%s) ORDER BY started_at DESC LIMIT %s""",
+                             (canonical_key, canonical_key, task, task, limit)).fetchall()
 
     # ── reads for the bridge ────────────────────────────────────────────────────
     def current_benchmarks(self) -> List[Dict[str, Any]]:
@@ -159,7 +302,7 @@ class RegistryStore:
                                 FROM registry_benchmarks b
                                 JOIN registry_metric_definitions d USING (metric_key, metric_version)
                                 LEFT JOIN registry_evidence e ON e.evidence_id = b.evidence_id
-                                ORDER BY b.canonical_key, b.metric_key, b.metric_version, b.source_id, b.retrieved_at DESC""").fetchall()
+                                ORDER BY b.canonical_key, b.metric_key, b.metric_version, b.source_id, b.retrieved_at DESC, b.benchmark_id DESC""").fetchall()
 
     def capabilities_by_model(self) -> Dict[str, Dict[str, str]]:
         with self._conn() as c:

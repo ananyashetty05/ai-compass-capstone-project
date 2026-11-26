@@ -647,6 +647,11 @@
     padding-inline: var(--space-3);
   }
 
+  .topnav-brand,
+  .topnav-controls {
+    min-width: 0;
+  }
+
   .topnav-brand .brand-name {
     font-size: var(--font-size-sm);
   }
@@ -763,4 +768,10 @@
   .routing-particle {
     display: none;
   }
+}
+
+/* Narrow phones: the brand, search, theme and menu controls must fit without widening the page. */
+@media (max-width: 26rem) {
+  .topnav-inner { gap: var(--space-1); padding-inline: var(--space-2); }
+  .topnav-controls .theme-control select { max-width: 3.6rem; }
 }

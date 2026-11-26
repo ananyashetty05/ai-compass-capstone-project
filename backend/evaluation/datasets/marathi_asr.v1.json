@@ -1,0 +1,9 @@
+{
+ "id": "marathi_asr",
+ "version": "v1",
+ "task": "asr",
+ "language": "mr",
+ "audio_status": "not_acquired",
+ "description": "No audio is bundled. Acquire a licensed Marathi speech set with human transcripts (for example FLEURS mr_in), then list each clip as {id, audio_file, audio_sha256, reference}. Synthetic speech is not acceptable as the primary test set.",
+ "cases": []
+}

@@ -1188,3 +1188,6 @@ details.eng-adv > summary:focus-visible { outline: 2px solid var(--color-primary
 .dash-pair > .cx-card > .state-block[data-align='start'] { align-items: center; text-align: center; }
 .dash-pair > .cx-card > .state-block .state-description { max-width: 34ch; margin-inline: auto; }
 .dash-pair > .cx-card > .cx-rows { flex: 1 1 auto; }
+
+/* Registry evidence notes are full sentences: unlike other inline notes they must wrap. */
+.cx-note-inline.rq-reg-note { white-space: normal; overflow-wrap: anywhere; }

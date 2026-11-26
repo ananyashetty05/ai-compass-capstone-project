@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from typing import Dict, Tuple
 
-VOCAB_VERSION = 1
+VOCAB_VERSION = 2
 
 CAPABILITIES: Dict[str, Tuple[str, str]] = {
     "text-generation": ("Text generation", "Produces text from text input."),
@@ -24,6 +24,9 @@ CAPABILITIES: Dict[str, Tuple[str, str]] = {
     "speech-to-text": ("Speech to text", "Transcribes speech."),
     "text-to-speech": ("Text to speech", "Synthesises speech from text."),
     "translation": ("Translation", "Documented text translation."),
+    "speech-translation": ("Speech translation", "Takes speech in one language and returns speech or text in another."),
+    "general-assistant": ("General assistant", "The provider documents the model for general-purpose chat or everyday work. No specialised capability implies this."),
+    "video-understanding": ("Video understanding", "Accepts video as input and answers about it."),
     "presentation": ("Presentation", "Produces presentations."),
 }
 

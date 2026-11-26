@@ -8,6 +8,9 @@ from app.schemas.model import ModelMetadata
 from app.services import access_category
 from app.services.routing_engine import access as access_mod, confidence as confidence_mod, counterfactual, explain, provenance as provenance_mod, filtering, observed as observed_mod, optimizer, preferences, scoring, understanding
 from app.services.routing_engine import execution as execution_mod
+from app.services.routing_engine import registry_discovery, requirements as requirements_mod
+from app.services.task_eval import evidence as task_evidence_mod
+from app.core.config import settings
 from app.services.routing_engine.types import (
     CandidateScore, ConfidenceReport, DecisionExplanation, ENGINE_VERSION, EvaluationOutcome, ExclusionRecord, ExecutionOutcome, ExecutionPolicy,
     NormalizationDetails, OptimizationResult, QueryProfileV2, ResolvedPreferences, SCORING_VERSION, ScoringConfig, Selection, StageRecord,
@@ -188,9 +191,43 @@ def run(req: PipelineRequest, *, saved_weights: Optional[Dict[str, float]], user
                                   detail=("user-edited prompt supplied" if req.optimized_prompt else f"{req.optimization_mode} mode; intent preserved: {optimization.intent_preserved}")))
 
     loader = catalog_loader
+    registry_report: Optional[Dict[str, Any]] = None
+    task_evidence: Dict[str, list] = {}                  # measured, capability-scoped quality records for registry candidates (flag-gated)
+    evidence_store = None                                # None = the scorer's own default store
     if loader is None:
         from app.services.model_registry import get_catalog_with_exclusions
         loader = get_catalog_with_exclusions
+        if registry_discovery.enabled() and not (req.model_ids and all(i.startswith("eco/") for i in req.model_ids)):
+            profile.capability_requirement = requirements_mod.derive(req.query, profile)
+
+            def discover():
+                d = registry_discovery.discover(profile.capability_requirement)
+                if d.usable:
+                    # Eligibility is judged for recommendation; whether AI Compass can also RUN a candidate is a separate question.
+                    ok, excl_probe = filtering.filter_candidates(d.candidates, profile, prefs, mode="recommend")
+                    if req.model_ids and not set(req.model_ids) & {m.model_id for m in d.candidates}:
+                        d.fallback_reason = "The selected models are not registry candidates for this request."
+                    elif not ok:
+                        d.fallback_reason = "Every verified registry candidate failed a hard constraint: " + ", ".join(sorted({e.code for e in excl_probe})) + "."
+                return d
+            found = tm.run("registry_discovery", "Registry capability matching", discover,
+                           lambda d: f"{len(d.candidates)} verified candidate(s) for {', '.join(d.requirement.capabilities) or 'no registry capability'}"
+                                     + (f"; fallback: {d.fallback_reason}" if d.fallback_reason else ""))
+            registry_report = found.report(found.usable)
+            if found.usable:
+                loader = lambda _task, _modality: (found.candidates, [])
+                for a in profile.ambiguities:                  # the audience question still applies; its description of the approved pool does not
+                    if a.kind == "intent_category":
+                        a.message = ("It is unclear whether you want an AI assistant to use directly or a model/API to integrate into a project. "
+                                     "Registry candidates are limited to those with a recorded basis for answering an ordinary request.")
+                if settings.REGISTRY_EVIDENCE_BRIDGE_ENABLED:
+                    task_evidence = task_evidence_mod.records(found.candidates, profile.capability_requirement.capabilities, profile.task_type, found.evaluations)
+                    if task_evidence:
+                        base = scoring.default_store()
+                        evidence_store = {**base, **{k: [*base.get(k, []), *v] for k, v in task_evidence.items()}}
+                if req.mode == "execute" and not any(filtering.is_executable(m) for m in found.candidates):
+                    req = req.model_copy(update={"mode": "recommend"})
+                    registry_report["execution_note"] = "No verified candidate has an execution adapter, so this is a recommendation only."
     catalog, reg_excl = tm.run("candidate_discovery", "Candidate discovery", lambda: loader(profile.task_type, profile.required_modalities[0]),
                                lambda r: f"{len(r[0])} registry entries considered")
     exclusions: List[ExclusionRecord] = _registry_exclusions(reg_excl)
@@ -249,7 +286,7 @@ def run(req: PipelineRequest, *, saved_weights: Optional[Dict[str, float]], user
                                lambda d: f"{len(d)} model(s) adjusted by your past ratings")
             except Exception:
                 learn = {}
-        rows, norm = tm.run("multi_objective_scoring", "Multi-objective scoring", lambda: scoring.score_candidates(passing, profile, prefs, observed=obs, learning=learn, config=cfg),
+        rows, norm = tm.run("multi_objective_scoring", "Multi-objective scoring", lambda: scoring.score_candidates(passing, profile, prefs, observed=obs, learning=learn, config=cfg, evidence_store=evidence_store),
                             lambda r: f"{len(r[0])} candidates scored")
         selection = tm.run("model_selection", "Model selection", lambda: scoring.select(rows, prefs, profile, cfg),
                            lambda s: f"{s.confidence_level} confidence")
@@ -266,6 +303,13 @@ def run(req: PipelineRequest, *, saved_weights: Optional[Dict[str, float]], user
         tm.skip("multi_objective_scoring", "Multi-objective scoring", "No eligible candidates")
         tm.skip("model_selection", "Model selection", "No eligible candidates")
         guidance = filtering.no_candidate_guidance(exclusions)
+
+    if registry_report and registry_report["used"] and rows:
+        registry_report["ranking_basis"] = registry_discovery.ranking_basis(rows, sum(r.model_id in task_evidence for r in rows), bool(settings.REGISTRY_EVIDENCE_BRIDGE_ENABLED))
+    if registry_report and registry_report["used"] and selection.tie_break_applied and selection.tie_break_applied.startswith("approved-list order"):
+        # Same ER-PCR final tie-break (list position); on the registry pool the list is ordered alphabetically, which says nothing about the models.
+        selection = selection.model_copy(update={"tie_break_applied": "alphabetical model-name order (scores are exactly equal)"})
+        selection.caveats.append("Tied candidates are listed alphabetically by model name. The first one is not shown to be better than the others.")
 
     # final prompt text
     selected_model = models_by_id.get(selection.selected_model_id) if selection.selected_model_id else None
@@ -310,19 +354,21 @@ def run(req: PipelineRequest, *, saved_weights: Optional[Dict[str, float]], user
     else:
         tm.skip("execution", "Execution", "Recommendation mode")
 
-    explanation = tm.run("explanation", "Explanation", lambda: explain.build(profile, prefs, rows, exclusions, selection))
+    explanation = tm.run("explanation", "Explanation", lambda: explain.build(profile, prefs, rows, exclusions, selection,
+                                                                              registry=registry_report if registry_report and registry_report["used"] else None))
     access = access_mod.describe(selected_model) if selected_model is not None else {}
     cfs: List[Dict[str, Any]] = []
     if rows and pool_name in ("api_models", "approved_ecosystem"):
         try:
             cfs = tm.run("counterfactuals", "Counterfactual analysis", lambda: counterfactual.compute(
-                api_pool, passing, profile, prefs, base_id=selection.selected_model_id, mode=req.mode, observed=obs, learning=learn, cfg=cfg, observed_latency=obs_latency),
+                api_pool, passing, profile, prefs, base_id=selection.selected_model_id, mode=req.mode, observed=obs, learning=learn, cfg=cfg, observed_latency=obs_latency, evidence_store=evidence_store),
                 lambda r: f"{len(r)} scenario(s) recomputed")
         except Exception:
             cfs = []
     catalogue = {"catalogue_total": len(catalog) + len(reg_excl), "considered": len(catalog), "excluded_by_registry": len(reg_excl), "eligible": len(passing) if pool_name == "api_models" or passing else 0,
                  "excluded_by_constraints": len(excl), "scored": len(rows), "selected": 1 if selection.selected_model_id else 0,
-                 "credentials_used_for_comparison": False, "pool_source": "approved_ecosystem" if ecosystem_pool else "live_catalogue",
+                 "credentials_used_for_comparison": False, "pool_source": "approved_ecosystem" if ecosystem_pool else ("model_registry" if registry_report and registry_report["used"] else "live_catalogue"),
+                 "registry": registry_report,
                  "category_resolved": profile.category.category if profile.category else None, "category_members": len([m for m in catalog if profile.category and (m.ecosystem_category == profile.category.category or profile.category.category in m.secondary_categories)]) if ecosystem_pool else None,
                  "audience": profile.audience.kind, "category": profile.audience.category, "intent_ambiguous": profile.audience.ambiguous}
     _annotate_access(rows, models_by_id)

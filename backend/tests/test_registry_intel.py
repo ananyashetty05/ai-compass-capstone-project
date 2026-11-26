@@ -218,6 +218,7 @@ def test_sync_disabled_by_default_and_incremental(monkeypatch):
     from app.core.config import settings
     st = FakeStore()
     c = client(lambda r: httpx.Response(200, json=env([row()])))
+    monkeypatch.setattr(settings, "REGISTRY_INTELLIGENCE_ENABLED", False)          # independent of the developer's .env
     assert S.sync_artificial_analysis(st, c)["status"] == "disabled"
     monkeypatch.setattr(settings, "REGISTRY_INTELLIGENCE_ENABLED", True)
     r1 = S.sync_artificial_analysis(st, c)
@@ -327,3 +328,43 @@ def test_bridge_merge_enabled_and_capability_semantics(monkeypatch):
     assert B.registry_capabilities("model-a", store=Fake()) == {"embedding"}           # unknown/unsupported never become 'supported'
     assert B.capability_status(["coding", "embedding", "tool_calling"], {"coding": "unknown", "embedding": "supported"}) == {"coding": "unknown", "embedding": "supported", "tool_calling": "unknown"}
     B.reset_cache()
+
+
+# ── regression: variant collisions and the operator entry point's write guard ─────────────────────────────────
+def test_plus_suffix_is_a_different_model():
+    assert N.norm_name("Command A+") != N.norm_name("Command A")
+
+
+def test_match_all_refuses_to_merge_variants_into_one_catalogue_model():
+    cat = [N.CatalogEntry("openai|gpt-test", "openai", "GPT Test", ("openai/gpt-test",))]
+    facts = [N.AAModelFacts(external_id=i, slug=i, name="GPT Test", creator_id="c", creator_name="openai", openrouter_api_id=None, release_date=None) for i in ("high", "low")]
+    out = N.match_all(facts, cat, {"openai": "openai"})
+    assert all(m.status == "candidate" and m.canonical_key is None and m.basis.startswith("ambiguous") for m in out.values())
+    assert N.match_all(facts[:1], cat, {"openai": "openai"})["high"].canonical_key == "openai|gpt-test"
+
+
+@pytest.mark.parametrize("dev", ["", "dbname=neondb",
+                                 "postgresql://u:p@ep-main.aws.neon.tech/neondb",
+                                 "postgres://other:pw@EP-MAIN-pooler.aws.neon.tech:5432/neondb?sslmode=require"])
+def test_write_commands_refuse_primary_or_unusable_target(dev):
+    from scripts.registry_sync import dev_dsn
+    with pytest.raises(SystemExit):
+        dev_dsn(dev, "postgresql://u:p@ep-main-pooler.aws.neon.tech/neondb")
+
+
+def test_write_commands_accept_a_separate_branch_endpoint():
+    from scripts.registry_sync import dev_dsn
+    dev = "postgresql://u:p@ep-dev-branch.aws.neon.tech/neondb"
+    assert dev_dsn(dev, "postgresql://u:p@ep-main-pooler.aws.neon.tech/neondb") == dev
+
+
+def test_sync_state_row_does_not_break_catalogue_loading():
+    """Regression: the catalogue loads every catalog_sources row as a SourceState."""
+    from app.services.catalog.state import record_dict, state_from_dict
+    from app.services.model_intel.store import sync_record
+    ok = sync_record("artificial_analysis", "ok", {"content_hash": "h1", "models": 3}, None, "2026-01-01T00:00:00+00:00")
+    loaded = state_from_dict({"sources": {"artificial_analysis": ok}}).sources["artificial_analysis"]
+    assert record_dict(loaded) == ok and loaded.etag == "h1" and loaded.last_count == 3            # lossless through a catalogue save
+    bad = sync_record("artificial_analysis", "error", {"last_error": "rate_limited"}, ok, "2026-01-02T00:00:00+00:00")
+    state_from_dict({"sources": {"artificial_analysis": bad}})
+    assert (bad["status"], bad["etag"], bad["last_success_at"], bad["consecutive_failures"]) == ("failed", "h1", ok["last_success_at"], 1)
