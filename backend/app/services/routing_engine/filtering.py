@@ -181,6 +181,9 @@ def check_model(model: ModelMetadata, profile: QueryProfileV2, prefs: ResolvedPr
     extra = next((c.value for c in prefs.hard_constraints if c.kind == "require_capabilities"), None) or []
     req_caps += [c for c in extra if c not in req_caps]
     caps = {c.lower() for c in model.capabilities}
+    if req_caps:
+        from app.services.model_intel.bridge import registry_capabilities      # adds affirmed capabilities only (flag-gated); never removes, unknown stays unknown
+        caps |= {c.lower() for c in registry_capabilities(model.model_id)}
     missing = [c for c in req_caps if c.lower() not in caps]
     if missing:
         fail("capability_missing", "required capabilities: " + ", ".join(req_caps), f"Missing required capabilities: {missing}", "permanent",

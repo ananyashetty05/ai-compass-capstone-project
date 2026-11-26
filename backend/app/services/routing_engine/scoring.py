@@ -107,7 +107,8 @@ def _store(store):
     if store is not None:
         return store
     from app.data.evidence_records import RECORDS
-    return RECORDS
+    from app.services.model_intel.bridge import merged_store      # identity (returns RECORDS) unless REGISTRY_EVIDENCE_BRIDGE_ENABLED
+    return merged_store(RECORDS)
 
 
 def _ecosystem_fit(m: ModelMetadata, profile: QueryProfileV2) -> Tuple[ev_mod.Cell, Dict[str, float], str, List[str], List[str], Optional[float]]:

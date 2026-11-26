@@ -1,0 +1,158 @@
+"""Pure functions: Artificial Analysis rows -> registry facts, and AA <-> catalogue matching. No I/O, no invention.
+
+Only fields AA actually returned are emitted. A null stays null (AA: null means "not measured", never zero). Anything AA does not supply on the Free
+shape (context window, modalities, licence, capabilities, languages) is NOT derived here; it must come from provider documentation or APIs.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from dataclasses import dataclass, field
+from typing import Any, Dict, Iterable, List, Optional
+
+SOURCE_ID = "artificial_analysis"
+CURRENCY = "USD"                                  # AA documents prices as USD per 1M tokens
+
+# Metric identity. ``scale_*`` stay None until a live response confirms the scale: the bridge never converts a value whose scale is unknown.
+# ``task_scopes`` is empty for general-purpose indices (they are not task-specific evidence).
+EVAL_PREFIX = "artificial_analysis_"
+PERF_V3_METRICS = {
+    "mean_output_tokens_per_second": ("aa_output_tokens_per_second", "tokens/second", True),
+    "mean_time_to_first_token_seconds": ("aa_time_to_first_token", "seconds", False),
+    "mean_time_to_first_answer_token_seconds": ("aa_time_to_first_answer_token", "seconds", False),
+}
+PRICE_FIELDS = {"price_1m_input_tokens": "input_price", "price_1m_output_tokens": "output_price",
+                "price_1m_cache_hit_tokens": "cache_read_price", "price_1m_cache_write_tokens": "cache_write_price"}
+
+
+@dataclass(frozen=True)
+class MetricDef:
+    metric_key: str
+    metric_version: str
+    name: str
+    unit: Optional[str] = None
+    scale_min: Optional[float] = None
+    scale_max: Optional[float] = None
+    higher_is_better: Optional[bool] = None
+    task_scopes: tuple = ()
+    source_id: str = SOURCE_ID
+    description: Optional[str] = None
+
+
+@dataclass
+class BenchmarkFact:
+    metric: MetricDef
+    value: Optional[float]
+
+
+@dataclass
+class PriceFact:
+    currency: str
+    input_price: Optional[float]
+    output_price: Optional[float]
+    cache_read_price: Optional[float]
+    cache_write_price: Optional[float]
+    unit: str = "per_million_tokens"
+
+    def hash(self) -> str:
+        return hashlib.sha256(json.dumps([self.currency, self.unit, self.input_price, self.output_price, self.cache_read_price, self.cache_write_price]).encode()).hexdigest()
+
+
+@dataclass
+class AAModelFacts:
+    external_id: str
+    slug: Optional[str]
+    name: str
+    creator_id: str
+    creator_name: Optional[str]
+    openrouter_api_id: Optional[str]
+    release_date: Optional[str]
+    benchmarks: List[BenchmarkFact] = field(default_factory=list)
+    price: Optional[PriceFact] = None
+    raw_hash: str = ""
+
+
+def _num(v: Any) -> Optional[float]:
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return None
+    f = float(v)
+    return f if f == f and f not in (float("inf"), float("-inf")) else None
+
+
+def _nonneg(v: Any) -> Optional[float]:
+    f = _num(v)
+    return f if f is not None and f >= 0 else None
+
+
+def _text(v: Any, limit: int = 200) -> Optional[str]:
+    return v.strip()[:limit] if isinstance(v, str) and v.strip() else None
+
+
+def _metric_name(key: str) -> str:
+    return key.replace("_", " ").strip().title()
+
+
+def extract(row: Dict[str, Any], index_version: Any = None) -> AAModelFacts:
+    """One validated AA row -> facts. Unknown/missing/invalid numbers are skipped, not defaulted."""
+    cr = row["model_creator"]
+    ver = "" if index_version in (None, "") else str(index_version)
+    facts = AAModelFacts(external_id=row["id"], slug=_text(row.get("slug")), name=row["name"].strip(), creator_id=cr["id"], creator_name=_text(cr.get("name")),
+                         openrouter_api_id=_text(row.get("openrouter_api_id")), release_date=_text(row.get("release_date"), 40),
+                         raw_hash=hashlib.sha256(json.dumps(row, sort_keys=True, default=str).encode()).hexdigest())
+    ev = row.get("evaluations")
+    if isinstance(ev, dict):
+        for key, val in sorted(ev.items()):
+            v = _num(val)
+            if v is None or not (key.startswith(EVAL_PREFIX) and key.endswith("_index")):
+                continue                                         # only headline indices are interpreted; per-benchmark detail is not on the Free shape
+            facts.benchmarks.append(BenchmarkFact(MetricDef(key, ver, _metric_name(key[len(EVAL_PREFIX):]), higher_is_better=True,
+                                                            description="Artificial Analysis headline index; scale and per-task relevance not yet verified"), v))
+    p3 = row.get("performance_v3")
+    if isinstance(p3, dict):
+        for src_key, (mkey, unit, hib) in PERF_V3_METRICS.items():
+            v = _nonneg(p3.get(src_key))
+            if v is not None:
+                facts.benchmarks.append(BenchmarkFact(MetricDef(mkey, "", _metric_name(mkey), unit=unit, higher_is_better=hib,
+                                                                description="Artificial Analysis Performance v3 mean (500 answer tokens)"), v))
+    pr = row.get("pricing")
+    if isinstance(pr, dict):
+        vals = {dst: _nonneg(pr.get(src)) for src, dst in PRICE_FIELDS.items()}
+        if any(v is not None for v in vals.values()):
+            facts.price = PriceFact(CURRENCY, vals["input_price"], vals["output_price"], vals["cache_read_price"], vals["cache_write_price"])
+    return facts
+
+
+# ── matching AA models to the existing catalogue ────────────────────────────────
+@dataclass
+class CatalogEntry:
+    canonical_key: str
+    developer_slug: Optional[str]
+    name: str
+    offering_ids: tuple = ()
+
+
+@dataclass
+class Match:
+    status: str                         # matched | candidate
+    canonical_key: Optional[str] = None
+    basis: Optional[str] = None
+
+
+def norm_name(s: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "", s.lower())
+
+
+def match(facts: AAModelFacts, catalog: Iterable[CatalogEntry], creator_to_slug: Dict[str, str]) -> Match:
+    """Conservative: an id join is certain; a name join must be unique within the same developer. Everything else stays a candidate (never auto-created)."""
+    entries = list(catalog)
+    if facts.openrouter_api_id:
+        hits = [e for e in entries if facts.openrouter_api_id in e.offering_ids]
+        if len({e.canonical_key for e in hits}) == 1:
+            return Match("matched", hits[0].canonical_key, "openrouter_api_id")
+    slug = creator_to_slug.get(norm_name(facts.creator_name or ""))
+    if slug:
+        hits = [e for e in entries if e.developer_slug == slug and norm_name(e.name) == norm_name(facts.name)]
+        if len({e.canonical_key for e in hits}) == 1:
+            return Match("matched", hits[0].canonical_key, "developer+normalised_name")
+    return Match("candidate")

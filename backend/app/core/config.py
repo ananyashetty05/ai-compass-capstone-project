@@ -52,6 +52,13 @@ class Settings(BaseSettings):
     # Autonomous model catalogue. Persistence needs the approved migration 20261121_model_catalog.sql; without it
     # the app serves the offline seed catalogue exactly as before.
     CATALOG_PERSISTENCE_ENABLED: bool = False
+    # Model-intelligence registry (Artificial Analysis + provider metadata). Everything below is OFF by default.
+    ARTIFICIAL_ANALYSIS_API_KEY: str = ""          # secret; loaded from backend/.env only, never logged, never sent to the frontend
+    ELEVENLABS_API_KEY: str = ""
+    SARVAM_API_KEY: str = ""
+    REGISTRY_INTELLIGENCE_ENABLED: bool = False    # allows the sync service to read provider/AA APIs and write the registry_* tables
+    REGISTRY_EVIDENCE_BRIDGE_ENABLED: bool = False # lets registry benchmarks reach ER-PCR as EvidenceRecords (data only; no algorithm change)
+    AA_CACHE_SECONDS: int = 21600                  # Free tier allows 100 requests per 24 h: never fetch more often than this
     # Bearer secret Vercel Cron sends to /api/catalog/cron. Empty = the cron endpoint is disabled.
     CRON_SECRET: str = ""
     CATALOG_REFRESH_TIME_BUDGET_SECONDS: float = 45.0

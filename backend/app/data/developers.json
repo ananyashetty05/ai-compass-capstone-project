@@ -388,6 +388,32 @@
         "nomic.ai",
         "huggingface.co"
       ]
+    },
+    {
+      "slug": "elevenlabs",
+      "name": "ElevenLabs",
+      "aliases": [
+        "elevenlabs",
+        "eleven labs"
+      ],
+      "homepage": "https://elevenlabs.io",
+      "official_domains": [
+        "elevenlabs.io"
+      ]
+    },
+    {
+      "slug": "sarvam",
+      "name": "Sarvam AI",
+      "aliases": [
+        "sarvam",
+        "sarvam ai",
+        "sarvamai"
+      ],
+      "homepage": "https://www.sarvam.ai",
+      "official_domains": [
+        "sarvam.ai",
+        "docs.sarvam.ai"
+      ]
     }
   ],
   "providers": [
