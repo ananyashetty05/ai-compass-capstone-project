@@ -26,6 +26,11 @@ class ErPcrPolicy:
     # Score differences below this (display only) are described as "almost identical"; ordering is always exact.
     near_tie_margin: float = 0.005
     score_decimals: int = 12
+    # Rival optimistic-bound rule: a leader is not verified when some other eligible candidate's best case U_j exceeds the leader's credited score
+    # S by more than this. A numerical tolerance, deliberately separate from near_tie_margin (which is display-only).
+    rival_upper_epsilon: float = 1e-12
+    # Largest absolute personal-feedback adjustment (same value as feedback_store.MAX_LEARNING_BONUS). Feedback only separates exactly equal scores.
+    feedback_cap: float = 0.12
 
     def freshness_for(self, kind: str) -> int:
         d = dict(self.freshness_days)

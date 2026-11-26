@@ -192,6 +192,7 @@ class ResolvedPreferences(BaseModel):
     weights: Dict[str, float]
     base_weights: Dict[str, float]
     weight_source: str = Field(description="request_override | saved_profile | system_default")
+    base_is_explicit: bool = Field(default=True, description="True when the base weights are priorities the user deliberately set (request override, or a saved profile the user customised). Untouched or group-default profiles are False and add no primary objective")
     adjustments: List[WeightAdjustment] = []
     hard_constraints: List[HardConstraint] = []
     preferred_providers: List[str] = []
@@ -285,6 +286,8 @@ class CandidateScore(BaseModel):
     evidence_gaps: List[str] = Field(default=[], description="Ranking objectives for which this candidate has no rankable evidence")
     score_weights: Dict[str, float] = Field(default={}, exclude=True, description="Objective weights this row was ranked with (for exact weight-margin analysis)")
     adjusted_values: Dict[str, float] = Field(default={}, exclude=True, description="Confidence-adjusted value per objective used in the robust score")
+    score_exact: Optional[float] = Field(default=None, exclude=True, description="Unrounded credited score S (decision rules compare this, not the 12-dp display value)")
+    score_upper_exact: Optional[float] = Field(default=None, exclude=True, description="Unrounded best-case score U (rival optimistic-bound rule)")
 
 
 class NormalizationDetails(BaseModel):

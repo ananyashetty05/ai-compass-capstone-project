@@ -153,7 +153,7 @@ def _executable_alternative(rows: List[CandidateScore], models: Dict[str, ModelM
 def run(req: PipelineRequest, *, saved_weights: Optional[Dict[str, float]], user_id: Optional[str],
         catalog_loader: Optional[Callable[[str, str], Any]] = None, learning_loader: Optional[Callable[[str, List[str]], Dict[str, float]]] = None,
         observed_loader: Optional[Callable[[List[str]], Dict[str, Any]]] = None, adapter_factory: Optional[Callable] = None,
-        sleep: Optional[Callable[[float], None]] = None) -> PipelineResult:
+        sleep: Optional[Callable[[float], None]] = None, saved_explicit: bool = True) -> PipelineResult:
     t_start = time.perf_counter()
     stages: List[StageRecord] = []
     tm = _Timer(stages)
@@ -177,7 +177,7 @@ def run(req: PipelineRequest, *, saved_weights: Optional[Dict[str, float]], user
         profile, saved_weights=saved_weights, weight_overrides=req.weight_overrides, max_cost=req.max_cost, max_latency=req.max_latency,
         require_capabilities=req.require_capabilities, privacy_requirement=req.privacy_requirement, model_ids=req.model_ids,
         preferred_providers=req.preferred_providers, excluded_providers=req.excluded_providers, excluded_model_ids=req.excluded_model_ids,
-        max_input_price_per_million=req.max_input_price_per_million, max_output_price_per_million=req.max_output_price_per_million),
+        max_input_price_per_million=req.max_input_price_per_million, max_output_price_per_million=req.max_output_price_per_million, saved_explicit=saved_explicit),
         lambda p: f"weights from {p.weight_source.replace('_', ' ')}; {len(p.hard_constraints)} hard constraint(s)")
 
     if req.optimization_mode == "disabled" and not req.optimized_prompt:

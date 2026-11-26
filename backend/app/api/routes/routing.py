@@ -220,7 +220,7 @@ def route_and_generate(req: QueryRequest, uid: Optional[str] = Depends(_get_uid)
                 return hit[1]
     try:
         preq = pipeline.PipelineRequest(**{k: v for k, v in req.model_dump().items() if k not in {"user_id", "idempotency_key"}})
-        res = pipeline.run(preq, saved_weights=user.get_routing_weights(), user_id=uid)
+        res = pipeline.run(preq, saved_weights=user.get_routing_weights(), user_id=uid, saved_explicit=user.preferences_customized)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     if not res.candidates:

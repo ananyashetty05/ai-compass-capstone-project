@@ -48,7 +48,7 @@ def resolve(profile: QueryProfileV2, *, saved_weights: Optional[Dict[str, Any]] 
             privacy_requirement: Optional[str] = None, model_ids: Optional[List[str]] = None,
             preferred_providers: Optional[List[str]] = None, excluded_providers: Optional[List[str]] = None,
             excluded_model_ids: Optional[List[str]] = None, max_input_price_per_million: Optional[float] = None,
-            max_output_price_per_million: Optional[float] = None) -> ResolvedPreferences:
+            max_output_price_per_million: Optional[float] = None, saved_explicit: bool = True) -> ResolvedPreferences:
     defaults_applied: List[str] = []
     warnings: List[str] = []
     if weight_overrides:
@@ -155,6 +155,7 @@ def resolve(profile: QueryProfileV2, *, saved_weights: Optional[Dict[str, Any]] 
         raise ValueError("A provider cannot be both preferred and excluded: " + ", ".join(sorted(overlap)))
     return ResolvedPreferences(
         weights={d: weights[d] for d in DIMENSIONS}, base_weights={d: base[d] for d in DIMENSIONS}, weight_source=base_src,
+        base_is_explicit=(saved_explicit if base_src == "saved_profile" else True),
         adjustments=adjustments, hard_constraints=hard, preferred_providers=[p.lower() for p in (preferred_providers or [])],
         excluded_providers=[p.lower() for p in (excluded_providers or [])], excluded_model_ids=list(excluded_model_ids or []),
         defaults_applied=defaults_applied, warnings=warnings)

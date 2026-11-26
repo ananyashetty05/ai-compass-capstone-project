@@ -98,7 +98,10 @@ class CategoryRoutingTests(unittest.TestCase):
                 for mid, m in by.items():
                     if mid not in {c.model_id for c in r.candidates}:
                         self.assertIn(mid, excluded)
-                        self.assertIn(excluded[mid].code, {"category_mismatch", "subtype_unsupported"})
+                        if mid.removeprefix("eco/") in eco.RETIRED:        # retired by the provider: kept on record, excluded for that reason in every query
+                            self.assertIn("lifecycle_excluded", {e.code for e in r.exclusions if e.model_id == mid})
+                        else:
+                            self.assertIn(excluded[mid].code, {"category_mismatch", "subtype_unsupported"})
 
     def test_music_and_voice_subtypes_are_not_mixed(self):
         song = {c.model_name for c in route("Generate a song with vocals about summer").candidates}
@@ -114,7 +117,7 @@ class CategoryRoutingTests(unittest.TestCase):
 
     def test_features_change_the_best_match(self):
         text_in_image = route("Generate a photorealistic image with readable text for a poster")
-        self.assertEqual(text_in_image.candidates[0].model_name, "GPT Image 1")
+        self.assertEqual(text_in_image.candidates[0].model_name, "Nano Banana")      # was GPT Image 1 until OpenAI retired it (2026-10-23); it is now excluded
         art = route("Generate artistic concept art illustration of a dragon")
         self.assertEqual(art.candidates[0].model_name, "Midjourney")
         aws = route("Write a Lambda function in Python and review my AWS code in the IDE")
@@ -199,7 +202,7 @@ class RecommendationOnlyTests(unittest.TestCase):
 
 class ConfidenceTests(unittest.TestCase):
     def test_components_and_formula(self):
-        r = route("Generate a photorealistic image with readable text for a poster")
+        r = route("Generate artistic concept art illustration of a dragon")           # a clear, high-confidence case on the current (non-retired) pool
         s = r.selection
         c = s.confidence_components
         expected = round(0.35 * c["category_confidence"] + 0.35 * c["ranking_margin"] + 0.30 * c["feature_support"], 3)

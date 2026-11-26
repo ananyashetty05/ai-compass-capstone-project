@@ -19,7 +19,7 @@ from app.services.routing_engine.types import (
 )
 
 _PARETO_DIMS = ("quality", "cost", "latency", "reliability", "risk")
-FEEDBACK_CAP = 0.2
+FEEDBACK_CAP = POLICY.feedback_cap
 
 
 def _tags(model: ModelMetadata) -> set:
@@ -153,7 +153,9 @@ def build_rows(models: List[ModelMetadata], profile: QueryProfileV2, prefs: Reso
     cfg = config or ScoringConfig()
     observed, learning = observed or {}, learning or {}
     eco = is_ecosystem(models)
-    explicit, prioritised = decision.explicit_weights(prefs.base_weights, prefs.adjustments, DEFAULT_WEIGHTS)
+    # Only weights the user deliberately set (request override, or a customised saved profile) can add primary objectives. An untouched profile or
+    # group default is used for display but contributes the system defaults here, so it cannot make an unstated priority look stated.
+    explicit, prioritised = decision.explicit_weights(prefs.base_weights if prefs.base_is_explicit else DEFAULT_WEIGHTS, prefs.adjustments, DEFAULT_WEIGHTS)
     pw = decision.primary_weights(explicit, prioritised, POLICY)
     store = _store(evidence_store)
     rows: List[CandidateScore] = []
@@ -177,9 +179,9 @@ def build_rows(models: List[ModelMetadata], profile: QueryProfileV2, prefs: Reso
         rows.append(CandidateScore(
             model_id=m.model_id, model_name=m.model_name, provider=m.provider, entry_type=m.entry_type, executable=(not eco) and m.entry_type == "inference_model" and m.adapter_compatible,
             utilities=util, contributions=contrib, evidence=ev, missing_dimensions=[d for d in DIMENSIONS if cells[d].tier == ev_mod.T0], confidence=round(sufficiency, 4),
-            utility=round(S, 5), robust_score=round(S, 6), score_upper=round(U, 6), evidence_gaps=gaps, estimated_cost_usd=usd,
+            utility=round(S, 5), robust_score=round(S, SCORE_DECIMALS), score_upper=round(U, SCORE_DECIMALS), score_exact=S, score_upper_exact=U, evidence_gaps=gaps, estimated_cost_usd=usd,
             learning_adjustment=round(bonus, 4), task_fit=round(cells[FIT].value or 0.0, 4), preferred_provider=m.provider.lower() in prefs.preferred_providers,
-            metadata_status=m.metadata_status, score_weights=dict(pw), adjusted_values={d: round(v, 6) for d, v in adjusted.items()},
+            metadata_status=m.metadata_status, score_weights=dict(pw), adjusted_values={d: round(v, SCORE_DECIMALS) for d, v in adjusted.items()},
             ecosystem_category=m.ecosystem_category if eco else None, category_role=role, feature_coverage=cov, matched_features=matched, unmet_features=unmet,
             fit_breakdown={k: round(v, 4) for k, v in breakdown.items()}, external_url=m.external_url if eco else None, strengths=list(m.strengths or []) if eco else [],
             editorial_order=(order or {}).get(m.model_id, m.fallback_priority), pricing_category=m.pricing_category if eco else None, free_tier_available=m.free_tier_available if eco else None))
@@ -282,8 +284,15 @@ def select(rows: List[CandidateScore], prefs: ResolvedPreferences, profile: Quer
         wm, wm_rival = 0.0, ordered[1].model_id
     stability = None if len(ordered) < 2 else (1.0 if wm is None else min(1.0, wm / cfg.safe_weight_shift))
 
+    # Rival optimistic bound: any other eligible candidate whose best case U_j exceeds the leader's credited S (by more than the policy epsilon).
+    s_of = lambda r: r.score_exact if r.score_exact is not None else r.robust_score
+    u_of = lambda r: r.score_upper_exact if r.score_upper_exact is not None else (r.score_upper if r.score_upper is not None else s_of(r))
+    rival_rows = [(r.model_name, u_of(r), r.evidence_gaps) for r in ordered[1:]]
+    rival_hits = decision.rival_bound_violations(s_of(top), rival_rows)
+    # Identify violators by candidate (model_id), never by display name: distinct models may share a model_name.
+    rival_ids = {r.model_id for r, row in zip(ordered[1:], rival_rows) if any(row is h for h in rival_hits)}
     dstatus, dreason = decision.status(n=len(ordered), tied_top=len(fb_tied), strict_leader=len(tied) == 1, gaps_top=top.evidence_gaps, margin=wm, feedback_decided=feedback_decided,
-                                       needs_clarification=profile.needs_clarification)
+                                       needs_clarification=profile.needs_clarification, rival_violations=rival_hits, leader_s=s_of(top))
     # who cannot be separated from the selected candidate
     alts: List[str] = []
     if dstatus == "indistinguishable":
@@ -296,6 +305,8 @@ def select(rows: List[CandidateScore], prefs: ResolvedPreferences, profile: Quer
             m_ = weight_margin(top.adjusted_values, r.adjusted_values, top.score_weights)
             if m_ is not None and m_ < cfg.safe_weight_shift:
                 alts.append(r.model_id)
+    if dstatus == "insufficient_evidence":
+        alts += [r.model_id for r in ordered[1:] if r.model_id in rival_ids and r.model_id not in alts]
     not_ranked: List[Dict[str, str]] = []
     for d in ALL_OBJECTIVES:
         if d in top.score_weights:
@@ -336,7 +347,8 @@ def select(rows: List[CandidateScore], prefs: ResolvedPreferences, profile: Quer
             cap_notes.append("capped at 0.45: a priority you stated cannot be verified")
         level = "high" if value >= 0.75 else "medium" if value >= 0.5 else "low"
         caveats += [n.capitalize() + "." for n in cap_notes]
-        return Selection(**base, weight_stability=None, confidence_level=level, confidence_value=round(value, 3), confidence_formula=SELECTION_CONFIDENCE_FORMULA, confidence_components=comps, caveats=caveats)
+        # Reported only where a margin was actually computed (a tie gives 0.0). With no movable weight there is no margin, so none is invented.
+        return Selection(**base, weight_stability=round(stability, 3) if (stability is not None and wm is not None) else None, confidence_level=level, confidence_value=round(value, 3), confidence_formula=SELECTION_CONFIDENCE_FORMULA, confidence_components=comps, caveats=caveats)
     margin_part = min(1.0, (margin or 0.0) / MARGIN_FULL) if margin is not None else 0.5
     value = 0.5 * top.confidence + 0.3 * (stability if stability is not None else 0.5) + 0.2 * margin_part
     if profile.needs_clarification:
@@ -344,4 +356,5 @@ def select(rows: List[CandidateScore], prefs: ResolvedPreferences, profile: Quer
     if dstatus == "insufficient_evidence":
         value = min(value, 0.45)
     level = "high" if value >= 0.75 else "medium" if value >= 0.5 else "low"
-    return Selection(**base, weight_stability=round(stability, 3) if stability is not None else None, confidence_level=level, confidence_value=round(value, 3), caveats=caveats)
+    # Reported only where a margin was actually computed (a tie gives 0.0); with no margin there is nothing to report (spec section 5), as on the ecosystem pool.
+    return Selection(**base, weight_stability=round(stability, 3) if (stability is not None and wm is not None) else None, confidence_level=level, confidence_value=round(value, 3), caveats=caveats)

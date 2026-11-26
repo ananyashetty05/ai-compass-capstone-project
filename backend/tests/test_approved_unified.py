@@ -35,11 +35,12 @@ class ExactOrdering(unittest.TestCase):
         self.assertEqual(res.selection.decision_status, "recommended")
 
     def test_a_list_order_tie_is_never_presented_as_a_verified_winner(self):
-        """Equal scores may still be ordered by the fixed rule, but the decision status must then be indistinguishable (or needs_clarification), never recommended."""
+        """Equal scores may still be ordered by the fixed rule, but the decision status must then be indistinguishable, insufficient_evidence (a rival's unverified
+        objective could still lift it above the leader) or needs_clarification, never recommended or qualified."""
         bad = []
         for c in CASES:
             sel = route(c.query).selection
-            if sel.tie_break_applied and "approved-list order" in sel.tie_break_applied and sel.decision_status not in {"indistinguishable", "needs_clarification"}:
+            if sel.tie_break_applied and "approved-list order" in sel.tie_break_applied and sel.decision_status not in {"indistinguishable", "insufficient_evidence", "needs_clarification"}:
                 bad.append((c.id, sel.decision_status))
         self.assertEqual(bad, [])
 

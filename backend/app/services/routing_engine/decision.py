@@ -24,7 +24,9 @@ The ordering of two candidates depends only on those two candidates, so adding o
 Decision status (no tuned thresholds):
     no_eligible_candidates : M_q is empty
     needs_clarification    : the query is ambiguous in a way that changes the answer
-    insufficient_evidence  : some objective in P is not rankable for the top candidate (the user's priority cannot be verified for it)
+    insufficient_evidence  : some objective in P is not rankable for the top candidate (the user's priority cannot be verified for it), OR
+                             some other eligible candidate j has U_j > S_leader + rival_upper_epsilon (its unverified objectives could
+                             still lift it above the leader, so the leader is not verified as best)
     indistinguishable      : the top candidates have exactly equal S and equal feedback; they are returned as a set
     qualified              : a strict leader exists but a rival overtakes it if <= safe_weight_shift of the weight moves (exact margin), or the
                              leader was separated only by the user's own feedback
@@ -82,16 +84,33 @@ def order_key(s: float, feedback: float, preferred: bool, cost: Optional[float],
     return (-round(s, policy.score_decimals), -round(feedback, policy.score_decimals), not preferred, cost if cost is not None else float("inf"), editorial, model_id)
 
 
+def rival_bound_violations(leader_s: float, rivals: Sequence[Tuple[str, float, Sequence[str]]], policy: ErPcrPolicy = POLICY) -> List[Tuple[str, float, Sequence[str]]]:
+    """Rivals (name, U_j, gaps_j) whose best case exceeds the leader's credited score S by more than rival_upper_epsilon. Pure."""
+    return [r for r in rivals if r[1] > leader_s + policy.rival_upper_epsilon]
+
+
 def status(*, n: int, tied_top: int, strict_leader: bool, gaps_top: Sequence[str], margin: Optional[float], feedback_decided: bool,
-           needs_clarification: bool, policy: ErPcrPolicy = POLICY) -> Tuple[str, str]:
+           needs_clarification: bool, rival_violations: Sequence[Tuple[str, float, Sequence[str]]] = (), leader_s: Optional[float] = None,
+           policy: ErPcrPolicy = POLICY) -> Tuple[str, str]:
     """(decision_status, one-sentence reason). Pure function of already-computed facts."""
     if n == 0:
         return "no_eligible_candidates", "No candidate satisfied the mandatory requirements."
     if needs_clarification:
         return "needs_clarification", "The request is ambiguous in a way that changes the answer; clarify it before relying on this recommendation."
+    rival_txt = ""
+    if rival_violations:
+        name, u_j, gaps_j = rival_violations[0]
+        k = len(rival_violations) - 1
+        more = f" (and {k} other candidate{'s' if k > 1 else ''})" if k else ""
+        has, they = ("have", "they") if k else ("has", "it")
+        rival_txt = (f"{name}{more} {has} no verified evidence for: {', '.join(gaps_j) or 'an objective you prioritised'}; "
+                     f"if that evidence were perfect {they} could score up to {u_j:.3f}, above the leader's verified {leader_s:.3f}"
+                     if leader_s is not None else f"{name}{more} could still outscore the leader if unverified objectives were perfect")
     if gaps_top:
         return "insufficient_evidence", ("The objectives you prioritised cannot be verified for the top candidate: " + ", ".join(gaps_top) +
-                                        ". It is shown as the best-supported option, not as a verified winner.")
+                                        ". It is shown as the best-supported option, not as a verified winner." + (f" Also, {rival_txt}." if rival_txt else ""))
+    if rival_violations:
+        return "insufficient_evidence", ("The leader is not verified as best: " + rival_txt + ". It is shown as the best-supported option, not as a verified winner.")
     if n > 1 and tied_top > 1:
         return "indistinguishable", f"{tied_top} candidates are equally suitable on the evidence that may rank them; they are returned as a set."
     if n > 1 and feedback_decided:

@@ -24,6 +24,16 @@ MEASURED = {"measured", "observed", "benchmark", "provider_reported"}
 DOCUMENTED = {"provider_published", "vendor_published", "curated_pricing_category"}
 
 
+def _record_utility(dim: str, value: Optional[float]) -> Optional[float]:
+    """Utility in [0,1] of an evidence record's raw value. Cost records are USD per request and latency records are seconds, so they go through the
+    fixed log anchors (frozen specification, section 4); every other metric is already on a documented 0-1 scale. Invalid values are unknown (None)."""
+    if dim == "cost":
+        return N.cost_utility(value)
+    if dim == "latency":
+        return N.latency_utility(value)
+    return N.unit_interval(value)
+
+
 def _from_record(dim: str, r: EvidenceRecord, kind: str, policy: ErPcrPolicy, today: Optional[date]) -> Cell:
     fr = freshness(r.date, policy.freshness_for(kind), today)
     tier = effective_tier(r.tier, fr)
@@ -31,7 +41,7 @@ def _from_record(dim: str, r: EvidenceRecord, kind: str, policy: ErPcrPolicy, to
     note = r.rationale or r.method or ""
     if lo is not None:
         note = (note + " " if note else "") + f"source-supplied range [{lo}, {hi}]"
-    return Cell(dim, N.unit_interval(r.value) if tier >= T1 else None, tier, display_value=r.value, unit=r.unit, source=r.source, date=r.date, freshness=fr,
+    return Cell(dim, _record_utility(dim, r.value) if tier >= T1 else None, tier, display_value=r.value, unit=r.unit, source=r.source, date=r.date, freshness=fr,
                 note=note, sample_size=r.sample_size)
 
 

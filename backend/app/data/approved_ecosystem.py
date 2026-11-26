@@ -94,7 +94,7 @@ POOL: Tuple[_E, ...] = (
        ("prompt-adherence", "illustration", "text-prompt"), caps=("image-generation",), api=True),
     _E("flux", "FLUX", "Black Forest Labs", "image", "image_model", "https://bfl.ai/",
        "Black Forest Labs' image models; open-weight variants exist.",
-       ("photorealism", "prompt-adherence", "open-weights", "api-access", "image-editing"), caps=("image-generation",), weights="open_weights", api=True),
+       ("photorealism", "prompt-adherence", "open-weights", "api-access", "image-editing"), caps=("image-generation",), weights="open_weights", pricing="pay_as_you_go", api=True),
     # ── Video generation ────────────────────────────────────────────────────────────────────────────────────────
     _E("sora", "Sora", "OpenAI", "video", "video_model", "https://sora.com/",
        "OpenAI's text-to-video model.",
@@ -110,7 +110,7 @@ POOL: Tuple[_E, ...] = (
        ("text-to-video", "native-audio", "cinematic", "realism"), caps=("video-generation",)),
     _E("higgsfield", "Higgsfield AI", "Higgsfield", "video", "video_model", "https://higgsfield.ai/",
        "Video generation app focused on cinematic camera movement and social content.",
-       ("camera-control", "cinematic", "social-video", "image-to-video"), caps=("video-generation",)),
+       ("camera-control", "cinematic", "social-video", "image-to-video"), caps=("video-generation",), pricing="paid_subscription"),
     # ── Music & voice ───────────────────────────────────────────────────────────────────────────────────────────
     _E("suno", "Suno", "Suno", "music_voice", "audio_model", "https://suno.com/",
        "Generates complete songs, with vocals, from a text prompt.",
@@ -120,16 +120,16 @@ POOL: Tuple[_E, ...] = (
        ("voice", "text-to-speech", "voice-cloning", "multilingual", "dubbing", "narration", "transcription"), caps=("audio-generation",), pricing="free_tier_limited", api=True),
     _E("lyria", "Lyria", "Google", "music_voice", "audio_model", "https://deepmind.google/models/lyria/",
        "Google DeepMind's music generation model.",
-       ("music", "instrumental", "soundtrack"), caps=("music-generation", "audio-generation"), api=True),
+       ("music", "instrumental", "soundtrack"), caps=("music-generation", "audio-generation"), pricing="pay_as_you_go", api=True),
     _E("mureka", "Mureka.ai", "Mureka", "music_voice", "audio_model", "https://www.mureka.ai/",
        "AI music creation: songs, lyrics and instrumentals.",
        ("music", "song", "vocals", "instrumental", "lyrics-to-song"), caps=("music-generation", "audio-generation"), pricing="free_tier_limited"),
     _E("sarvam", "Sarvam AI", "Sarvam AI", "music_voice", "audio_model", "https://www.sarvam.ai/",
        "Indian-language speech and language models: text-to-speech, speech recognition and translation.",
-       ("voice", "text-to-speech", "indian-languages", "multilingual", "transcription", "translation"), caps=("audio-generation",), api=True),
+       ("voice", "text-to-speech", "indian-languages", "multilingual", "transcription", "translation"), caps=("audio-generation",), pricing="pay_as_you_go", api=True),
     _E("cartesia", "Cartesia", "Cartesia", "music_voice", "audio_model", "https://cartesia.ai/",
        "Low-latency text-to-speech for real-time voice agents.",
-       ("voice", "text-to-speech", "low-latency", "voice-agents", "voice-cloning"), caps=("audio-generation",), api=True),
+       ("voice", "text-to-speech", "low-latency", "voice-agents", "voice-cloning"), caps=("audio-generation",), pricing="free_tier_limited", api=True),
     _E("gpt-live", "GPT Live", "OpenAI", "music_voice", "audio_model", "https://openai.com/",
        "OpenAI's real-time voice conversation.",
        ("voice", "real-time", "conversational-voice", "voice-agents"), caps=("audio-generation",)),
@@ -153,7 +153,7 @@ POOL: Tuple[_E, ...] = (
        ("open-weights", "model-hub", "self-host", "fine-tuning", "embeddings", "inference-api", "datasets"), caps=("embedding", "inference-api"), pricing="free_tier_limited", weights="open_weights", api=True),
     _E("ai21", "AI21", "AI21 Labs", "api_models", "inference_platform", "https://www.ai21.com/",
        "AI21's Jamba models, served by API.",
-       ("long-context", "enterprise", "inference-api", "private-deployment"), caps=("inference-api",), api=True),
+       ("long-context", "enterprise", "inference-api", "private-deployment"), caps=("inference-api",), pricing="pay_as_you_go", api=True),
     _E("openrouter", "OpenRouter", "OpenRouter", "api_models", "inference_platform", "https://openrouter.ai/",
        "One API across many providers' models, with unified billing.",
        ("multi-provider", "unified-api", "model-switching", "inference-api", "fallback-routing"), caps=("inference-api",), pricing="pay_as_you_go", api=True),
@@ -175,7 +175,7 @@ POOL: Tuple[_E, ...] = (
        ("agent", "autonomous-tasks", "code-review", "refactor", "debugging"), caps=("coding",), api=True),
     _E("claude-code", "Claude Code", "Anthropic", "coding", "coding_assistant", "https://www.anthropic.com/claude-code",
        "Anthropic's agentic coding tool for the terminal and IDEs.",
-       ("agent", "terminal", "codebase-aware", "multi-file-edit", "refactor", "debugging", "ide"), caps=("coding",)),
+       ("agent", "terminal", "codebase-aware", "multi-file-edit", "refactor", "debugging", "ide"), caps=("coding",), pricing="paid_subscription"),
 )
 
 # Editorial estimates (0-1) of how each product is generally regarded on four objectives: (quality, speed, reliability, risk).
@@ -199,6 +199,15 @@ RATINGS: Dict[str, Tuple[float, float, float, float]] = {
 
 _ID_PREFIX = "eco/"
 
+# Products the provider has retired. The entry is KEPT (history, logs, evaluations) but is permanently excluded from new
+# recommendations through the engine's existing lifecycle filter (lifecycle_status "retired" -> "lifecycle_excluded").
+# slug -> (retired_on, route the entry represents, official source). Dates are the provider's own.
+RETIRED: Dict[str, Tuple[str, str, str]] = {
+    "dall-e-3": ("2026-05-12", "OpenAI API", "https://developers.openai.com/api/docs/deprecations"),
+    "gpt-image-1": ("2026-10-23", "OpenAI API", "https://developers.openai.com/api/docs/deprecations"),
+    "sora": ("2026-04-26", "Sora app and web (the API was retired 2026-09-24)", "https://help.openai.com/en/articles/20001152"),
+}
+
 
 def _build(e: _E) -> ModelMetadata:
     modalities = sorted({"text", _CATEGORY_MODALITY[e.category]} | ({"image"} if "multimodal" in e.caps else set()) | ({"presentation"} if "presentation" in e.caps else set())
@@ -209,7 +218,9 @@ def _build(e: _E) -> ModelMetadata:
         modality=_CATEGORY_MODALITY[e.category], modalities=modalities, entry_type=_KIND_TO_ENTRY_TYPE[e.kind],
         requires_key=False, authentication_requirement="account", availability="open_at_destination", active=True,
         source="approved_ecosystem", data_provenance="project_owner_approved_list", metadata_status="curated",
-        lifecycle_status="active", routing_eligible=True, comparison_eligible=True, execution_available=False,
+        lifecycle_status="retired" if e.slug in RETIRED else "active", routing_eligible=e.slug not in RETIRED, comparison_eligible=e.slug not in RETIRED, execution_available=False,
+        lifecycle_reason=(f"Retired by the provider on {RETIRED[e.slug][0]} ({RETIRED[e.slug][1]}). Source: {RETIRED[e.slug][2]}" if e.slug in RETIRED else None),
+        retires_at=RETIRED[e.slug][0] if e.slug in RETIRED else None,
         inference_access_status="not_applicable", external_url=e.url, description=e.description,
         context_window=0, fallback_priority=50, weights_status=e.weights, api_available=e.api,
         pricing_category=e.pricing, free_tier_available=True if e.pricing in {"completely_free", "free_tier_limited"} else None,
