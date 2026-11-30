@@ -9,7 +9,7 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel
 from typing import Optional
 from app.schemas.profile import (
-    RegisterRequest, UpdatePreferencesRequest,
+    Familiarity, RegisterRequest, UpdatePreferencesRequest,
     GROUP_DEFAULT_PREFERENCES, GROUP_DESCRIPTIONS,
     AccessibilityPreferences
 )
@@ -63,12 +63,14 @@ class RegisterBody(BaseModel):
     user_group: str
     routing_preferences: Optional[dict] = None
     theme_preference: str = "system"
+    familiarity: Optional[Familiarity] = None
 
 
 class UpdateProfileBody(BaseModel):
     name: Optional[str] = None
     theme_preference: Optional[str] = None
     accessibility_preferences: Optional[dict] = None
+    familiarity: Optional[Familiarity] = None
 
 
 @router.post("/auth/register", status_code=201)
@@ -92,7 +94,7 @@ def register(body: RegisterBody):
         raise HTTPException(422, "Routing preferences must be numbers between 0 and 1.")
     req = RegisterRequest(
         name=name, email=email, user_group=group,
-        routing_preferences=prefs, theme_preference=body.theme_preference,
+        routing_preferences=prefs, theme_preference=body.theme_preference, familiarity=body.familiarity,
     )
     try:
         profile = user_store.register(req, body.password)
@@ -132,7 +134,7 @@ def get_me(uid: str = Depends(require_user)):
 
 @router.put("/profile/preferences")
 def update_preferences(body: UpdatePreferencesRequest, uid: str = Depends(require_user)):
-    updated = user_store.update_preferences(uid, body.routing_preferences)
+    updated = user_store.update_preferences(uid, body.routing_preferences, body.familiarity)
     if not updated:
         raise HTTPException(404, "User not found")
     return updated.model_dump()
@@ -141,7 +143,7 @@ def update_preferences(body: UpdatePreferencesRequest, uid: str = Depends(requir
 @router.put("/profile")
 def update_profile(body: UpdateProfileBody, uid: str = Depends(require_user)):
     acc = AccessibilityPreferences(**body.accessibility_preferences) if body.accessibility_preferences else None
-    updated = user_store.update_profile_fields(uid, name=body.name, theme=body.theme_preference, accessibility=acc)
+    updated = user_store.update_profile_fields(uid, name=body.name, theme=body.theme_preference, accessibility=acc, familiarity=body.familiarity)
     if not updated:
         raise HTTPException(404, "User not found")
     return updated.model_dump()

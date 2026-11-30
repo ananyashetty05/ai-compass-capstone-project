@@ -40,6 +40,7 @@ const OBJECTIVES: { key: keyof RoutingPreferences; label: string }[] = [
 export interface WelcomeInsightsProps {
   group: string | undefined;
   preferences: RoutingPreferences | undefined;
+  familiarity?: string;
   customized: boolean;
   entries: RoutingHistoryEntry[];
   historyKnown: boolean;
@@ -51,7 +52,7 @@ export interface WelcomeInsightsProps {
 }
 
 export function WelcomeInsights(props: WelcomeInsightsProps) {
-  const { group, preferences, customized, entries, historyKnown, sessionQuery, models, comparisonReady, providersReady, providersTotal } = props;
+  const { familiarity, group, preferences, customized, entries, historyKnown, sessionQuery, models, comparisonReady, providersReady, providersTotal } = props;
 
   const total = preferences ? OBJECTIVES.reduce((sum, o) => sum + (preferences[o.key] ?? 0), 0) : 0;
   const weights = OBJECTIVES.map((o) => ({ ...o, pct: total > 0 && preferences ? Math.round(((preferences[o.key] ?? 0) / total) * 100) : 0 }));
@@ -76,7 +77,7 @@ export function WelcomeInsights(props: WelcomeInsightsProps) {
             </li>
           ))}
         </ul>
-        <p className="dw-foot">{groupLabel(group)} · {customized ? 'Custom priorities' : 'Group defaults'}{top && total > 0 ? ` · leads with ${top.label.toLowerCase()}` : ''}</p>
+        <p className="dw-foot">{groupLabel(group)} · {customized ? 'Custom priorities' : 'Group defaults'}{top && total > 0 ? ` · leads with ${top.label.toLowerCase()}` : ''}{familiarity ? ` · familiarity: ${familiarity}` : ''}</p>
       </article>
 
       <article className="dw-card dw-card--activity">

@@ -105,7 +105,8 @@ def _approved_offline(req: OfflineEvaluationRequest, user, profile) -> OfflineEv
     try:
         preq = pipeline.PipelineRequest(query=req.query, task_type_hint=req.task_type_hint, optimization_mode="disabled", max_cost=req.max_cost, max_latency=req.max_latency,
                                         require_capabilities=req.require_capabilities, privacy_requirement=req.privacy_requirement, model_ids=req.model_ids)
-        res = pipeline.run(preq, saved_weights=user.get_routing_weights(), user_id=None, saved_explicit=user.preferences_customized)
+        res = pipeline.run(preq, saved_weights=user.get_routing_weights(), user_id=None, saved_explicit=user.preferences_customized,
+                           familiarity=user.familiarity if user.familiarity_set else None)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     filtered = [{"model_id": e.model_id, "reason": e.reason} for e in res.exclusions]

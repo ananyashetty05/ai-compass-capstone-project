@@ -44,6 +44,8 @@ export interface AccessibilityPreferences {
 
 export type ThemePreference = 'light' | 'dark' | 'system';
 
+export type Familiarity = 'beginner' | 'intermediate' | 'proficient';
+
 /** `backend/app/schemas/profile.py::PersistentUserProfile` */
 export interface UserProfile {
   user_id: string;
@@ -55,6 +57,9 @@ export interface UserProfile {
   accessibility_preferences: AccessibilityPreferences;
   theme_preference: string;
   preferences_customized: boolean;
+  /** Experience with AI. `familiarity_set` is false until the user chooses; the default shown then never affects routing. */
+  familiarity?: Familiarity;
+  familiarity_set?: boolean;
 }
 
 export interface GroupOption {
@@ -73,9 +78,11 @@ export interface RegisterPayload {
   user_group: UserGroup;
   routing_preferences?: Partial<RoutingPreferences>;
   theme_preference?: ThemePreference;
+  familiarity?: Familiarity;
 }
 
 export interface UpdateProfilePayload {
+  familiarity?: Familiarity;
   name?: string;
   theme_preference?: ThemePreference;
   accessibility_preferences?: Partial<AccessibilityPreferences>;
@@ -574,6 +581,7 @@ export interface EngineIntent { name: string; score: number; registry_tags: stri
 export interface EngineRiskIndicator { category: string; level: string; count: number; note: string }
 
 export interface EngineProfile {
+  user_hint_applied?: string | null;
   version: string;
   primary_intent: string;
   secondary_intents: EngineIntent[];
@@ -684,6 +692,7 @@ export interface EngineResult {
   };
   /** True for the approved ecosystem: AI Compass recommends and never runs a product. */
   recommendation_only?: boolean;
+  familiarity?: { level: Familiarity | null; chosen: boolean; changed_listing_order: boolean; effect: string };
   /** The one ranking behind Best Match, Suggested and Candidates. */
   ranking?: EngineRankingRow[];
   best_match_id?: string;
@@ -1056,4 +1065,30 @@ export interface PoolAccess {
   metadata_stale: number;
   metadata_status: Record<string, number>;
   note: string;
+}
+
+/* ── Model tutorials (`backend/app/services/tutorial`) ─────────────────── */
+export interface TutorialSubject {
+  modelId: string; provider?: string | null; name: string;
+  /** Used only by the offline fallback. */
+  url?: string | null; description?: string | null;
+  query?: string | null; taskTypeHint?: string | null;
+}
+export interface TutorialItem { text: string; source?: string; url?: string; details?: { label: string; value: string }[] }
+export interface TutorialSection {
+  id: string; title: string; kind: 'text' | 'bullets' | 'steps' | 'examples' | 'compare' | 'tags' | 'note';
+  basis: 'model' | 'general' | 'mixed'; tone?: 'warning' | 'info';
+  body?: string; items?: TutorialItem[]; examples?: { title: string; variant?: string; prompt: string; note?: string }[];
+  pairs?: { weak: string; better: string; why: string }[];
+}
+export interface Tutorial {
+  model: {
+    model_id: string; name: string; provider: string | null; developer: string | null; family: string | null; kind: string; access: string | null;
+    url: string | null; url_label: string | null; endpoint_id: string | null; retired: boolean; deprecated: boolean;
+    input_types: string[]; input_types_basis: string | null;
+  };
+  familiarity: Familiarity; familiarity_chosen: boolean;
+  task: { kind: string; label: string } | null;
+  completeness: 'detailed' | 'limited' | 'fallback'; completeness_note: string | null;
+  sections: TutorialSection[]; sources: { label: string; url: string }[]; generated_by: string;
 }

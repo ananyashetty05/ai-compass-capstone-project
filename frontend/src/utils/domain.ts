@@ -70,6 +70,10 @@ export const OBJECTIVES: ObjectiveMeta[] = [
 
 export const OBJECTIVE_KEYS = OBJECTIVES.map((o) => o.key);
 
+/** Order of the preference controls on sign-up and Profile: Familiarity sits after Risk / Privacy and before Reliability. Charts keep `OBJECTIVES` order. */
+export const FORM_OBJECTIVES_BEFORE_FAMILIARITY = (['quality', 'cost', 'latency', 'risk'] as const).map((key) => OBJECTIVES.find((o) => o.key === key)!);
+export const FORM_OBJECTIVES_AFTER_FAMILIARITY = (['reliability'] as const).map((key) => OBJECTIVES.find((o) => o.key === key)!);
+
 export const PREFERENCE_ALIGNMENT_META: ObjectiveMeta = {
   key: 'quality', // placeholder key; only scoreField/label are used
   label: 'Preference Alignment',

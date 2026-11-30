@@ -8,6 +8,7 @@ from app.schemas.model import ModelMetadata
 from app.services import access_category
 from app.services.routing_engine import access as access_mod, confidence as confidence_mod, counterfactual, explain, provenance as provenance_mod, filtering, observed as observed_mod, optimizer, preferences, scoring, understanding
 from app.services.routing_engine import execution as execution_mod
+from app.services.routing_engine import familiarity as familiarity_mod
 from app.services.routing_engine import registry_discovery, requirements as requirements_mod
 from app.services.task_eval import evidence as task_evidence_mod
 from app.core.config import settings
@@ -63,6 +64,7 @@ class PipelineResult(BaseModel):
     access: Dict[str, Any] = Field(default={}, description="Execution access of the recommended model; independent of its suitability")
     counterfactuals: List[Dict[str, Any]] = Field(default=[], description="Scenarios computed by re-running filtering+scoring with one input changed")
     catalogue_summary: Dict[str, Any] = {}
+    familiarity: Dict[str, Any] = {}
     provenance: Dict[str, Any] = Field(default={}, description="Fingerprint of every input that determines the decision; equal fingerprints give equal rankings")
     confidence_report: Optional[ConfidenceReport] = None
     executable_alternative: Optional[Dict[str, Any]] = Field(default=None, description="Best-ranked candidate that can run right now, when the best match cannot")
@@ -156,7 +158,7 @@ def _executable_alternative(rows: List[CandidateScore], models: Dict[str, ModelM
 def run(req: PipelineRequest, *, saved_weights: Optional[Dict[str, float]], user_id: Optional[str],
         catalog_loader: Optional[Callable[[str, str], Any]] = None, learning_loader: Optional[Callable[[str, List[str]], Dict[str, float]]] = None,
         observed_loader: Optional[Callable[[List[str]], Dict[str, Any]]] = None, adapter_factory: Optional[Callable] = None,
-        sleep: Optional[Callable[[float], None]] = None, saved_explicit: bool = True) -> PipelineResult:
+        sleep: Optional[Callable[[float], None]] = None, saved_explicit: bool = True, familiarity: Optional[str] = None) -> PipelineResult:
     t_start = time.perf_counter()
     stages: List[StageRecord] = []
     tm = _Timer(stages)
@@ -180,7 +182,7 @@ def run(req: PipelineRequest, *, saved_weights: Optional[Dict[str, float]], user
         profile, saved_weights=saved_weights, weight_overrides=req.weight_overrides, max_cost=req.max_cost, max_latency=req.max_latency,
         require_capabilities=req.require_capabilities, privacy_requirement=req.privacy_requirement, model_ids=req.model_ids,
         preferred_providers=req.preferred_providers, excluded_providers=req.excluded_providers, excluded_model_ids=req.excluded_model_ids,
-        max_input_price_per_million=req.max_input_price_per_million, max_output_price_per_million=req.max_output_price_per_million, saved_explicit=saved_explicit),
+        max_input_price_per_million=req.max_input_price_per_million, max_output_price_per_million=req.max_output_price_per_million, saved_explicit=saved_explicit, familiarity=familiarity),
         lambda p: f"weights from {p.weight_source.replace('_', ' ')}; {len(p.hard_constraints)} hard constraint(s)")
 
     if req.optimization_mode == "disabled" and not req.optimized_prompt:
@@ -311,6 +313,12 @@ def run(req: PipelineRequest, *, saved_weights: Optional[Dict[str, float]], user
         selection = selection.model_copy(update={"tie_break_applied": "alphabetical model-name order (scores are exactly equal)"})
         selection.caveats.append("Tied candidates are listed alphabetically by model name. The first one is not shown to be better than the others.")
 
+    level = prefs.familiarity
+    reordered = bool(level) and [r.model_id for r in rows] != [r.model_id for r in sorted(rows, key=lambda r: scoring.tie_key_without_familiarity(r))]
+    familiarity_report = {"level": level, "chosen": level is not None, "changed_listing_order": reordered, "effect": familiarity_mod.effect_statement(level, reordered)}
+    if reordered and selection.decision_status != "no_eligible_candidates":
+        selection.caveats.append(familiarity_report["effect"])
+
     # final prompt text
     selected_model = models_by_id.get(selection.selected_model_id) if selection.selected_model_id else None
     if not req.optimized_prompt and req.optimization_mode != "disabled" and selected_model is not None:
@@ -380,4 +388,4 @@ def run(req: PipelineRequest, *, saved_weights: Optional[Dict[str, float]], user
         mode=req.mode, status=status, profile=profile, optimization=optimization, preferences=prefs, candidates=rows, exclusions=exclusions, normalization=norm,
         selection=selection, explanation=explanation, execution=execution, evaluation=evaluation, stages=stages, candidate_pool=pool_name,
         no_candidate_guidance=guidance, access=access, counterfactuals=cfs, catalogue_summary=catalogue, provenance=prov, confidence_report=conf_report, executable_alternative=exec_alt, prompt_used=prompt, prompt_used_source=source, scoring_config=cfg,
-        routing_latency_ms=round((time.perf_counter() - t_start) * 1000, 2), model_lookup=models_by_id)
+        routing_latency_ms=round((time.perf_counter() - t_start) * 1000, 2), model_lookup=models_by_id, familiarity=familiarity_report)

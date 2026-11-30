@@ -22,9 +22,11 @@ import { Notice } from '../components/ui/EmptyState';
 import { useAuth } from '../context/authContext';
 import { useToast } from '../context/toastContext';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
-import { OBJECTIVES, groupDescription, groupLabel } from '../utils/domain';
+import { FORM_OBJECTIVES_AFTER_FAMILIARITY, FORM_OBJECTIVES_BEFORE_FAMILIARITY, OBJECTIVES, groupDescription, groupLabel } from '../utils/domain';
+import { FamiliarityPicker } from '../components/preferences/FamiliarityPicker';
+import { familiarityOf, familiaritySummary } from '../utils/familiarity';
 import { formatPercent } from '../utils/format';
-import type { RoutingPreferences } from '../types';
+import type { Familiarity, RoutingPreferences } from '../types';
 
 export function Profile() {
   useDocumentTitle('Profile · AI Compass');
@@ -38,6 +40,10 @@ export function Profile() {
   const [preferences, setPreferences] = useState<RoutingPreferences | null>(
     user ? { ...user.routing_preferences } : null,
   );
+  // Familiarity and the weights save separately: changing only the level must not mark the weights as customised.
+  const [familiarity, setFamiliarity] = useState<Familiarity>(familiarityOf(user));
+  const [familiarityDirty, setFamiliarityDirty] = useState(false);
+  const [weightsDirty, setWeightsDirty] = useState(false);
   const [name, setName] = useState(user?.name ?? '');
   const [saveState, setSaveState] = useState<SaveState>('idle');
   const [message, setMessage] = useState<string>('');
@@ -54,6 +60,7 @@ export function Profile() {
       preferences === null || OBJECTIVES.some((objective) => preferences[objective.key] !== incoming[objective.key]);
     setPreferences({ ...incoming });
     setName(user.name);
+    if (familiarityOf(seededFrom) !== familiarityOf(user)) setFamiliarity(familiarityOf(user));
     // Our own successful save also replaces the profile object, but it
     // does not move the priorities — so only reset the form's save state
     // when the values genuinely differ, and keep the confirmation the
@@ -70,6 +77,13 @@ export function Profile() {
 
   const update = useCallback((key: keyof RoutingPreferences, value: number) => {
     setPreferences((current) => (current ? { ...current, [key]: value } : current));
+    setWeightsDirty(true);
+    setSaveState('dirty');
+  }, []);
+
+  const chooseFamiliarity = useCallback((value: Familiarity) => {
+    setFamiliarity(value);
+    setFamiliarityDirty(true);
     setSaveState('dirty');
   }, []);
 
@@ -80,16 +94,21 @@ export function Profile() {
     // `patchProfile` updates the shared profile the moment the request
     // succeeds, so every other surface sees the new priorities without a
     // refresh, and a rejection rolls the shared copy back on its own.
-    const result = await patchProfile({ routing_preferences: preferences });
+    const result = await patchProfile({
+      ...(weightsDirty ? { routing_preferences: preferences } : {}),
+      ...(familiarityDirty ? { familiarity } : {}),
+    });
     if (result.ok === true) {
+      setWeightsDirty(false);
+      setFamiliarityDirty(false);
       setSaveState('saved');
-      setMessage('Routing priorities saved. They apply to your next query.');
-      push({ tone: 'success', title: 'Priorities saved' });
+      setMessage('Preferences saved. They apply to your next query and to tutorials straight away.');
+      push({ tone: 'success', title: 'Preferences saved' });
     } else {
       setSaveState('error');
       setMessage(result.message);
     }
-  }, [busy, patchProfile, preferences, push, user]);
+  }, [busy, familiarity, familiarityDirty, patchProfile, preferences, push, user, weightsDirty]);
 
   const saveName = useCallback(async () => {
     if (!nameChanged || busy) return;
@@ -109,6 +128,9 @@ export function Profile() {
   const reset = useCallback(() => {
     if (!user) return;
     setPreferences({ ...user.routing_preferences });
+    setFamiliarity(familiarityOf(user));
+    setWeightsDirty(false);
+    setFamiliarityDirty(false);
     setSaveState('idle');
     setMessage('');
   }, [user]);
@@ -156,29 +178,35 @@ export function Profile() {
             ))}
           </ul>
           <div className="slider-grid pf-sliders">
-            {OBJECTIVES.map((objective) => (
-              <Slider
-                key={objective.key}
-                label={objective.label}
-                value={preferences[objective.key]}
-                onChange={(value) => update(objective.key, value)}
-                description={objective.description}
-                formatValue={(value) => formatPercent(value, 0)}
-                disabled={busy}
-              />
-            ))}
+            {[FORM_OBJECTIVES_BEFORE_FAMILIARITY, FORM_OBJECTIVES_AFTER_FAMILIARITY].flatMap((group, part) => [
+              ...(part === 1 ? [
+                <FamiliarityPicker key="familiarity" value={user.familiarity_set || familiarityDirty ? familiarity : null} onChange={chooseFamiliarity} disabled={busy}
+                  hint={user.familiarity_set || familiarityDirty ? undefined : 'Not chosen yet: explanations use Intermediate.'} />,
+              ] : []),
+              ...group.map((objective) => (
+                <Slider
+                  key={objective.key}
+                  label={objective.label}
+                  value={preferences[objective.key]}
+                  onChange={(value) => update(objective.key, value)}
+                  description={objective.description}
+                  formatValue={(value) => formatPercent(value, 0)}
+                  disabled={busy}
+                />
+              )),
+            ])}
           </div>
           <p className="inline-note">
             Currently saved for {groupLabel(user.user_group)}:{' '}
             {OBJECTIVES.map((objective) => `${objective.shortLabel.toLowerCase()} ${formatPercent(user.routing_preferences[objective.key], 0)}`).join(' · ')}
-            . Discarding your changes restores these values.
+            {' '}· familiarity {familiaritySummary(user)}. Discarding your changes restores these values.
           </p>
           <SaveStateBar
             state={saveState}
             message={message || undefined}
             onSave={() => void save()}
             onReset={reset}
-            saveLabel="Save priorities"
+            saveLabel="Save preferences"
           />
         </Surface>
 

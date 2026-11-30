@@ -5,6 +5,8 @@
  * ranked alternatives, tool recommendations, and full explainability
  * are all surfaced in a premium card-based layout.
  */
+import { TutorialButton } from '../components/tutorial/TutorialButton';
+import { familiarityOf, familiaritySummary } from '../utils/familiarity';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -603,6 +605,7 @@ export function RouteQuery() {
                 ? 'Your custom routing weights personalize recommendations.'
                 : 'Recommendations use your group defaults.'}
           </p>
+          <p className="rq-context-copy">Familiarity: <strong>{familiaritySummary(user)}</strong> · <Link to="/profile" className="text-link">Change</Link></p>
           <ButtonLink to="/personalization" variant="ghost" size="sm" trailingIcon={<ArrowRight />}>
             View learning settings
           </ButtonLink>
@@ -682,6 +685,18 @@ function RecommendationEmpty() {
   );
 }
 
+/** For beginners: what the decision means, without scoring vocabulary. States no more than the decision does. */
+function plainSummary(result: RouteResponse): string {
+  const name = result.final_model_name;
+  switch (result.engine?.selection.decision_status) {
+    case 'indistinguishable': return `Several options fit your request equally well. ${name} is listed first, but that does not make it better than the others tied with it.`;
+    case 'needs_clarification': return `Your request could be read in more than one way. ${name} is a provisional suggestion: check it matches what you meant.`;
+    case 'insufficient_evidence': return `${name} is the best-supported suggestion, but AI Compass could not verify everything you asked it to prioritise.`;
+    case 'qualified': return `${name} comes out ahead for your request, but the lead is small.`;
+    default: return `${name} fits your request best on the information AI Compass has.`;
+  }
+}
+
 /** The badge never claims more than the decision does: a tie is not a "best match". */
 function recommendationBadge(result: RouteResponse): string {
   switch (result.engine?.selection.decision_status) {
@@ -705,6 +720,18 @@ function RecommendationCard({
   const pct = score !== null ? Math.round(score * 100) : null;
   const provider = result.recommended_destination.provider || result.final_model_id.split('/')[0];
   const color = providerColor(provider);
+  const { user } = useAuth();
+  const level = familiarityOf(user);
+  const beginner = level === 'beginner' && Boolean(user?.familiarity_set);
+  const routedWith = result.engine?.familiarity;
+  // The listing order was computed with the level in force at routing time; say so if the level has changed since.
+  const staleOrder = Boolean(routedWith?.changed_listing_order && routedWith.level !== (user?.familiarity_set ? level : null));
+  const ranked = result.engine?.ranking?.find((r) => r.model_id === result.final_model_id);
+  const tutorialSubject = {
+    modelId: result.final_model_id, provider: result.recommended_destination.provider, name: result.final_model_name,
+    url: result.recommended_destination.official_url, description: ranked?.description ?? null,
+    query: result.query, taskTypeHint: result.engine?.profile.user_hint_applied ?? null,
+  };
 
   return (
     <div className="rq-rec-card">
@@ -754,9 +781,20 @@ function RecommendationCard({
           )}
         </div>
 
+        <TutorialButton subject={tutorialSubject} variant="hero" className="rq-tutorial-hero" />
+
+        {beginner ? (
+          <p className="rq-plain"><strong>In plain words</strong>{plainSummary(result)}</p>
+        ) : null}
         {result.routing_explanation.narrative && (
-          <p className="rq-rec-narrative">{result.routing_explanation.narrative}</p>
+          beginner ? (
+            <details className="rq-details">
+              <summary>How this was decided (technical detail)</summary>
+              <p className="rq-rec-narrative">{result.routing_explanation.narrative}</p>
+            </details>
+          ) : <p className="rq-rec-narrative">{result.routing_explanation.narrative}</p>
         )}
+        {routedWith?.changed_listing_order ? <p className="rq-fam-note">{routedWith.effect}{staleOrder ? ' Your familiarity has changed since: run the query again to apply it.' : ''}</p> : null}
 
         <div className="rq-rec-profile">
           {selectedScore ? (

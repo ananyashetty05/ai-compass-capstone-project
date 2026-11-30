@@ -1,3 +1,4 @@
+import { familiaritySummary } from '../utils/familiarity';
 import { ArrowRight, Clock3, Database, GitCommitHorizontal, Sparkles } from 'lucide-react';
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
@@ -159,6 +160,7 @@ export function Dashboard() {
           <WelcomeInsights
             group={user?.user_group}
             preferences={user?.routing_preferences}
+            familiarity={user ? familiaritySummary(user) : undefined}
             customized={Boolean(user?.preferences_customized)}
             entries={historyEntries}
             historyKnown={history.data?.availability === 'available'}

@@ -28,8 +28,9 @@ import { useAuth } from '../context/authContext';
 import { useAsync } from '../hooks/useAsync';
 import { getGroupCatalog } from '../services/auth.service';
 import { ApiError, describeError } from '../services/http';
-import type { RoutingPreferences } from '../types';
-import { OBJECTIVES, USER_GROUPS } from '../utils/domain';
+import type { Familiarity, RoutingPreferences } from '../types';
+import { FORM_OBJECTIVES_AFTER_FAMILIARITY, FORM_OBJECTIVES_BEFORE_FAMILIARITY, USER_GROUPS } from '../utils/domain';
+import { FamiliarityPicker } from '../components/preferences/FamiliarityPicker';
 import { cn } from '../utils/cn';
 
 type StepId = 'account' | 'group' | 'priorities';
@@ -77,6 +78,8 @@ export function Onboarding() {
   const [groupError, setGroupError] = useState<string | null>(null);
 
   const [custom, setCustom] = useState<RoutingPreferences | null>(null);
+  // Optional: left unset, the account uses the Intermediate default and routing is unaffected.
+  const [familiarity, setFamiliarity] = useState<Familiarity | null>(null);
   const [submitError, setSubmitError] = useState<{ message: string; hint?: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -157,6 +160,7 @@ export function Onboarding() {
         user_group: group,
         // Only send weights the user changed; otherwise the server applies the group defaults.
         ...(custom ? { routing_preferences: custom } : {}),
+        ...(familiarity ? { familiarity } : {}),
       });
       // RedirectIfAuthenticated moves the user into the workspace.
     } catch (cause) {
@@ -178,7 +182,7 @@ export function Onboarding() {
   const titles: Record<StepId, { title: string; subtitle: string }> = {
     account: { title: 'Create your account', subtitle: 'Start with your details. You can change them later in Settings.' },
     group: { title: 'Choose your user group', subtitle: 'This sets your starting routing priorities. Your group stays fixed; the priorities can be tuned any time.' },
-    priorities: { title: 'Set your priorities', subtitle: 'Adjust how much each objective matters, or keep the defaults for your group.' },
+    priorities: { title: 'Set your priorities', subtitle: 'Adjust how much each objective matters, or keep the defaults for your group. You can also say how familiar you are with AI.' },
   };
 
   return (
@@ -256,17 +260,23 @@ export function Onboarding() {
                 {catalog.error?.message ?? 'The server did not return defaults.'} You can still create your account; the
                 server will apply the standard priorities for your group, and you can adjust them afterwards.
               </Notice>
-            ) : (
+            ) : null}
+            {!catalog.isLoading ? (
               <div className="auth-sliders">
-                {OBJECTIVES.map((o) => (
+                {prefs ? FORM_OBJECTIVES_BEFORE_FAMILIARITY.map((o) => (
                   <Slider key={o.key} label={o.label} description={o.description} value={prefs[o.key] ?? 0}
                     onChange={(v) => setCustom({ ...prefs, [o.key]: v })} />
-                ))}
+                )) : null}
+                <FamiliarityPicker value={familiarity} onChange={setFamiliarity} disabled={busy} hint="Optional: if you skip it, we use Intermediate." />
+                {prefs ? FORM_OBJECTIVES_AFTER_FAMILIARITY.map((o) => (
+                  <Slider key={o.key} label={o.label} description={o.description} value={prefs[o.key] ?? 0}
+                    onChange={(v) => setCustom({ ...prefs, [o.key]: v })} />
+                )) : null}
                 {custom ? (
                   <Button size="sm" variant="ghost" onClick={() => setCustom(null)}>Reset to group defaults</Button>
                 ) : null}
               </div>
-            )}
+            ) : null}
           </>
         ) : null}
 

@@ -214,6 +214,7 @@ class ResolvedPreferences(BaseModel):
     preferred_providers: List[str] = []
     excluded_providers: List[str] = []
     excluded_model_ids: List[str] = []
+    familiarity: Optional[str] = Field(default=None, description="Level the user chose (None = not chosen). Orders exact ties only")
     defaults_applied: List[str] = []
     warnings: List[str] = []
     precedence: List[str] = [
@@ -276,6 +277,7 @@ class CandidateScore(BaseModel):
     estimated_cost_usd: Optional[float] = None
     learning_adjustment: float = 0.0
     task_fit: float = 0.0
+    familiarity_rank: int = 0        # 0 = listed first among exact ties for the chosen familiarity level
     preferred_provider: bool = False
     metadata_status: str = "unknown"
     # Execution access is reported beside suitability and never feeds the score. A candidate is always recommendation-eligible

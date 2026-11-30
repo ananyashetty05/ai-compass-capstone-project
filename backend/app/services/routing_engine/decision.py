@@ -18,7 +18,8 @@ unknown share is reported):
     U_i   = sum_{d in P} w_d * (u_id if rankable else 1)          # best case if every unknown primary objective were perfect (displayed only)
     gaps_i = {d in P : cell (i,d) not rankable}
 
-Order (exact, deterministic): (-round(S_i,12), -round(feedback_i,12), not preferred_provider, known cost, editorial order, model id).
+Order (exact, deterministic): (-round(S_i,12), -round(feedback_i,12), not preferred_provider, known cost, familiarity rank, editorial order, model id).
+familiarity rank is 0 for every candidate unless the user chose "beginner" or "proficient" (see familiarity.py); it only replaces list order among exact ties.
 The ordering of two candidates depends only on those two candidates, so adding or removing any other candidate cannot change it.
 
 Decision status (no tuned thresholds):
@@ -80,8 +81,8 @@ def score(cells: Dict[str, Cell], weights: Dict[str, float]) -> Tuple[float, flo
     return s, u, gaps
 
 
-def order_key(s: float, feedback: float, preferred: bool, cost: Optional[float], editorial: int, model_id: str, policy: ErPcrPolicy = POLICY):
-    return (-round(s, policy.score_decimals), -round(feedback, policy.score_decimals), not preferred, cost if cost is not None else float("inf"), editorial, model_id)
+def order_key(s: float, feedback: float, preferred: bool, cost: Optional[float], editorial: int, model_id: str, policy: ErPcrPolicy = POLICY, familiarity_rank: int = 0):
+    return (-round(s, policy.score_decimals), -round(feedback, policy.score_decimals), not preferred, cost if cost is not None else float("inf"), familiarity_rank, editorial, model_id)
 
 
 def rival_bound_violations(leader_s: float, rivals: Sequence[Tuple[str, float, Sequence[str]]], policy: ErPcrPolicy = POLICY) -> List[Tuple[str, float, Sequence[str]]]:

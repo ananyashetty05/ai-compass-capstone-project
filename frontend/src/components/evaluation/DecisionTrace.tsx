@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Check, ChevronDown, ExternalLink, Gauge, Info, Layers, Loader2, Minus, Scale, Tag, X } from 'lucide-react';
 import { useRouteResult } from '../../context/routeResultContext';
 import { fetchRoutingHistory } from '../../services/history.service';
+import { TutorialButton } from '../tutorial/TutorialButton';
 import { getDecisionTrace } from '../../services/trace.service';
 import { describeError } from '../../services/http';
 import { formatPercent, humanizeToken } from '../../utils/format';
@@ -132,6 +133,7 @@ function Hero({ e, query }: { e: EngineResult; query?: string }) {
   const top = selectedCandidate(e);
   const headline = useMemo(() => whyHeadline(e), [e]);
   const tie = useMemo(() => tieNote(e), [e]);
+  const exactTie = e.selection.score_margin === 0 && e.selection.decision_status !== 'qualified';
   const cat = e.profile.category;
   const rows = top ? [top, ...e.candidates.filter((c) => c.model_id !== top.model_id).slice(0, 2)] : [];
   const conf = e.selection.confidence_value;
@@ -154,6 +156,7 @@ function Hero({ e, query }: { e: EngineResult; query?: string }) {
           {headline ? <p className="xh-why">{headline}</p> : <p className="xh-why">{e.explanation.summary}</p>}
           {tie ? <p className="xh-tie"><Info aria-hidden="true" />{tie}</p> : null}
           {query ? <blockquote className="xh-query"><small>Query</small>{query.length > 160 ? `${query.slice(0, 160)}…` : query}</blockquote> : null}
+          {top ? <TutorialButton subject={{ modelId: top.model_id, provider: top.provider, name: top.model_name, url: top.external_url, query: query ?? null, taskTypeHint: e.profile.user_hint_applied ?? null }} /> : null}
         </div>
         <dl className="xh-kpis">
           {kpis.map((x) => (
@@ -167,7 +170,7 @@ function Hero({ e, query }: { e: EngineResult; query?: string }) {
           <ul>
             {rows.map((c, i) => (
               <li key={c.model_id} data-sel={i === 0}>
-                <span className="xh-rowname"><b>{c.model_name}</b><small>{i === 0 ? 'Best Match' : `Rank ${c.rank}`}</small></span>
+                <span className="xh-rowname"><b>{c.model_name}</b><small>{i === 0 ? (exactTie ? 'Listed first · tied' : 'Best Match') : exactTie && c.robust_score === top?.robust_score ? 'Tied' : `Rank ${c.rank}`}</small></span>
                 <span className="xh-track"><Meter value={top && top.robust_score > 0 ? Math.min(1, c.robust_score / top.robust_score) : 0} tone={i === 0 ? 'ok' : 'primary'} /></span>
                 <span className="xh-rowscore">{fmt(c.robust_score)}</span>
               </li>

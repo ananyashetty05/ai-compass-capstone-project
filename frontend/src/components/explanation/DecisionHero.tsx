@@ -1,15 +1,16 @@
 import { Trophy } from 'lucide-react';
 import { Chip, Meter, Surface } from '../ui/ds';
 import { formatPercent } from '../../utils/format';
-import type { ModelScore } from '../../types';
+import { TutorialButton } from '../tutorial/TutorialButton';
+import type { ModelScore, TutorialSubject } from '../../types';
 
 /**
  * Top-of-page verdict for the Explanation page. Every figure is read from
  * the routing payload: the selected model's overall score, the gap to the
  * next-ranked candidate, and the leading candidates' overall scores.
  */
-export function DecisionHero({ ranked, selectedId, selectedName, finalName, escalated, profile, tied }: {
-  ranked: ModelScore[]; selectedId: string; selectedName: string; finalName: string; escalated: boolean; profile: string; tied?: boolean;
+export function DecisionHero({ ranked, selectedId, selectedName, finalName, escalated, profile, tied, tutorial }: {
+  ranked: ModelScore[]; selectedId: string; selectedName: string; finalName: string; escalated: boolean; profile: string; tied?: boolean; tutorial?: TutorialSubject;
 }) {
   const top = ranked.slice(0, 5);
   const winner = ranked.find((s) => s.model_id === selectedId) ?? null;
@@ -31,6 +32,7 @@ export function DecisionHero({ ranked, selectedId, selectedName, finalName, esca
             : <>. The router reported only this one scored candidate for the run.</>}
         </p>
         {escalated ? <Chip tone="warning">Escalated — final model: {finalName}</Chip> : <Chip tone="primary">No escalation</Chip>}
+        {tutorial ? <div><TutorialButton subject={tutorial} /></div> : null}
       </div>
       {top.length > 0 ? (
         <div className="xp-hero-board" role="group" aria-label="Leading candidates by overall score">

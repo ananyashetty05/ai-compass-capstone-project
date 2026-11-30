@@ -155,6 +155,8 @@ class FakeUser:
     user_group = "student"
     name = "Tester"
     preferences_customized = False
+    familiarity = "intermediate"
+    familiarity_set = False
     routing_preferences = FakePrefs()
 
     def get_routing_weights(self):

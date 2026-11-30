@@ -122,7 +122,7 @@ def _build_response(req: QueryRequest, user, res: "pipeline.PipelineResult", rou
         "routing_system": {"name": "AI Compass", "type": "adaptive_llm_router"}, "selected_model": top.model_id, "selected_model_name": selected.model_name,
         "fallback_model_id": rows[1].model_id if len(rows) > 1 else None, "routing_reason": exp.why_selected, "applied_weights": res.preferences.weights,
         "applied_constraints": {c.kind: c.value for c in res.preferences.hard_constraints if c.kind != "execution_blocked"},
-        "user_context": {"user_group": user.user_group, "user_name": user.name, "routing_preferences": user.routing_preferences.model_dump(), "preferences_customized": user.preferences_customized},
+        "user_context": {"user_group": user.user_group, "user_name": user.name, "routing_preferences": user.routing_preferences.model_dump(), "preferences_customized": user.preferences_customized, "familiarity": user.familiarity, "familiarity_set": user.familiarity_set},
         "query_characteristics": {"task_type": res.profile.task_type, "domain": res.profile.domain, "complexity": res.profile.complexity.score, "quality_requirement": None, "risk_level": res.profile.risk.score},
         "score_breakdown": next(s["score_breakdown"] for s in legacy_scores if s["model_id"] == top.model_id), "metadata_provenance": selected.metric_provenance, "metadata_status": selected.metadata_status,
         "overall_score": round(top.robust_score, 4), "filtered_out": _filtered_legacy(res.exclusions), "candidate_count": len(rows), "routing_latency_ms": res.routing_latency_ms,
@@ -222,7 +222,8 @@ def route_and_generate(req: QueryRequest, uid: Optional[str] = Depends(_get_uid)
                 return hit[1]
     try:
         preq = pipeline.PipelineRequest(**{k: v for k, v in req.model_dump().items() if k not in {"user_id", "idempotency_key"}})
-        res = pipeline.run(preq, saved_weights=user.get_routing_weights(), user_id=uid, saved_explicit=user.preferences_customized)
+        res = pipeline.run(preq, saved_weights=user.get_routing_weights(), user_id=uid, saved_explicit=user.preferences_customized,
+                           familiarity=user.familiarity if user.familiarity_set else None)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     if not res.candidates:

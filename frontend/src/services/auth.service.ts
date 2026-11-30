@@ -4,6 +4,7 @@
 import { get, post, put } from './http';
 import type {
   AuthResponse,
+  Familiarity,
   GroupDefaults,
   GroupOption,
   RegisterPayload,
@@ -33,8 +34,10 @@ export function getMe(signal?: AbortSignal): Promise<UserProfile> {
 export function updatePreferences(
   routingPreferences: RoutingPreferences,
   signal?: AbortSignal,
+  familiarity?: Familiarity,
 ): Promise<UserProfile> {
-  return put<UserProfile>('/profile/preferences', { routing_preferences: routingPreferences }, signal);
+  // Omitting familiarity keeps the saved level.
+  return put<UserProfile>('/profile/preferences', { routing_preferences: routingPreferences, ...(familiarity ? { familiarity } : {}) }, signal);
 }
 
 export function updateProfile(payload: UpdateProfilePayload, signal?: AbortSignal): Promise<UserProfile> {

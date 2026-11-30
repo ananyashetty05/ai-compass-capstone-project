@@ -12,6 +12,7 @@ import { RegistryDetailBlock } from '../components/registry/LiveRegistry';
 import { GenerationPill, LifecycleBlock, VerificationPill } from '../components/registry/Ecosystem';
 import { CATEGORY_LABEL, KIND_LABEL } from '../components/registry/ModelCard';
 import { ProvenanceTag, TagList } from '../components/ui/Badge';
+import { TutorialButton } from '../components/tutorial/TutorialButton';
 import { ButtonLink } from '../components/ui/Button';
 import { Grid, Meter, Page, PropertyList, SectionHeader, Stat, StatusPill, Surface } from '../components/ui/ds';
 import { EmptyState, ErrorState, Notice } from '../components/ui/EmptyState';
@@ -67,6 +68,7 @@ function Inspect({ model }: { model: ModelInfo }) {
         </div>
         <div className="mi-hero-actions">
           <ButtonLink to="/route" variant="primary" leadingIcon={<Compass />}>Route a query</ButtonLink>
+          <TutorialButton subject={{ modelId: model.model_id, provider: model.provider, name: model.model_name, url: model.external_url, description: model.description }} />
           {model.external_url ? (
             <a className="btn" data-variant="secondary" href={model.external_url} target="_blank" rel="noreferrer noopener">Open destination <ArrowUpRight aria-hidden="true" /></a>
           ) : null}

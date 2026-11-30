@@ -104,12 +104,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (patch) => {
       const previous = user;
       // Optimistic update so sliders and toggles feel instant.
-      setUser((current) => (current ? { ...current, ...patch } : current));
+      setUser((current) => (current ? { ...current, ...patch, ...(patch.familiarity ? { familiarity_set: true } : {}) } : current));
 
       try {
         let saved: UserProfile;
         if (patch.routing_preferences) {
-          saved = await authService.updatePreferences(patch.routing_preferences);
+          saved = await authService.updatePreferences(patch.routing_preferences, undefined, patch.familiarity);
         } else {
           saved = await authService.updateProfile(patch);
         }

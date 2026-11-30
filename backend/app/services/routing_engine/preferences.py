@@ -13,6 +13,7 @@ Saved preferences are never modified here. Query-derived adjustments are bounded
 import math
 from typing import Any, Dict, List, Optional
 
+from app.services.routing_engine import familiarity as familiarity_mod
 from app.services.routing_engine.types import HardConstraint, QueryProfileV2, ResolvedPreferences, WeightAdjustment
 
 DIMENSIONS = ("quality", "cost", "latency", "reliability", "risk", "preference_alignment")
@@ -48,7 +49,8 @@ def resolve(profile: QueryProfileV2, *, saved_weights: Optional[Dict[str, Any]] 
             privacy_requirement: Optional[str] = None, model_ids: Optional[List[str]] = None,
             preferred_providers: Optional[List[str]] = None, excluded_providers: Optional[List[str]] = None,
             excluded_model_ids: Optional[List[str]] = None, max_input_price_per_million: Optional[float] = None,
-            max_output_price_per_million: Optional[float] = None, saved_explicit: bool = True) -> ResolvedPreferences:
+            max_output_price_per_million: Optional[float] = None, saved_explicit: bool = True,
+            familiarity: Optional[str] = None) -> ResolvedPreferences:
     defaults_applied: List[str] = []
     warnings: List[str] = []
     if weight_overrides:
@@ -158,4 +160,4 @@ def resolve(profile: QueryProfileV2, *, saved_weights: Optional[Dict[str, Any]] 
         base_is_explicit=(saved_explicit if base_src == "saved_profile" else True),
         adjustments=adjustments, hard_constraints=hard, preferred_providers=[p.lower() for p in (preferred_providers or [])],
         excluded_providers=[p.lower() for p in (excluded_providers or [])], excluded_model_ids=list(excluded_model_ids or []),
-        defaults_applied=defaults_applied, warnings=warnings)
+        familiarity=familiarity_mod.parse(familiarity), defaults_applied=defaults_applied, warnings=warnings)

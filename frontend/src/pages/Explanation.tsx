@@ -176,6 +176,10 @@ export function Explanation() {
           escalated={result.escalation_info.escalated}
           profile={groupLabel(result.profile)}
           tied={result.engine?.selection.score_margin === 0 && result.engine.selection.decision_status !== 'qualified'}
+          tutorial={{
+            modelId: result.final_model_id, provider: result.recommended_destination.provider, name: result.final_model_name,
+            url: result.recommended_destination.official_url, query: result.query, taskTypeHint: result.engine?.profile.user_hint_applied ?? null,
+          }}
         />
 
         {/* 1. The decision itself, in the engine's own words */}

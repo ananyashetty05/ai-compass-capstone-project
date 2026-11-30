@@ -9,7 +9,7 @@ Separates three distinct concepts:
 Default routing_preferences are REPRESENTATIVE CONFIGURATION VALUES for the prototype.
 They are NOT scientifically derived. They are clearly documented as defaults.
 """
-from typing import Dict, Optional
+from typing import Dict, Literal, Optional
 from pydantic import BaseModel, Field
 
 # Representative default preferences per user group.
@@ -66,6 +66,10 @@ GROUP_DESCRIPTIONS: Dict[str, str] = {
 }
 
 
+# Experience with AI. A profile preference beside the routing weights (it is not a weight). See services/routing_engine/familiarity.py.
+Familiarity = Literal["beginner", "intermediate", "proficient"]
+
+
 class RoutingPreferences(BaseModel):
     quality: float = Field(default=0.80, ge=0.0, le=1.0)
     cost: float = Field(default=0.60, ge=0.0, le=1.0)
@@ -96,6 +100,8 @@ class PersistentUserProfile(BaseModel):
     routing_preferences: RoutingPreferences = Field(default_factory=RoutingPreferences)
     accessibility_preferences: AccessibilityPreferences = Field(default_factory=AccessibilityPreferences)
     theme_preference: str = "system"
+    familiarity: Familiarity = "intermediate"
+    familiarity_set: bool = Field(default=False, description="True once the user has chosen a level. The default shown otherwise never affects routing")
     preferences_customized: bool = Field(
         default=False,
         description="True if user has manually edited preferences away from group defaults"
@@ -120,7 +126,9 @@ class RegisterRequest(BaseModel):
     routing_preferences: Optional[RoutingPreferences] = None
     accessibility_preferences: Optional[AccessibilityPreferences] = None
     theme_preference: str = "system"
+    familiarity: Optional[Familiarity] = None
 
 
 class UpdatePreferencesRequest(BaseModel):
     routing_preferences: RoutingPreferences
+    familiarity: Optional[Familiarity] = None      # omitted = keep the saved level

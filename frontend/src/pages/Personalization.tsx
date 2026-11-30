@@ -8,6 +8,7 @@
  *
  * All data comes from the backend — nothing is simulated.
  */
+import { familiaritySummary } from '../utils/familiarity';
 import { ArrowRight, Brain, RefreshCw, SlidersHorizontal, Star, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Grid, PropertyList, SectionHeader, Stat, StatusPill, Surface } from '../components/ui/ds';
@@ -100,6 +101,7 @@ export function Personalization() {
                     { label: 'Name', value: user.name ?? 'Not set' },
                     { label: 'User group', value: groupLabel(user.user_group) },
                     { label: 'Priorities', value: user.preferences_customized ? 'Custom weights' : 'Group defaults' },
+                    { label: 'Familiarity', value: familiaritySummary(user) },
                   ]} />
                   <Radar label="Your routing priorities" size={300} scaleMax={Math.min(1, Math.ceil(Math.max(0, ...OBJECTIVES.map((o) => { const w = user.routing_preferences[o.key]; return typeof w === 'number' ? w : 0; })) * 10) / 10 + 0.1)} axes={OBJECTIVES.map((o) => { const w = user.routing_preferences[o.key]; return { label: o.shortLabel, value: typeof w === 'number' ? w : null, display: typeof w === 'number' ? formatPercent(w, 0) : 'n/a' }; })} />
                   <div className="dimension-list">

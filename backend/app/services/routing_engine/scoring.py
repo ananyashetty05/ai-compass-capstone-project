@@ -8,7 +8,7 @@ import math
 from typing import Dict, List, Optional, Tuple
 
 from app.schemas.model import ModelMetadata
-from app.services.routing_engine import cells as cells_mod, decision, evidence as ev_mod
+from app.services.routing_engine import cells as cells_mod, decision, evidence as ev_mod, familiarity
 from app.services.routing_engine.filtering import estimate_request_cost
 from app.services.routing_engine.observed import ObservedStats
 from app.services.routing_engine.policy import ALL_OBJECTIVES, FIT, POLICY
@@ -187,6 +187,7 @@ def build_rows(models: List[ModelMetadata], profile: QueryProfileV2, prefs: Reso
             utilities=util, contributions=contrib, evidence=ev, missing_dimensions=[d for d in DIMENSIONS if cells[d].tier == ev_mod.T0], confidence=round(sufficiency, 4),
             utility=round(S, 5), robust_score=round(S, SCORE_DECIMALS), score_upper=round(U, SCORE_DECIMALS), score_exact=S, score_upper_exact=U, evidence_gaps=gaps, estimated_cost_usd=usd,
             learning_adjustment=round(bonus, 4), task_fit=round(cells[FIT].value or 0.0, 4), preferred_provider=m.provider.lower() in prefs.preferred_providers,
+            familiarity_rank=familiarity.access_rank(m, prefs.familiarity),
             metadata_status=m.metadata_status, score_weights=dict(pw), adjusted_values={d: round(v, SCORE_DECIMALS) for d, v in adjusted.items()},
             ecosystem_category=m.ecosystem_category if eco else None, category_role=role, feature_coverage=cov, matched_features=matched, unmet_features=unmet,
             fit_breakdown={k: round(v, 4) for k, v in breakdown.items()}, external_url=m.external_url if eco else None, strengths=list(m.strengths or []) if eco else [],
@@ -255,6 +256,11 @@ SCORE_DECIMALS = POLICY.score_decimals
 
 def _tie_key(r: CandidateScore):
     """Exact-order key. Applies feedback, preferred provider, known cost, list order and id ONLY between candidates whose evidence-credited scores are exactly equal."""
+    return decision.order_key(r.robust_score, r.learning_adjustment, r.preferred_provider, r.estimated_cost_usd, r.editorial_order, r.model_id, familiarity_rank=r.familiarity_rank)
+
+
+def tie_key_without_familiarity(r: CandidateScore):
+    """The order this ranking would have had with no familiarity level (used only to report whether the level changed anything)."""
     return decision.order_key(r.robust_score, r.learning_adjustment, r.preferred_provider, r.estimated_cost_usd, r.editorial_order, r.model_id)
 
 
@@ -279,8 +285,9 @@ def select(rows: List[CandidateScore], prefs: ResolvedPreferences, profile: Quer
     tie_note: Optional[str] = None
     if len(ordered) > 1 and _same_evidence(top, ordered[1]):
         a, b = _tie_key(top), _tie_key(ordered[1])
-        labels = ["evidence-credited score", "your own past feedback", "preferred provider", "lower estimated cost", "approved-list order (scores are exactly equal)", "model id (final deterministic fallback)"]
-        tie_note = next((labels[i] for i in range(6) if a[i] != b[i]), labels[5])
+        labels = ["evidence-credited score", "your own past feedback", "preferred provider", "lower estimated cost", familiarity.TIE_LABEL, "approved-list order (scores are exactly equal)",
+                  "model id (final deterministic fallback)"]
+        tie_note = next((labels[i] for i in range(len(labels)) if a[i] != b[i]), labels[-1])
 
     wm, wm_rival = None, None
     if len(ordered) > 1 and top.score_weights and len(fb_tied) == 1 and len(tied) == 1:

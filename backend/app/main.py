@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
-from app.api.routes import health, models, routing, evaluation, auth, feedback, catalog, registry
+from app.api.routes import health, models, routing, evaluation, auth, feedback, catalog, registry, tutorial
 from app.core.logging import get_logger
 
 logger = get_logger(__name__)
@@ -67,5 +67,6 @@ app.include_router(models.router, prefix="/api/v1", tags=["models"])
 app.include_router(catalog.router, prefix="/api/v1", tags=["catalogue"])
 app.include_router(registry.router, prefix="/api/v1", tags=["model registry"])
 app.include_router(routing.router, prefix="/api/v1", tags=["routing"])
+app.include_router(tutorial.router, prefix="/api/v1", tags=["tutorial"])
 app.include_router(evaluation.router, prefix="/api/v1", tags=["evaluation"])
 app.include_router(feedback.router, prefix="/api/v1", tags=["feedback"])

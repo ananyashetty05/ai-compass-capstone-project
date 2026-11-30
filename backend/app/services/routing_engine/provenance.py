@@ -50,7 +50,7 @@ def build(*, query: str, mode: str, task_hint: Optional[str], prefs: Any, models
         "weights": prefs.weights, "constraints": [c.model_dump() for c in prefs.hard_constraints],
         "excluded_providers": sorted(prefs.excluded_providers), "excluded_model_ids": sorted(prefs.excluded_model_ids),
         "preferred_providers": sorted(getattr(prefs, "preferred_providers", []) or []),
-        "catalogue_sha256": chash, "observed_latency": observed_latency, "learning": learning,
+        "familiarity": getattr(prefs, "familiarity", None), "catalogue_sha256": chash, "observed_latency": observed_latency, "learning": learning,
         "engine_version": ENGINE_VERSION, "scoring_version": SCORING_VERSION,
     }
     info = catalogue_info()

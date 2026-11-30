@@ -21,6 +21,7 @@ from app.schemas.profile import (
     RegisterRequest, GROUP_DEFAULT_PREFERENCES
 )
 from app.core.config import settings
+from app.services.routing_engine import familiarity as familiarity_mod
 from app.core.logging import get_logger
 
 logger = get_logger(__name__)
@@ -63,15 +64,31 @@ def init_db():
     logger.info("PostgreSQL users table initialised")
 
 
+# The familiarity level is stored inside the existing ``routing_preferences`` JSON text, so no database column or migration is needed.
+# It is exposed as its own profile field, is never treated as a weight, and every writer of that column must keep it.
+_FAMILIARITY_KEY = "familiarity"
+
+
+def _split_preferences(raw: str):
+    """-> (weights dict, chosen familiarity or None). Missing, legacy or invalid stored values mean 'not chosen'."""
+    data = json.loads(raw)
+    return data, familiarity_mod.parse(data.pop(_FAMILIARITY_KEY, None))
+
+
+def _pack_preferences(weights: dict, familiarity: Optional[str]) -> str:
+    return json.dumps({**weights, **({_FAMILIARITY_KEY: familiarity} if familiarity else {})})
+
+
 def _row_to_profile(row) -> PersistentUserProfile:
+    weights, level = _split_preferences(row["routing_preferences"])
     return PersistentUserProfile(
         user_id=row["user_id"],
         name=row["name"],
         email=row["email"],
         user_group=row["user_group"],
-        routing_preferences=RoutingPreferences(
-            **json.loads(row["routing_preferences"])
-        ),
+        routing_preferences=RoutingPreferences(**weights),
+        familiarity=level or familiarity_mod.DEFAULT,
+        familiarity_set=level is not None,
         accessibility_preferences=AccessibilityPreferences(
             **json.loads(row["accessibility_preferences"])
         ),
@@ -107,7 +124,7 @@ def register(req: RegisterRequest, password: str) -> PersistentUserProfile:
                     user_id, req.name, email,
                     pwd_ctx.hash(password),
                     group,
-                    json.dumps(prefs.model_dump()),
+                    _pack_preferences(prefs.model_dump(), req.familiarity),
                     json.dumps(acc.model_dump()),
                     req.theme_preference,
                     int(customized),
@@ -140,16 +157,22 @@ def get_by_id(user_id: str) -> Optional[PersistentUserProfile]:
     return _row_to_profile(row) if row else None
 
 
+def _rewrite_preferences(c, user_id: str, weights: Optional[dict], familiarity: Optional[str]) -> None:
+    """Read-modify-write of the shared JSON column under a row lock; whatever is not supplied is kept."""
+    row = c.execute("SELECT routing_preferences FROM users WHERE user_id=%s FOR UPDATE", (user_id,)).fetchone()
+    if not row:
+        return
+    current, level = _split_preferences(row["routing_preferences"])
+    c.execute("UPDATE users SET routing_preferences=%s WHERE user_id=%s",
+              (_pack_preferences(weights if weights is not None else current, familiarity or level), user_id))
+
+
 def update_preferences(
-    user_id: str, prefs: RoutingPreferences
+    user_id: str, prefs: RoutingPreferences, familiarity: Optional[str] = None
 ) -> Optional[PersistentUserProfile]:
     with _conn() as c:
-        c.execute(
-            """UPDATE users
-               SET routing_preferences=%s, preferences_customized=1
-               WHERE user_id=%s""",
-            (json.dumps(prefs.model_dump()), user_id)
-        )
+        _rewrite_preferences(c, user_id, prefs.model_dump(), familiarity)
+        c.execute("UPDATE users SET preferences_customized=1 WHERE user_id=%s", (user_id,))
 
     return get_by_id(user_id)
 
@@ -158,9 +181,14 @@ def update_profile_fields(
     user_id: str,
     name: str = None,
     theme: str = None,
-    accessibility: AccessibilityPreferences = None
+    accessibility: AccessibilityPreferences = None,
+    familiarity: str = None
 ) -> Optional[PersistentUserProfile]:
     with _conn() as c:
+        if familiarity:
+            # Deliberately leaves preferences_customized alone: choosing a level must not turn group-default weights into stated priorities.
+            _rewrite_preferences(c, user_id, None, familiarity)
+
         if name:
             c.execute(
                 "UPDATE users SET name=%s WHERE user_id=%s",

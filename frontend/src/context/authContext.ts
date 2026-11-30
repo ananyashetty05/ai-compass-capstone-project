@@ -6,7 +6,7 @@
  * accessibility settings. Every other context reads from here.
  */
 import { createContext, useContext } from 'react';
-import type { ThemePreference, UserProfile } from '../types';
+import type { Familiarity, ThemePreference, UserProfile } from '../types';
 import type { RegisterPayload } from '../services/auth.service';
 
 export type AuthStatus = 'initialising' | 'authenticated' | 'anonymous';
@@ -16,6 +16,7 @@ export interface ProfilePatch {
   theme_preference?: ThemePreference;
   accessibility_preferences?: UserProfile['accessibility_preferences'];
   routing_preferences?: UserProfile['routing_preferences'];
+  familiarity?: Familiarity;
 }
 
 export type PatchResult = { ok: true } | { ok: false; message: string; hint?: string };
