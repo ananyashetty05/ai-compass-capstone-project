@@ -343,7 +343,7 @@ def test_bridge_merge_enabled_and_capability_semantics(monkeypatch):
         def capabilities_by_model(self): return {"k": {"embedding": "supported", "coding": "unknown", "reasoning": "unsupported"}}
     cur = {"x": []}
     m = B.merged_store(cur, store=Fake())
-    assert m is not cur and cur == {"x": []} and len(m["model-a"]) == 1
+    assert m is not cur and cur == {"x": []} and len([r for r in m["model-a"] if "estimated" not in r.source]) == 1
     assert B.registry_capabilities("model-a", store=Fake()) == {"embedding"}           # unknown/unsupported never become 'supported'
     assert B.capability_status(["coding", "embedding", "tool_calling"], {"coding": "unknown", "embedding": "supported"}) == {"coding": "unknown", "embedding": "supported", "tool_calling": "unknown"}
     B.reset_cache()

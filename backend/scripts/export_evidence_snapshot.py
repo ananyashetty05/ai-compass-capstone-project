@@ -37,7 +37,7 @@ for o in store.current_observations():
         keep.append({"source_id": o["source_id"], "external_id": o["external_id"], "canonical_key": o["canonical_key"], "match_status": o["match_status"],
                      "match_basis": o["match_basis"], "name": o["name"], "developer": o.get("developer"), "observation": obs})
 out = {"exported_at": date.today().isoformat(), "note": "Exported from the model registry; see scripts/export_evidence_snapshot.py", "catalogue": catalogue,
-       "current_keys": sorted(store.current_model_keys()), "observations": keep}
+       "current_keys": sorted(store.current_model_keys()), "meta": store.catalog_meta(), "observations": keep}
 target = BACKEND / "app" / "data" / "registry_snapshot.json"
 target.write_text(json.dumps(out, separators=(",", ":"), default=str), encoding="utf-8")
 print(f"wrote {target.name}: {len(catalogue)} catalogue entries, {len(keep)} observations, {target.stat().st_size // 1024} KB")

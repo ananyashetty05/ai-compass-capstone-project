@@ -68,6 +68,12 @@ class RegistryStore:
             by.setdefault(o["canonical_key"], []).append(oid)
         return [N.CatalogEntry(m["canonical_key"], m["developer_slug"], (m["data"] or {}).get("name") or m["canonical_key"], tuple(by.get(m["canonical_key"], []))) for m in models]
 
+    def catalog_meta(self) -> Dict[str, Dict[str, Any]]:
+        """canonical key -> what kind of model it is (output modalities) and its published context window. Read only."""
+        with self._conn() as c:
+            rows = c.execute("SELECT canonical_key, data->'output_modalities' AS out, data->'context_window' AS ctx, data->'track' AS track FROM catalog_models").fetchall()
+        return {r["canonical_key"]: {"out": list(r["out"] or []), "ctx": r["ctx"] if isinstance(r["ctx"], int) else None, "track": r["track"] if isinstance(r["track"], str) else None} for r in rows}
+
     def current_model_keys(self) -> set:
         """Catalogue models that are not retired or deprecated (published, or listed and awaiting verification)."""
         with self._conn() as c:

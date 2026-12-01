@@ -73,13 +73,22 @@ def _live_or_snapshot():
     """The live registry when it holds evidence observations; otherwise the committed, dated snapshot (a deployment whose database was never imported, or an outage)."""
     from app.services.model_intel import snapshot_store
     from app.services.model_intel.store import RegistryStore
+    live = None
     try:
         live = RegistryStore()
         if any(o["source_id"] in (epoch.SOURCE_ID, apimodels_snapshot.SOURCE_ID) for o in live.current_observations()):
             return live
     except Exception as exc:
         logger.warning("registry unavailable, using the committed evidence snapshot: %s", type(exc).__name__)
-    return snapshot_store.SnapshotStore() if snapshot_store.exists() else live
+    if not snapshot_store.exists():
+        return live
+    if live is None:
+        return snapshot_store.SnapshotStore()
+    try:
+        live.catalog_index()
+        return snapshot_store.HybridStore(live)
+    except Exception:
+        return snapshot_store.SnapshotStore()
 
 
 def merged_store(curated: Dict[str, List[EvidenceRecord]], store=None, now=time.monotonic) -> Dict[str, List[EvidenceRecord]]:
@@ -106,7 +115,8 @@ def merged_store(curated: Dict[str, List[EvidenceRecord]], store=None, now=time.
                           product_evidence.records(observed, s.current_model_keys() if hasattr(s, "current_model_keys") else None)):
                 for model_id, rows in found.items():
                     extra.setdefault(model_id, []).extend(rows)
-            for model_id, rows in family_proxy.records(observed, ids, s.current_model_keys() if hasattr(s, "current_model_keys") else None, extra).items():
+            for model_id, rows in family_proxy.records(observed, ids, s.current_model_keys() if hasattr(s, "current_model_keys") else None, extra,
+                                                  s.catalog_meta() if hasattr(s, "catalog_meta") else None).items():
                 extra.setdefault(model_id, []).extend(rows)          # only where the model has no record of its own for that metric and task type
         except Exception as exc:                              # registry unavailable -> curated evidence only, honestly logged
             logger.warning("registry evidence bridge unavailable: %s", type(exc).__name__)

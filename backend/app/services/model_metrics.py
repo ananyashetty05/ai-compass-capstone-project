@@ -12,6 +12,7 @@ publish (general indices, speed, time to first token) stay in the registry as hi
 """
 from __future__ import annotations
 
+import re
 from datetime import date
 from typing import Any, Dict, List, Optional
 
@@ -193,6 +194,9 @@ def for_product(model: Any, *, store: Optional[Dict[str, list]] = None, observed
                                        note="Features from the vendor's own description, used for task fit. They are not a quality score.",
                                        states=[{"label": c, "state": "supported"} for c in caps])
                                if caps else unavailable("capabilities", "No documented capability is recorded for this product."))
+    if model.model_id.removeprefix("eco/") in NO_TOKEN_CONTEXT:                    # media tools are not graded on chat benchmarks
+        for key in ("instruction_following", "safety"):
+            metrics[key] = not_applicable(key, "A media tool: instruction following and the chat safety benchmark do not apply to image, video, music or voice generation.")
     given = snippet_metrics.display(model.model_id)
     if given:
         i = given["instruction_following"]
@@ -224,6 +228,16 @@ NO_TOKEN_CONTEXT = {"nano-banana", "firefly", "gpt-image-1", "midjourney", "dall
                     "lyria", "mureka", "cartesia", "gpt-live"}
 
 
+def pool_context(metrics: Dict[str, Dict[str, Any]], windows: List[int]) -> None:
+    """A product that lists no models and publishes no window: the 10th percentile of the windows the catalogue publishes for chat models, shown as an estimate."""
+    if metrics["context_window"]["status"] != "unavailable" or len(windows) < 10:
+        return
+    w = sorted(windows)[len(windows) // 10]
+    metrics["context_window"] = _metric(
+        "context_window", "estimated", f"{w:,} tokens (estimate)", use="display_only", value=w, unit="tokens", source="Catalogue, estimated by pool proxy",
+        note=f"The product publishes no context window and no model list. The 10th percentile of the {len(windows)} windows the catalogue publishes for chat models is used. Routing does not filter on it.")
+
+
 def product_context(metrics: Dict[str, Dict[str, Any]], listed: List[Dict[str, Any]]) -> None:
     """A product that officially lists its models and publishes no window of its own: the range of those models' windows, shown as an estimate and never filtered on."""
     if metrics["context_window"]["status"] != "unavailable":
@@ -235,6 +249,17 @@ def product_context(metrics: Dict[str, Dict[str, Any]], listed: List[Dict[str, A
         "context_window", "estimated", f"{sizes[0]:,} to {sizes[-1]:,} tokens, by model", use="display_only", value=sizes[0], unit="tokens",
         source="Catalogue (OpenRouter and provider data)",
         note=f"The app publishes no context window of its own. These are the windows of the {len(sizes)} current models behind it, from the catalogue (lowest first). The app's real limit may differ, so routing does not filter on it.")
+
+
+def is_chat_entry(entry: Dict[str, Any]) -> bool:
+    caps = {str(c).lower() for c in entry.get("capabilities") or []}
+    out = set(entry.get("output_modalities") or ["text"])
+    named = f"{entry.get('key', '')} {entry.get('name', '')}".lower()
+    if entry.get("track") and entry["track"] != "text":
+        return False                                                   # the catalogue's own track: embedding, image, audio or video
+    return "text" in out and not (caps & {"embedding", "reranking", "text-to-speech", "speech-to-text", "image-generation", "video-generation", "audio-generation"}) \
+        and not re.search(r"embed|rerank|\bbge[- ]|reranker|\bclip\b|\bwhisper\b|\btts\b|tokenizer|translate", named) \
+        and not snippet_metrics.NON_CHAT_NAME.search(named)
 
 
 def headline_price(prices: List[Dict[str, Any]], today: Optional[date] = None) -> Optional[Dict[str, Any]]:
@@ -305,7 +330,12 @@ def for_api_model(entry: Dict[str, Any], *, store: Optional[Dict[str, list]] = N
     window = entry.get("context_window")
     metrics["context_window"] = (_metric("context_window", "documented", f"{window:,} tokens", use="eligibility" if candidate else "display_only", value=window, unit="tokens",
                                          source="Model catalogue", note=f"Total context, not the output limit. {updated}")
-                                 if window else unavailable("context_window", "No source publishes it for this model."))
+                                 if window else _metric("context_window", "estimated", f"{entry['context_window_estimate']['value']:,} tokens (estimate)", use="display_only",
+                                                        value=entry["context_window_estimate"]["value"], unit="tokens", source="Catalogue, estimated by developer proxy",
+                                                        note=f"No source publishes this model's window. {entry['context_window_estimate']['basis']} It is an estimate, so routing does not filter on it.")
+                                 if entry.get("context_window_estimate") else
+                                 not_applicable("context_window", "Not a text model: it creates embeddings, speech, images or video, so a token context window does not apply.") if not is_chat_entry(entry)
+                                 else unavailable("context_window", "No source publishes it for this model."))
     states = capability_states(entry)
     yes = [x["label"] for x in states if x["state"] == "supported"]
     metrics["capabilities"] = (_metric("capabilities", "documented", ", ".join(yes), use="eligibility" if candidate else "display_only", source="Model catalogue", states=states,
@@ -321,6 +351,10 @@ def for_api_model(entry: Dict[str, Any], *, store: Optional[Dict[str, list]] = N
     ids = [i["id"] for i in entry.get("model_ids") or []]
     _from_telemetry(metrics, ids, observed or {})
     _from_store(metrics, ids, store or {}, today, entry.get("task_results") or [])
+    if not is_chat_entry(entry):                                           # embeddings, speech, image and video models are not graded on chat benchmarks
+        for key in ("task_success", "instruction_following", "safety"):
+            if metrics[key]["status"] == "unavailable":
+                metrics[key] = not_applicable(key, "Not a chat model: it creates embeddings, speech, images or video, so chat benchmarks (task success, instruction following, safety) do not apply to it.")
     if metrics["task_success"]["status"] == "unavailable" and entry.get("epoch_results"):
         # Epoch has results for this exact model, but none on the three tests that count for a task type. They are shown, never ranked.
         scored = [r for r in entry["epoch_results"] if r.get("score") and r["score"] != "See the source columns"]

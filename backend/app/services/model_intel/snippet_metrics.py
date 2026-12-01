@@ -50,6 +50,21 @@ NOT_CHAT = re.compile(r"embedding|tts|transcribe|live|omni|image|vision|audio|tr
 MIN_COVERAGE = 0.5
 
 
+VARIANT_SUFFIXES = {"free", "batch", "extended", "online", "nitro", "floor", "thinking", "exacto", "beta"}
+
+
+def own_ids(offerings: Iterable[str]) -> List[str]:
+    """A model's own provider ids: not a ``:free``, ``:batch`` or similar variant route, and at most one namespace. Ids such as ``bulbul:v4-flash`` are the model itself."""
+    offerings = list(offerings)
+    own = sorted({o for o in offerings if o.partition(":")[2] not in VARIANT_SUFFIXES and o.count("/") <= 1})
+    return own or sorted(offerings)                       # a model reached only by a ``:free`` or ``:batch`` route: that route is the model's only id, so an estimate sits on it
+
+
+# Names of models that are not chat models whatever their catalogue track says: embedders and encoders, speech, translation, image and music generators, and research checkpoints.
+NON_CHAT_NAME = re.compile(r"embed|rerank|\bbge[- ]|tts|transcribe|translate|tokenizer|image|encoder|llara|segvol|eurobert|harrier|jukebox|roberta|webglm|glm-(?:2b|10b|chinese)|bd-coder|whisper|\bclip\b", re.I)
+CHAT_CAPABILITIES = {"reasoning", "tool_calling", "structured_output", "image_understanding", "audio_input", "file_input", "chat", "text-generation", "code", "coding", "function-calling"}
+
+
 def by_developer() -> Dict[str, Dict[str, Any]]:
     out = {}
     for product, slug in DEVELOPER_OF.items():
@@ -143,7 +158,7 @@ def model_records(offerings_by_key: Dict[str, List[str]], current_keys: Optional
     proxies = by_developer()
     for key, offerings in offerings_by_key.items():
         slug = key.split(":")[0]
-        ids = sorted({o for o in offerings if ":" not in o and o.count("/") <= 1})
+        ids = own_ids(offerings)
         if not ids:
             continue
         if key in exact:

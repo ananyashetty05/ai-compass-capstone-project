@@ -100,10 +100,67 @@ def _quality(observed: List[Dict[str, Any]], current: Optional[Set[str]]) -> Dic
     return out
 
 
+# Products with no published model list (or none the catalogue can identify): they take the POOL estimate, labelled as such. Media products take the APIMODELS
+# category figure (image, video or audio). Discontinued products (Sora, DALL-E 3, GPT Image 1, Amazon Q) are not filled.
+TEXT_POOL = ["eco/cursor", "eco/canva", "eco/gamma", "eco/lovable", "eco/figma", "eco/huggingface", "eco/openrouter", "eco/ai21", "eco/sarvam", "eco/groq"]
+MEDIA = {"eco/midjourney": "image", "eco/flux": "image", "eco/firefly": "image", "eco/runway-gen-3": "video", "eco/kling": "video", "eco/higgsfield": "video",
+         "eco/lyria": "audio", "eco/mureka": "audio", "eco/cartesia": "audio", "eco/gpt-live": "audio"}
+
+
+def _pool(observed: List[Dict[str, Any]], current_keys: Optional[Set[str]], have: Dict[str, List[EvidenceRecord]]) -> Dict[str, List[EvidenceRecord]]:
+    from app.services.model_intel import family_proxy, snippet_metrics as SM
+    import statistics
+    out: Dict[str, List[EvidenceRecord]] = {}
+    scoped: Dict[str, List[tuple]] = {}
+    for r, why in epoch.assess(observed):
+        if why is None and r["canonical_key"] and (current_keys is None or r["canonical_key"] in current_keys) and family_proxy._chat(r["canonical_key"]):
+            o = r["observation"]
+            spec = epoch.BENCHMARKS[o["file"]]
+            scoped.setdefault(spec["scope"], []).append((o["score"] * o["scale"], parse_date(o["evaluated_at"]).isoformat(), spec))
+    rel = [(r["observation"]["success_percent"], r["observation"]["snapshot_date"]) for r in observed
+           if r["source_id"] == apimodels_snapshot.SOURCE_ID and r["match_status"] == "matched" and r["observation"]["category"] == "language"]
+    cats: Dict[str, List[tuple]] = {}
+    for r in observed:
+        if r["source_id"] == apimodels_snapshot.SOURCE_ID:
+            cats.setdefault(r["observation"]["category"], []).append((r["observation"]["success_percent"], r["observation"]["snapshot_date"]))
+    devs = SM.by_developer()
+    pool_if, pool_safety = statistics.median(v["if"] for v in devs.values()), statistics.median(v["safety"] for v in devs.values())
+    for product in TEXT_POOL:
+        mine = have.get(product, [])
+        basis = "no model list is published for this product, so the pool of measured chat models is used"
+        for scope, found in scoped.items():
+            if len(found) >= 3 and not any(r.metric == "quality" and r.scope == scope for r in mine):
+                v = statistics.median(x[0] for x in found)
+                out.setdefault(product, []).append(EvidenceRecord(
+                    metric="quality", value=round(v, 6), unit="0-1 benchmark success rate", source=f"{found[0][2]['name']} ({epoch.ATTRIBUTION}), estimated by pool proxy", tier=T1, model_id=product,
+                    date=min(x[1] for x in found), scope=scope, kind="benchmark", url=found[0][2]["page"],
+                    method=f"median of {len(found)} current chat models' Epoch AI scores on {found[0][2]['name']}; {basis}", rationale=f"{LIMIT} {basis}."))
+        if len(rel) >= 3 and not any(r.metric == "reliability" for r in mine):
+            out.setdefault(product, []).append(EvidenceRecord(
+                metric="reliability", value=round(min(x[0] for x in rel) / 100, 6), unit="0-1 gateway success rate over 30 days", source="APIMODELS gateway (manually supplied snapshot), estimated by pool proxy",
+                tier=T1, model_id=product, date=min(x[1] for x in rel), kind="telemetry", url=apimodels_snapshot.URL,
+                method=f"lowest of {len(rel)} measured chat models' APIMODELS 30-day gateway success rates; {basis}", rationale=f"{LIMIT} {basis}."))
+        if not any(r.metric == "risk" for r in mine):
+            out.setdefault(product, []).append(SM._proxy_safety(product, pool_safety, basis + f" (median Safety Index {pool_safety:g})"))
+        if not any(r.metric == "quality" and r.source.startswith("IFBench") for r in mine):
+            out.setdefault(product, []).extend(SM._proxy_if(product, pool_if, basis + f" (median IFBench {pool_if:g})"))
+    for product, cat in MEDIA.items():
+        rows = cats.get(cat, [])
+        if len(rows) >= 2 and not any(r.metric == "reliability" for r in have.get(product, [])):
+            out.setdefault(product, []).append(EvidenceRecord(
+                metric="reliability", value=round(min(x[0] for x in rows) / 100, 6), unit="0-1 gateway success rate over 30 days", source="APIMODELS gateway (manually supplied snapshot), estimated by category proxy",
+                tier=T1, model_id=product, date=min(x[1] for x in rows), kind="telemetry", url=apimodels_snapshot.URL,
+                method=f"lowest of {len(rows)} {cat} models' published APIMODELS 30-day gateway success rates; reporting period unknown; sample size unknown",
+                rationale=f"An estimate by category proxy, not a measurement of the product. {apimodels_snapshot.LIMITS}"))
+    return out
+
+
 def records(observed: List[Dict[str, Any]], current_keys: Optional[Set[str]] = None) -> Dict[str, List[EvidenceRecord]]:
     from app.services.model_intel import snippet_metrics
     out: Dict[str, List[EvidenceRecord]] = {}
     for found in (_reliability(observed), _quality(observed, current_keys), snippet_metrics.product_records()):
         for product, rows in found.items():
             out.setdefault(product, []).extend(rows)
+    for product, rows in _pool(observed, current_keys, out).items():
+        out.setdefault(product, []).extend(rows)
     return out

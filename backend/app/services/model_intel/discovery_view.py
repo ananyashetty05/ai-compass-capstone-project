@@ -256,7 +256,7 @@ def build(models: Iterable[Any], offerings: Dict[str, Any], observations: List[D
             "aa_match": "exact" if exact else "price_only" if family else None,
             "match_status": "matched" if exact else "family_price" if family else "none",
             "match_basis": (exact[0]["match_basis"] if exact else family[0]["match_basis"] if family else None),
-            "verification": VERIFICATION_LABEL.get(cat.get("verification_level"), "Unverified"), "publication": cat.get("publication"),
+            "verification": VERIFICATION_LABEL.get(cat.get("verification_level"), "Unverified"), "publication": cat.get("publication"), "track": cat.get("track"),
             "lifecycle": cat.get("lifecycle"), "availability": "unavailable" if unavailable else cat.get("availability") or "unknown",
             "deprecated": bool(deprecated), "expires_at": _day(expires[0]) if expires else None,
             "context_window": m.context_window or None, "max_output_tokens": max((o.max_output_tokens or 0 for o in listed), default=0) or None,
@@ -387,6 +387,18 @@ def verified_execution() -> set:
 def with_metrics(entries: List[Dict[str, Any]], shared: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
     from app.services import model_metrics
     shared = shared if shared is not None else model_metrics.inputs([i["id"] for e in entries for i in e["model_ids"]])
+    known: Dict[str, List[int]] = {}
+    for e in entries:                                                  # context windows the catalogue DOES publish, by developer
+        if e.get("context_window") and e.get("publication") in ("published", "unpublished") and model_metrics.is_chat_entry(e):
+            known.setdefault(e["key"].split(":")[0], []).append(e["context_window"])
+    allw = sorted(w for ws in known.values() for w in ws)
+    pool = allw[len(allw) // 10] if len(allw) >= 10 else None
+    for e in entries:
+        slug = e["key"].split(":")[0]
+        if not e.get("context_window") and e.get("publication") in ("published", "unpublished") and model_metrics.is_chat_entry(e) and len(known.get(slug, [])) >= 3:
+            e["context_window_estimate"] = {"value": min(known[slug]), "basis": f"The lowest window published for the {len(known[slug])} other {slug} chat models in the catalogue is used."}
+        elif not e.get("context_window") and e.get("publication") in ("published", "unpublished") and model_metrics.is_chat_entry(e) and pool:
+            e["context_window_estimate"] = {"value": pool, "basis": f"The developer publishes too few windows, so the 10th percentile of all {len(allw)} windows the catalogue publishes for chat models is used."}
     for e in entries:
         e["metrics"] = model_metrics.for_api_model(e, **shared)
     return entries

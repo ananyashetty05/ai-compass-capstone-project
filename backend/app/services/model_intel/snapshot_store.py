@@ -30,6 +30,9 @@ class SnapshotStore:
     def catalog_index(self) -> List[N.CatalogEntry]:
         return [N.CatalogEntry(e["key"], e["developer"], e["name"], tuple(e["offerings"])) for e in _load()["catalogue"]]
 
+    def catalog_meta(self) -> Dict[str, Dict[str, Any]]:
+        return dict(_load().get("meta", {}))
+
     def current_model_keys(self) -> Set[str]:
         return set(_load()["current_keys"])
 
@@ -42,3 +45,28 @@ class SnapshotStore:
     @property
     def exported_at(self) -> str:
         return _load()["exported_at"]
+
+
+class HybridStore:
+    """The live catalogue (what this deployment actually serves) plus the committed snapshot's catalogue and observations. A live entry wins over the snapshot's for the same key,
+    so a model the snapshot never saw still gets its own ids and metadata, while the evidence observations come from the snapshot."""
+
+    def __init__(self, live: Any):
+        self.live, self.snap = live, SnapshotStore()
+
+    def catalog_index(self) -> List[N.CatalogEntry]:
+        merged = {e.canonical_key: e for e in self.snap.catalog_index()}
+        merged.update({e.canonical_key: e for e in self.live.catalog_index()})
+        return list(merged.values())
+
+    def catalog_meta(self) -> Dict[str, Dict[str, Any]]:
+        return {**self.snap.catalog_meta(), **self.live.catalog_meta()}
+
+    def current_model_keys(self) -> Set[str]:
+        return self.snap.current_model_keys() | self.live.current_model_keys()
+
+    def current_observations(self) -> List[Dict[str, Any]]:
+        return self.snap.current_observations()
+
+    def current_benchmarks(self) -> List[Dict[str, Any]]:
+        return []

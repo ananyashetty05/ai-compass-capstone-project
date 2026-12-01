@@ -205,6 +205,13 @@ def _with_metrics(entries: list[RegistryEntry]) -> list[RegistryEntry]:
                     pass
             listed = [x for k, x in catalogue.items() if product_evidence.in_family(e.model_id, k) and x.get("publication") in ("published", "unpublished")]
             model_metrics.product_context(e.metrics["metrics"], listed)
+        if not e.catalog and not found and e.model_id in product_evidence.TEXT_POOL and e.metrics:
+            if not catalogue:
+                try:
+                    catalogue = {x["key"]: x for x in discovery_view.load()}
+                except discovery_view.Unavailable:
+                    pass
+            model_metrics.pool_context(e.metrics["metrics"], [x["context_window"] for x in catalogue.values() if x.get("context_window") and x.get("publication") in ("published", "unpublished") and model_metrics.is_chat_entry(x)])
     return entries
 
 

@@ -174,7 +174,7 @@ def test_rows_use_the_gateways_own_id_and_keep_the_window_and_limits():
 def test_a_gateway_rate_is_never_given_to_another_provider_with_the_same_model_id(bridge_on):
     rows = [{**r, "last_seen_at": "2026-12-01"} for r in AM.observations(AM.parse(PAGE))]
     store = bridge.merged_store({}, store=Store(rows))
-    store = {k: v for k, v in store.items() if not k.startswith("eco/")}                  # the owner-supplied product table is always present
+    store = {k: v for k, v in store.items() if k.startswith("apimodels:")}              # estimates for other models are covered in tests/test_apimodels_snapshot.py
     assert set(store) == {"apimodels:one-1"} and (store["apimodels:one-1"][0].metric, store["apimodels:one-1"][0].value) == ("reliability", 0.995)
     p = profile()
     score = lambda model: scoring.score_candidates([mk(model, q=None, rel=None)], p, prefs(p, weight_overrides={"reliability": 10}), evidence_store=store, today=TODAY)[0][0]
@@ -213,9 +213,9 @@ def test_two_benchmarks_are_never_compared_for_one_task(bridge_on, monkeypatch):
     stored = benchmark_evidence.records()
     merged = bridge.merged_store({}, store=Store(observed()))
     assert {r.scope for rows in stored.values() for r in rows} == {"coding", "math"}
-    assert {r.model_id for rows in merged.values() for r in rows if not r.model_id.startswith("eco/")} == {"one-1", "acme/one-1"}           # both tasks are covered by current results
+    assert {r.model_id for rows in merged.values() for r in rows if not r.model_id.startswith("eco/") and "proxy" not in r.source and "estimated" not in r.source} == {"one-1", "acme/one-1"}           # both tasks are covered by current results
     bridge.reset_cache()
-    assert len([k for k in bridge.merged_store({}, store=Store()) if not k.startswith("eco/")]) == len(stored)                                   # with none, the stored research results still apply
+    assert len([k for k, v in bridge.merged_store({}, store=Store()).items() if any("NPULH" in (r.url or "") for r in v)]) == len(stored)                                   # with none, the stored research results still apply
 
 
 def test_a_registry_outage_keeps_the_stored_evidence(bridge_on):
