@@ -293,7 +293,7 @@ export function SettingsPage() {
                   <code className="mono">{ROUTING_HISTORY_ENDPOINT}</code>, so no history is listed. A result stays
                   available in this session only.
                 </li>
-                <li>Model quality, cost and latency come from registry metadata, not from live benchmarks.</li>
+                <li>Scores use only published, documented or measured evidence. A metric without it is shown as unknown.</li>
                 <li>Evaluation Lab compares routing decisions offline using registry metadata and does not call providers.</li>
                 <li>Provider credentials are never sent to the browser.</li>
               </ul>

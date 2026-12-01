@@ -10,6 +10,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LiveCatalogBrowser, LiveRegistryPanel } from '../components/registry/LiveRegistry';
 import { EcosystemPanel } from '../components/registry/Ecosystem';
+import { DiscoveredModels } from '../components/registry/DiscoveredModels';
 import { KIND_LABEL, ModelCard, PRICING_LABEL, ACCESS_LABEL, cardKey } from '../components/registry/ModelCard';
 import { Boxes, Check, Filter, GitCompareArrows, LayoutGrid, List, Search, SlidersHorizontal } from 'lucide-react';
 import { PageHeader } from '../components/layout/PageHeader';
@@ -30,15 +31,14 @@ import { ApprovedEcosystem, type EcoFilter } from '../components/registry/Approv
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { getPoolStats, getRegistryStatus, listModels } from '../services/models.service';
 import {
-  formatModelCostPerThousand,
-  hasPublishedPrice,
   formatInteger,
   formatNumber,
-  formatPercent,
-  formatSeconds,
+
   humanizeToken,
 } from '../utils/format';
-import { UNAVAILABLE } from '../types';
+import { MetricCell } from '../components/metrics/Metrics';
+import { useRefresh } from '../hooks/useRefresh';
+import { METRIC_KEYS, capabilitiesOf, priceSummary, shortText, sortValueOf } from '../utils/metrics';
 import type { ModelGroup, ModelInfo, PoolStats, PricingCategory } from '../types';
 
 type StatusFilter = 'all' | 'active' | 'inactive';
@@ -51,14 +51,23 @@ type FreeFilter = 'all' | 'free_any' | 'free_download' | 'paid';
 type WeightsFilter = 'all' | 'open_weights' | 'proprietary';
 const MAX_COMPARE = 3;
 
-type SortKey = 'default' | 'name' | 'provider' | 'quality' | 'cost' | 'latency';
+/** Table columns read from the backend's shared metric record. */
+const TABLE_METRICS = [
+  { id: 'task_success', header: 'Task success', secondary: false },
+  { id: 'operational_success', header: 'Operational success', secondary: true },
+  { id: 'context_window', header: 'Context', secondary: true },
+  { id: 'capabilities', header: 'Capabilities', secondary: true },
+  { id: 'instruction_following', header: 'Instruction following', secondary: true },
+  { id: 'safety', header: 'Safety benchmark', secondary: true },
+];
+
+type SortKey = 'default' | 'name' | 'provider' | 'context' | 'cost';
 const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: 'default', label: 'Registry order' },
   { value: 'name', label: 'Name (A–Z)' },
   { value: 'provider', label: 'Provider (A–Z)' },
-  { value: 'quality', label: 'Quality estimate (high first)' },
+  { value: 'context', label: 'Context window (large first)' },
   { value: 'cost', label: 'Cost (low first)' },
-  { value: 'latency', label: 'Latency estimate (low first)' },
 ];
 
 const GROUP_LABEL: Record<ModelGroup, string> = {
@@ -134,6 +143,7 @@ export function ModelPool() {
   const setSelected = useCallback((m: ModelInfo) => navigate(`/models/inspect?provider=${encodeURIComponent(m.provider)}&model=${encodeURIComponent(m.model_id)}`), [navigate]);
   useDocumentTitle('Model registry · AI Compass');
   const models = useAsync((signal) => listModels(signal));
+  useRefresh(models.reload);
   const poolStats = useAsync((signal) => getPoolStats(signal));
   const registryStatus = useAsync((signal) => getRegistryStatus(signal));
   const [query, setQuery] = useState('');
@@ -165,7 +175,7 @@ export function ModelPool() {
   }, [models.data]);
 
   const capabilities = useMemo(() => {
-    const values = new Set((models.data ?? []).flatMap((model) => model.capability_tags ?? []));
+    const values = new Set((models.data ?? []).flatMap(capabilitiesOf));
     return Array.from(values).sort((a, b) => humanizeToken(a).localeCompare(humanizeToken(b)));
   }, [models.data]);
 
@@ -197,7 +207,7 @@ export function ModelPool() {
       if (provider !== 'all' && model.provider !== provider) return false;
       if (availability !== 'all' && model.availability !== availability) return false;
       if (lifecycle !== 'all' && model.lifecycle_status !== lifecycle) return false;
-      if (capability !== 'all' && !(model.capability_tags ?? []).includes(capability)) return false;
+      if (capability !== 'all' && !capabilitiesOf(model).includes(capability)) return false;
       if (needle.length === 0) return true;
       return (
         model.model_id.toLowerCase().includes(needle) ||
@@ -216,16 +226,11 @@ export function ModelPool() {
       default: null,
       name: (a, b) => a.model_name.localeCompare(b.model_name),
       provider: (a, b) => providerLabel(a.provider).localeCompare(providerLabel(b.provider)) || a.model_name.localeCompare(b.model_name),
-      quality: (a, b) => num(b.estimated_quality, -1) - num(a.estimated_quality, -1),
+      context: (a, b) => num(sortValueOf(b.metrics, 'context_window'), -1) - num(sortValueOf(a.metrics, 'context_window'), -1),
       cost: (a, b) => {
-        const ca = num(hasPublishedPrice(a) ? a.cost_per_1k_tokens : null, Infinity);
-        const cb = num(hasPublishedPrice(b) ? b.cost_per_1k_tokens : null, Infinity);
+        const ca = num(sortValueOf(a.metrics, 'price_input'), Infinity);
+        const cb = num(sortValueOf(b.metrics, 'price_input'), Infinity);
         return ca === cb ? 0 : ca - cb;
-      },
-      latency: (a, b) => {
-        const la = num(a.avg_latency_seconds, Infinity);
-        const lb = num(b.avg_latency_seconds, Infinity);
-        return la === lb ? 0 : la - lb;
       },
     };
     const compare = by[sortKey];
@@ -320,51 +325,20 @@ export function ModelPool() {
         sortValue: (row) => (row.active ? 0 : 1),
       },
       {
-        id: 'quality',
-        header: 'Quality estimate',
-        numeric: true,
-        cell: (row) => <span className="text-numeric">{formatPercent(row.estimated_quality, 0)}</span>,
-        sortValue: (row) => row.estimated_quality,
-      },
-      {
         id: 'cost',
-        header: 'Cost / 1K',
+        header: 'Price per 1K',
         numeric: true,
-        cell: (row) => <span className="text-numeric">{formatModelCostPerThousand(row)}</span>,
-        sortValue: (row) => (hasPublishedPrice(row) ? row.cost_per_1k_tokens : null),
+        cell: (row) => { const price = priceSummary(row.metrics); return <span className="mx-cell" title={price.title}>{price.text}</span>; },
+        sortValue: (row) => sortValueOf(row.metrics, 'price_input'),
       },
-      {
-        id: 'latency',
-        header: 'Latency estimate',
+      ...TABLE_METRICS.map(({ id, header, secondary }): ColumnDef<ModelInfo> => ({
+        id,
+        header,
         numeric: true,
-        cell: (row) => <span className="text-numeric">{formatSeconds(row.avg_latency_seconds)}</span>,
-        sortValue: (row) => row.avg_latency_seconds,
-        secondary: true,
-      },
-      {
-        id: 'reliability',
-        header: 'Reliability metadata',
-        numeric: true,
-        cell: (row) => <span className="text-numeric">{formatPercent(row.reliability, 0)}</span>,
-        sortValue: (row) => row.reliability,
-        secondary: true,
-      },
-      {
-        id: 'context',
-        header: 'Context',
-        numeric: true,
-        cell: (row) => <span className="text-numeric">{formatInteger(row.context_window)}</span>,
-        sortValue: (row) => row.context_window,
-        secondary: true,
-      },
-      {
-        id: 'fallback',
-        header: 'Fallback',
-        numeric: true,
-        cell: (row) => <span className="text-numeric">#{formatNumber(row.fallback_priority, 0)}</span>,
-        sortValue: (row) => row.fallback_priority,
-        secondary: true,
-      },
+        secondary,
+        cell: (row) => <MetricCell metrics={row.metrics} k={id} />,
+        sortValue: (row) => sortValueOf(row.metrics, id),
+      })),
       {
         id: 'details',
         header: 'Details',
@@ -598,7 +572,7 @@ export function ModelPool() {
                 columns={columns}
                 rows={filtered}
                 rowKey={(row) => cardKey(row)}
-                initialSort={{ columnId: 'quality', direction: 'desc' }}
+                initialSort={{ columnId: 'model', direction: 'asc' }}
                 renderCard={(row) => (
                   <div>
                     <div className="record-head">
@@ -608,10 +582,9 @@ export function ModelPool() {
                     <dl className="record-metrics">
                       <div className="record-metric"><dt className="record-metric-label">Category</dt><dd className="record-metric-value">{GROUP_LABEL[row.model_category ?? 'unclassified']}</dd></div>
                       <div className="record-metric"><dt className="record-metric-label">Provider</dt><dd className="record-metric-value">{providerLabel(row.provider)}</dd></div>
-                      <div className="record-metric"><dt className="record-metric-label">Quality estimate</dt><dd className="record-metric-value">{formatPercent(row.estimated_quality, 0)}</dd></div>
-                      <div className="record-metric"><dt className="record-metric-label">Cost / 1K</dt><dd className="record-metric-value">{formatModelCostPerThousand(row)}</dd></div>
-                      <div className="record-metric"><dt className="record-metric-label">Latency estimate</dt><dd className="record-metric-value">{formatSeconds(row.avg_latency_seconds)}</dd></div>
-                      <div className="record-metric"><dt className="record-metric-label">Context</dt><dd className="record-metric-value">{formatInteger(row.context_window)}</dd></div>
+                      {METRIC_KEYS.map((k) => (row.metrics?.metrics[k] ? (
+                        <div className="record-metric" key={k}><dt className="record-metric-label">{row.metrics.metrics[k].label}</dt><dd className="record-metric-value"><MetricCell metrics={row.metrics} k={k} /></dd></div>
+                      ) : null))}
                     </dl>
                     <div className="registry-row-actions">
                       <Button size="sm" variant="secondary" onClick={() => setSelected(row)}>Inspect<span className="sr-only"> {row.model_name}</span></Button>
@@ -648,9 +621,11 @@ export function ModelPool() {
             </>
           )}
 
+          <DiscoveredModels />
+
           <p className="inline-note">
-            Filters apply to this list only and never change routing, which is driven by the live registry at query time. Cost, latency and quality are registry metadata
-            from the source shown on each model, not benchmarks run here.
+            Filters apply to this list only and never change routing, which is driven by the live registry at query time. Prices and benchmark figures come from the source
+            shown on each model. Prices marked “AA ref.” are reference prices from <a href="https://artificialanalysis.ai" target="_blank" rel="noopener noreferrer">Artificial Analysis</a>, used where a model has no published price of its own. A dash means nothing has been published or measured; nothing is estimated to fill it.
           </p>
         </div>
       )}
@@ -674,17 +649,14 @@ export function ModelPool() {
   );
 }
 
+
+
 function ModelComparison({ models: entries }: { models: ModelInfo[] }) {
   const rows: { label: string; value: (model: ModelInfo) => string }[] = [
     { label: 'Type', value: (model) => entryTypeLabel(model.entry_type) },
     { label: 'Provider', value: (model) => providerLabel(model.provider) },
     { label: 'Status', value: (model) => model.active ? 'Active' : 'Inactive' },
-    { label: 'Quality estimate', value: (model) => formatPercent(model.estimated_quality, 0) },
-    { label: 'Cost / 1K tokens', value: (model) => formatModelCostPerThousand(model) },
-    { label: 'Latency estimate', value: (model) => formatSeconds(model.avg_latency_seconds) },
-    { label: 'Reliability metadata', value: (model) => formatPercent(model.reliability, 0) },
-    { label: 'Context window', value: (model) => formatInteger(model.context_window) },
-    { label: 'Capabilities', value: (model) => model.capabilities.length ? model.capabilities.map(humanizeToken).join(', ') : UNAVAILABLE },
+    ...METRIC_KEYS.map((k) => ({ label: entries[0]?.metrics?.metrics[k]?.label ?? humanizeToken(k), value: (model: ModelInfo) => { const m = model.metrics?.metrics[k]; return m ? shortText(m) : 'Not loaded'; } })),
     { label: 'Data source', value: (model) => SOURCE_LABELS[model.source] ?? humanizeToken(model.source) },
   ];
 

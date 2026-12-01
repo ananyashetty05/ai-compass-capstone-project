@@ -1,0 +1,757 @@
+{
+  "import": {
+    "first": {
+      "source": "apimodels_snapshot",
+      "status": "ok",
+      "snapshot_date": "2026-12-02",
+      "listed": 76,
+      "matched": 39,
+      "ambiguous": 2,
+      "unmatched": 35,
+      "observations_new": 76,
+      "observations_confirmed": 0,
+      "observations_closed": 0
+    },
+    "second": {
+      "source": "apimodels_snapshot",
+      "status": "ok",
+      "snapshot_date": "2026-12-02",
+      "listed": 76,
+      "matched": 39,
+      "ambiguous": 2,
+      "unmatched": 35,
+      "observations_new": 0,
+      "observations_confirmed": 76,
+      "observations_closed": 0
+    },
+    "older": {
+      "source": "apimodels_snapshot",
+      "status": "older_snapshot",
+      "detail": "the registry already holds the 2026-12-02 snapshot; this one is 2026-11-01. Nothing was written."
+    },
+    "rows_after_first": 76,
+    "rows_after_second": 76
+  },
+  "catalogue_models_inspected": 899,
+  "parsed_by_category": {
+    "language": 33,
+    "image": 21,
+    "video": 10,
+    "audio": 10,
+    "embedding": 2
+  },
+  "by_status": {
+    "matched": 39,
+    "ambiguous": 2,
+    "unmatched": 35
+  },
+  "by_category_status": {
+    "image": {
+      "unmatched": 17,
+      "matched": 4
+    },
+    "video": {
+      "unmatched": 10
+    },
+    "language": {
+      "matched": 30,
+      "ambiguous": 2,
+      "unmatched": 1
+    },
+    "audio": {
+      "unmatched": 7,
+      "matched": 3
+    },
+    "embedding": {
+      "matched": 2
+    }
+  },
+  "catalogue_models_with_evidence": 39,
+  "catalogue_models_without_observation": 860,
+  "records_stored": 76,
+  "evidence_records": 45,
+  "offering_ids_with_evidence": 45,
+  "stored_only": [
+    {
+      "category": "audio",
+      "source_name": "Eleven Flash v2.5",
+      "percent": 98.6,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "audio",
+      "source_name": "Eleven v4 Turbo",
+      "percent": 99.9,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "audio",
+      "source_name": "Fish Audio Drama 3",
+      "percent": 98.8,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "audio",
+      "source_name": "Fish Audio S2.1 Pro",
+      "percent": 99.6,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "audio",
+      "source_name": "Minimax Speech 02 HD",
+      "percent": 99.6,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "audio",
+      "source_name": "Minimax Speech 02 Turbo",
+      "percent": 99.9,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "audio",
+      "source_name": "Suno Music (v5 & v6)",
+      "percent": 98.3,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "image",
+      "source_name": "Doubao Seedream 5.0 Flash",
+      "percent": 99.5,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "image",
+      "source_name": "Doubao Seedream 5.0 Pro",
+      "percent": 98.5,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "image",
+      "source_name": "Doubao Seedream 5.5",
+      "percent": 99.4,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "image",
+      "source_name": "GPT Image 2",
+      "percent": 99.9,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "image",
+      "source_name": "GPT Image 2 All",
+      "percent": 98.9,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "image",
+      "source_name": "GPT Image 2.5 Flare",
+      "percent": 99.9,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "image",
+      "source_name": "GPT Image 2.5 Sunburst",
+      "percent": 99.3,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "image",
+      "source_name": "GPT Image 2.6 Flare",
+      "percent": 99.7,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "image",
+      "source_name": "GPT Image 2.6 Sunburst",
+      "percent": 99.3,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "image",
+      "source_name": "Grok Imagine Image",
+      "percent": 99.4,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "image",
+      "source_name": "Grok Imagine Image 2.0",
+      "percent": 99.7,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "image",
+      "source_name": "Nanobanana2",
+      "percent": 99.9,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "image",
+      "source_name": "Nanobanana2-gemini",
+      "percent": 99.9,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "image",
+      "source_name": "Nanobananapro-gemini",
+      "percent": 99.4,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "image",
+      "source_name": "Qwen Image Edit Spicy",
+      "percent": 99.1,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "image",
+      "source_name": "Z-Image Spicy",
+      "percent": 99.8,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "image",
+      "source_name": "Z-Image Spicy Pro",
+      "percent": 99.9,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "language",
+      "source_name": "Claude Opus 5.5",
+      "percent": 99.5,
+      "status": "ambiguous",
+      "canonical_key": null,
+      "basis": "ambiguous: 2 catalogue models have exactly this name or provider id (anthropic:claude-5.5-opus, anthropic:claude-opus-5-5); none is chosen",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: ambiguous, nothing attached"
+    },
+    {
+      "category": "language",
+      "source_name": "Claude Sonnet 5.5",
+      "percent": 99.8,
+      "status": "ambiguous",
+      "canonical_key": null,
+      "basis": "ambiguous: 2 catalogue models have exactly this name or provider id (anthropic:claude-5.5-sonnet, anthropic:claude-sonnet-5-5); none is chosen",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: ambiguous, nothing attached"
+    },
+    {
+      "category": "language",
+      "source_name": "Qwen3.8 Max",
+      "percent": 98.8,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "video",
+      "source_name": "Dreamina Seedance 2.0 Mini",
+      "percent": 99.9,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "video",
+      "source_name": "FlashVSR Video Upscale",
+      "percent": 98.8,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "video",
+      "source_name": "MiniMax H3 RH Enhanced",
+      "percent": 99.3,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "video",
+      "source_name": "Omni Flash (Gemini)",
+      "percent": 99.9,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "video",
+      "source_name": "Omni Flash (Stable)",
+      "percent": 98.6,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "video",
+      "source_name": "Seedance 2.0",
+      "percent": 99.5,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "video",
+      "source_name": "Seedance 2.0 Fast",
+      "percent": 98.6,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "video",
+      "source_name": "Seedance 2.0 Mini",
+      "percent": 98.2,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "video",
+      "source_name": "Seedance 2.5",
+      "percent": 98.8,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    },
+    {
+      "category": "video",
+      "source_name": "Wan 2.2 Spicy",
+      "percent": 99.5,
+      "status": "unmatched",
+      "canonical_key": null,
+      "basis": "no catalogue model has exactly this name or provider id",
+      "offering_ids_with_evidence": "",
+      "er_pcr": "stored only: not a catalogue model"
+    }
+  ],
+  "traces": [
+    {
+      "label": "routing candidate, full pipeline",
+      "1_source_row": "| GPT-6.2 Astra | 99.0% |",
+      "2_parsed": {
+        "name": "GPT-6.2 Astra",
+        "category": "language",
+        "success_percent": 99.0,
+        "unit": "percent",
+        "gateway": "apimodels",
+        "window_days": 30,
+        "snapshot_date": "2026-12-02",
+        "sample_size": null,
+        "window_start": null,
+        "window_end": null,
+        "provenance": "manually supplied snapshot (not a live feed, not scraped)"
+      },
+      "3_registry_row": {
+        "source_id": "apimodels_snapshot",
+        "external_id": "language|GPT-6.2 Astra",
+        "canonical_key": "openai:gpt-6.2-astra",
+        "match_status": "matched",
+        "match_basis": "exact_name: the catalogue model has exactly this name; no alias table or fuzzy match was used"
+      },
+      "4_evidence_record": {
+        "metric": "reliability",
+        "value": 0.99,
+        "unit": "0-1 gateway success rate over 30 days",
+        "tier": 3,
+        "model_id": "gpt-6.2-astra",
+        "date": "2026-12-02",
+        "scope": "all",
+        "kind": "telemetry",
+        "sample_size": null,
+        "method": "published APIMODELS 30-day success rate through the APIMODELS gateway; snapshot 2026-12-02; reporting period unknown; sample size unknown",
+        "source": "APIMODELS gateway (manually supplied snapshot)",
+        "url": "https://apimodels.app/reliability"
+      },
+      "5_reliability_cell": {
+        "utility": 0.99,
+        "raw_value": 0.99,
+        "status": "documented",
+        "used_in_ranking": true
+      },
+      "6_router": {
+        "reliability_weight": 0.44999999999999996,
+        "score": 0.8305,
+        "rank": 1,
+        "selected": "gpt-6.2-astra",
+        "status": "insufficient_evidence"
+      }
+    },
+    {
+      "label": "routing candidate, full pipeline",
+      "1_source_row": "| Gemini 3.8 Flash | 98.4% |",
+      "2_parsed": {
+        "name": "Gemini 3.8 Flash",
+        "category": "language",
+        "success_percent": 98.4,
+        "unit": "percent",
+        "gateway": "apimodels",
+        "window_days": 30,
+        "snapshot_date": "2026-12-02",
+        "sample_size": null,
+        "window_start": null,
+        "window_end": null,
+        "provenance": "manually supplied snapshot (not a live feed, not scraped)"
+      },
+      "3_registry_row": {
+        "source_id": "apimodels_snapshot",
+        "external_id": "language|Gemini 3.8 Flash",
+        "canonical_key": "google:gemini-3.8-flash",
+        "match_status": "matched",
+        "match_basis": "exact_name: the catalogue model has exactly this name; no alias table or fuzzy match was used"
+      },
+      "4_evidence_record": {
+        "metric": "reliability",
+        "value": 0.984,
+        "unit": "0-1 gateway success rate over 30 days",
+        "tier": 3,
+        "model_id": "gemini-3.8-flash",
+        "date": "2026-12-02",
+        "scope": "all",
+        "kind": "telemetry",
+        "sample_size": null,
+        "method": "published APIMODELS 30-day success rate through the APIMODELS gateway; snapshot 2026-12-02; reporting period unknown; sample size unknown",
+        "source": "APIMODELS gateway (manually supplied snapshot)",
+        "url": "https://apimodels.app/reliability"
+      },
+      "5_reliability_cell": {
+        "utility": 0.984,
+        "raw_value": 0.984,
+        "status": "documented",
+        "used_in_ranking": true
+      },
+      "6_router": {
+        "reliability_weight": 0.44999999999999996,
+        "score": 0.8278,
+        "rank": 2,
+        "selected": "gpt-6.2-astra",
+        "status": "insufficient_evidence"
+      }
+    },
+    {
+      "label": "catalogue model, scoring layer",
+      "1_source_row": "| GPT-6.1 Sol | 99.8% |",
+      "2_parsed": {
+        "name": "GPT-6.1 Sol",
+        "category": "language",
+        "success_percent": 99.8,
+        "unit": "percent",
+        "gateway": "apimodels",
+        "window_days": 30,
+        "snapshot_date": "2026-12-02",
+        "sample_size": null,
+        "window_start": null,
+        "window_end": null,
+        "provenance": "manually supplied snapshot (not a live feed, not scraped)"
+      },
+      "3_registry_row": {
+        "source_id": "apimodels_snapshot",
+        "external_id": "language|GPT-6.1 Sol",
+        "canonical_key": "openai:gpt-6.1-sol",
+        "match_status": "matched",
+        "match_basis": "exact_name: the catalogue model has exactly this name; no alias table or fuzzy match was used"
+      },
+      "4_evidence_record": {
+        "metric": "reliability",
+        "value": 0.998,
+        "unit": "0-1 gateway success rate over 30 days",
+        "tier": 3,
+        "model_id": "openai/gpt-6.1-sol",
+        "date": "2026-12-02",
+        "scope": "all",
+        "kind": "telemetry",
+        "sample_size": null,
+        "method": "published APIMODELS 30-day success rate through the APIMODELS gateway; snapshot 2026-12-02; reporting period unknown; sample size unknown",
+        "source": "APIMODELS gateway (manually supplied snapshot)",
+        "url": "https://apimodels.app/reliability"
+      },
+      "5_reliability_cell": {
+        "utility": 0.998,
+        "raw_value": 0.998,
+        "status": "documented",
+        "used_in_ranking": true
+      }
+    },
+    {
+      "label": "catalogue model, scoring layer",
+      "1_source_row": "| GPT-5.5 | 99.3% |",
+      "2_parsed": {
+        "name": "GPT-5.5",
+        "category": "language",
+        "success_percent": 99.3,
+        "unit": "percent",
+        "gateway": "apimodels",
+        "window_days": 30,
+        "snapshot_date": "2026-12-02",
+        "sample_size": null,
+        "window_start": null,
+        "window_end": null,
+        "provenance": "manually supplied snapshot (not a live feed, not scraped)"
+      },
+      "3_registry_row": {
+        "source_id": "apimodels_snapshot",
+        "external_id": "language|GPT-5.5",
+        "canonical_key": "openai:gpt-5.5",
+        "match_status": "matched",
+        "match_basis": "exact_name: the catalogue model has exactly this name; no alias table or fuzzy match was used"
+      },
+      "4_evidence_record": {
+        "metric": "reliability",
+        "value": 0.993,
+        "unit": "0-1 gateway success rate over 30 days",
+        "tier": 3,
+        "model_id": "openai/gpt-5.5",
+        "date": "2026-12-02",
+        "scope": "all",
+        "kind": "telemetry",
+        "sample_size": null,
+        "method": "published APIMODELS 30-day success rate through the APIMODELS gateway; snapshot 2026-12-02; reporting period unknown; sample size unknown",
+        "source": "APIMODELS gateway (manually supplied snapshot)",
+        "url": "https://apimodels.app/reliability"
+      },
+      "5_reliability_cell": {
+        "utility": 0.993,
+        "raw_value": 0.993,
+        "status": "documented",
+        "used_in_ranking": true
+      }
+    },
+    {
+      "label": "catalogue model, scoring layer",
+      "1_source_row": "| Claude Sonnet 4.6 | 99.8% |",
+      "2_parsed": {
+        "name": "Claude Sonnet 4.6",
+        "category": "language",
+        "success_percent": 99.8,
+        "unit": "percent",
+        "gateway": "apimodels",
+        "window_days": 30,
+        "snapshot_date": "2026-12-02",
+        "sample_size": null,
+        "window_start": null,
+        "window_end": null,
+        "provenance": "manually supplied snapshot (not a live feed, not scraped)"
+      },
+      "3_registry_row": {
+        "source_id": "apimodels_snapshot",
+        "external_id": "language|Claude Sonnet 4.6",
+        "canonical_key": "anthropic:claude-4.6-sonnet",
+        "match_status": "matched",
+        "match_basis": "exact_name: the catalogue model has exactly this name; no alias table or fuzzy match was used"
+      },
+      "4_evidence_record": {
+        "metric": "reliability",
+        "value": 0.998,
+        "unit": "0-1 gateway success rate over 30 days",
+        "tier": 3,
+        "model_id": "anthropic/claude-sonnet-4.6",
+        "date": "2026-12-02",
+        "scope": "all",
+        "kind": "telemetry",
+        "sample_size": null,
+        "method": "published APIMODELS 30-day success rate through the APIMODELS gateway; snapshot 2026-12-02; reporting period unknown; sample size unknown",
+        "source": "APIMODELS gateway (manually supplied snapshot)",
+        "url": "https://apimodels.app/reliability"
+      },
+      "5_reliability_cell": {
+        "utility": 0.998,
+        "raw_value": 0.998,
+        "status": "documented",
+        "used_in_ranking": true
+      }
+    }
+  ],
+  "controlled_change": [
+    {
+      "model": "gpt-6.2-astra",
+      "stored_percent": 50.0,
+      "published": 0.99,
+      "weight": 0.44999999999999996,
+      "expected_change": -0.22049999999999997,
+      "actual_change": -0.22050000000000003,
+      "others_unchanged": true,
+      "selected": "gemini-3.8-flash"
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "stored_percent": 100.0,
+      "published": 0.99,
+      "weight": 0.44999999999999996,
+      "expected_change": 0.004500000000000003,
+      "actual_change": 0.0044999999999999485,
+      "others_unchanged": true,
+      "selected": "gpt-6.2-astra"
+    },
+    {
+      "model": "gemini-3.8-flash",
+      "stored_percent": 50.0,
+      "published": 0.984,
+      "weight": 0.44999999999999996,
+      "expected_change": -0.21779999999999997,
+      "actual_change": -0.2178,
+      "others_unchanged": true,
+      "selected": "gpt-6.2-astra"
+    },
+    {
+      "model": "gemini-3.8-flash",
+      "stored_percent": 100.0,
+      "published": 0.984,
+      "weight": 0.44999999999999996,
+      "expected_change": 0.007200000000000006,
+      "actual_change": 0.007199999999999984,
+      "others_unchanged": true,
+      "selected": "gemini-3.8-flash"
+    }
+  ],
+  "pipeline": {
+    "query": "Write a Python function that parses a CSV file",
+    "selected": "gpt-6.2-astra",
+    "status": "insufficient_evidence",
+    "candidates": {
+      "gpt-6.2-astra": {
+        "reliability_utility": 0.99,
+        "used": true,
+        "score": 0.8305
+      },
+      "gemini-3.8-flash": {
+        "reliability_utility": 0.984,
+        "used": true,
+        "score": 0.8278
+      },
+      "claude-opus-5-5": {
+        "reliability_utility": null,
+        "used": false,
+        "score": 0.385
+      },
+      "gpt-6.2-sol": {
+        "reliability_utility": null,
+        "used": false,
+        "score": 0.385
+      },
+      "sarvam-105b": {
+        "reliability_utility": null,
+        "used": false,
+        "score": 0.385
+      }
+    },
+    "without_apimodels_selected": "claude-opus-5-5"
+  }
+}

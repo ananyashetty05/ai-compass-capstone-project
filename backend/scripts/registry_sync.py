@@ -4,6 +4,8 @@
     python scripts/registry_sync.py migrate   # apply the registry migrations (20261126 - 20261128) to the DEVELOPMENT branch
     python scripts/registry_sync.py sync      # AA + provider APIs + verified official docs + catalogue metadata -> DEVELOPMENT branch
     python scripts/registry_sync.py scheduled # run only the steps that are due (what the cron endpoint does)
+    python scripts/registry_sync.py import-epoch <benchmark_data> <models.csv>   # supplied Epoch AI snapshot -> DEVELOPMENT branch
+    python scripts/registry_sync.py import-apimodels <snapshot.md>   # supplied APIMODELS 30-day success-rate table -> DEVELOPMENT branch
     python scripts/registry_sync.py sync official_docs catalog_metadata   # only these steps (spends no Artificial Analysis requests)
 
 ``migrate`` and ``sync`` write only to REGISTRY_DEV_DATABASE_URL and refuse to run if it is missing or is the same Neon endpoint and database as
@@ -28,7 +30,8 @@ from app.services.model_intel.adapters.providers import ALL_ADAPTERS  # noqa: E4
 from app.services.model_intel.store import RegistryStore  # noqa: E402
 
 MIGRATIONS = [BACKEND / "migrations" / n for n in ("20261126_registry_intelligence.sql", "20261127_registry_capability_verification.sql",
-                                                    "20261128_registry_constraints_and_evaluations.sql")]
+                                                    "20261128_registry_constraints_and_evaluations.sql",
+                                                    "20261202_registry_source_observations.sql")]
 
 
 def _target(dsn: str) -> tuple:
@@ -82,14 +85,23 @@ def plan() -> dict:
 def main(argv: list) -> int:
     cmd = argv[1] if len(argv) >= 2 else ""
     from app.services.model_intel.sync import SOURCES
-    sources = tuple(argv[2:]) or SOURCES
-    if (argv[2:] and cmd != "sync") or set(sources) - set(SOURCES):
+    sources = SOURCES if cmd in ("import-epoch", "import-apimodels") else tuple(argv[2:]) or SOURCES
+    if (argv[2:] and cmd not in ("sync", "import-epoch", "import-apimodels")) or set(sources) - set(SOURCES):
         print(__doc__)
         return 2
     if cmd == "plan":
         print(json.dumps(plan(), indent=2))
         return 0
-    if cmd not in ("migrate", "sync", "scheduled"):
+    snapshot = [a for a in argv[2:] if a != "--force"] if cmd == "import-epoch" else []
+    if cmd == "import-epoch" and len(snapshot) != 2:
+        print("usage: python scripts/registry_sync.py import-epoch <benchmark_data folder or zip> <AI models CSV> [--force]")
+        return 2
+    if cmd == "import-apimodels":
+        snapshot = list(argv[2:])
+        if len(snapshot) != 1:
+            print("usage: python scripts/registry_sync.py import-apimodels <snapshot.md>")
+            return 2
+    if cmd not in ("migrate", "sync", "scheduled", "import-epoch", "import-apimodels"):
         print(__doc__)
         return 2
     from dotenv import dotenv_values
@@ -107,6 +119,14 @@ def main(argv: list) -> int:
         raise SystemExit("REGISTRY_INTELLIGENCE_ENABLED is false. Nothing was written.")
     store = RegistryStore(dsn)
     from app.services.catalog.store import PgStore
+    if cmd == "import-apimodels":                              # a supplied, dated Markdown table; nothing is fetched
+        report = sync.import_apimodels_snapshot(store, Path(snapshot[0]))
+        print(json.dumps(report, indent=2, default=str))
+        return 0 if report["status"] == "ok" else 1
+    if cmd == "import-epoch":                                  # a dated snapshot from files, into the development branch
+        report = sync.import_epoch_snapshot(store, Path(snapshot[0]), Path(snapshot[1]), force="--force" in argv)
+        print(json.dumps(report, indent=2, default=str))
+        return 0 if report["status"] == "ok" else 1
     if cmd == "scheduled":                                    # exactly what the cron endpoint runs, against the development branch
         from app.services.model_intel import scheduler
         report = scheduler.run(store, PgStore(dsn), time_budget_seconds=600)

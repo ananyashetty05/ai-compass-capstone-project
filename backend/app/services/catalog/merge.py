@@ -57,7 +57,7 @@ def merge_observations(state: CatalogState, observations: Iterable[Observation],
             okey = f"{key}|{ob.offering_provider}|{ob.offering_model_id}"
             off = state.offerings.get(okey)
             new_vals = dict(pricing=ob.pricing, urls=[dict(u) for u in ob.urls], context_window=ob.context_window, max_output_tokens=ob.max_output_tokens,
-                            expires_at=ob.expires_at, deprecated=ob.deprecated)
+                            expires_at=ob.expires_at, deprecated=ob.deprecated, facts=ob.facts)
             if off is None:
                 state.offerings[okey] = OfferingRecord(offering_key=okey, canonical_key=key, provider=ob.offering_provider, offering_model_id=ob.offering_model_id,
                                                        source_id=ob.source_id, authority=ob.authority, first_seen_at=ts, curated=ob.curated, **new_vals)

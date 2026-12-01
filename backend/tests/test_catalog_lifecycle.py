@@ -502,12 +502,12 @@ REAL_BENCH_ROW = {"id": "google/gemini-4-neon", "name": "Google: Gemini 4 Neon",
 
 def test_benchmarks_are_extracted_only_when_numeric_and_in_range():
     b = S._benchmarks(REAL_BENCH_ROW["benchmarks"])
-    assert b == {"source": "artificial_analysis", "via": "openrouter", "scale": "0-100", "intelligence_index": 61.4}       # null coding/agentic stay absent
+    assert b == {"source": "artificial_analysis", "via": "openrouter", "scale": "not stated by the source", "intelligence_index": 61.4}       # null coding/agentic stay absent
     assert S._benchmarks({"artificial_analysis": {"intelligence_index": 400}}) is None and S._benchmarks({"artificial_analysis": {"intelligence_index": True}}) is None
     assert S._benchmarks(None) is None and S._benchmarks({"design_arena": []}) is None
 
 
-def test_benchmark_quality_is_reported_as_benchmark_never_as_curated_estimate():
+def test_a_relayed_benchmark_is_kept_as_reported_and_never_rescaled_into_quality():
     st = CatalogState()
     d = DeveloperRecord(slug="google", name="Google", openrouter_prefixes=["google"], huggingface_orgs=[], official_domains=["google.com"])
     st.developers["google"] = d
@@ -517,11 +517,14 @@ def test_benchmark_quality_is_reported_as_benchmark_never_as_curated_estimate():
     assert rec.benchmarks["intelligence_index"] == 61.4
     off = [o for o in st.offerings.values() if o.canonical_key == rec.canonical_key]
     meta = registry.to_metadata(rec, off, st)
-    assert meta.estimated_quality == 0.614 and meta.metric_provenance["quality"] == "benchmark_reported"
+    assert meta.estimated_quality is None and meta.metric_provenance["quality"] == "unavailable"      # no stated scale, so no 0-1 value is made from it
+    assert meta.catalog["benchmarks"]["intelligence_index"] == 61.4
     assert meta.estimated_latency is None and meta.reliability is None            # nothing else is invented
     assert meta.catalog["benchmarks"]["via"] == "openrouter"
-    rec.curated = {"estimated_quality": 0.9}
-    assert registry.to_metadata(rec, off, st).estimated_quality == 0.9            # curated evidence always wins
+    rec.curated = {"estimated_quality": 0.9}                                      # a number with no stated basis is dropped
+    assert registry.to_metadata(rec, off, st).estimated_quality is None
+    rec.curated = {"estimated_quality": 0.9, "metric_provenance": {"quality": "measured"}}
+    assert registry.to_metadata(rec, off, st).estimated_quality == 0.9            # curated EVIDENCE wins
 
 
 # ── announcements: discovery signals only (items copied from the real Google / OpenAI feeds, 2026-11-19) ──

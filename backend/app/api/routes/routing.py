@@ -17,6 +17,7 @@ from typing import Any, Dict, Optional, Tuple
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from app.services import evidence_labels, fallback_plan
 from app.core.logging import get_logger
 from app.schemas.query import OptimizePromptRequest, OptimizePromptResponse, QueryRequest
 from app.schemas.response import RouteAndGenerateResponse
@@ -82,6 +83,38 @@ def _filtered_legacy(excl):
     return [{"model_id": e.model_id, "reason": e.reason, "code": e.code, "requirement": e.requirement, "permanence": e.permanence, "stage": e.stage} for e in excl]
 
 
+_METRIC_ROWS = 6
+
+
+def _decision_metrics(res, rows) -> dict:
+    """model_id -> the shared metric record, for the candidates a screen can show. Same builder and inputs as the Model Pool; a failure leaves it empty."""
+    from app.services import model_metrics
+    from app.services.model_intel import discovery_view
+    wanted = rows[:_METRIC_ROWS]
+    try:
+        shared = model_metrics.inputs([r.model_id for r in wanted])
+        catalogue: dict = {}
+        if any((res.model_lookup[r.model_id].catalog or {}).get("canonical_key") for r in wanted):
+            try:
+                catalogue = {e["key"]: e for e in discovery_view.load()}
+            except discovery_view.Unavailable:
+                catalogue = {}
+        out = {}
+        for r in wanted:
+            m = res.model_lookup[r.model_id]
+            key = (m.catalog or {}).get("canonical_key")
+            if key in catalogue:
+                out[r.model_id] = catalogue[key]["metrics"]
+            elif key:
+                out[r.model_id] = model_metrics.for_api_model(discovery_view.entry_from_model(m), **shared)
+            else:
+                out[r.model_id] = model_metrics.for_product(m, **shared)
+        return out
+    except Exception:
+        logger.exception("metric records could not be built")
+        return {}
+
+
 def _build_response(req: QueryRequest, user, res: "pipeline.PipelineResult", routing_id: str, total_ms: float) -> RouteAndGenerateResponse:
     by_model = res.model_lookup
     rows = res.candidates
@@ -91,15 +124,14 @@ def _build_response(req: QueryRequest, user, res: "pipeline.PipelineResult", rou
     final_id = ex.final_model_id or top.model_id
     final_model = by_model.get(final_id, selected)
     eco = top.ecosystem_category is not None
-    # On the approved and registry pools an objective without rankable evidence stays null ("unavailable"); showing it as 0 would read as a measured bad score.
-    keep_unknown = eco or res.catalogue_summary.get("pool_source") == "model_registry"
+    # On every pool an objective without rankable evidence stays null; the full evidence state is in engine.candidates[].evidence.
     legacy_scores = []
     for r in rows:
-        u = {k: (v if (v is not None or keep_unknown) else 0.0) for k, v in r.utilities.items()}
+        u = r.utilities
         legacy_scores.append({
-            "model_id": r.model_id, "quality_score": r.utilities.get("quality"), "cost_score": u["cost"], "latency_score": u["latency"], "reliability_score": u["reliability"],
-            "risk_score": u["risk"], "preference_alignment": u["preference_alignment"], "overall_score": round(r.robust_score, 4),
-            "score_breakdown": {**{k: r.utilities.get(k) for k in u}, "utility": r.utility, "robust_score": r.robust_score, "confidence": r.confidence, "learning_bonus": r.learning_adjustment}})
+            "model_id": r.model_id, "quality_score": u.get("quality"), "cost_score": u.get("cost"), "latency_score": u.get("latency"), "reliability_score": u.get("reliability"),
+            "risk_score": u.get("risk"), "preference_alignment": u.get("preference_alignment"), "overall_score": round(r.robust_score, 4),
+            "score_breakdown": {**u, "utility": r.utility, "robust_score": r.robust_score, "confidence": r.confidence, "learning_bonus": r.learning_adjustment}})
     scored_ids = {r.model_id for r in rows if scoring.is_scored(r)}
     alternatives = []
     for r in rows[1:_RANKED_ALTERNATIVES_COUNT + 1]:
@@ -138,10 +170,10 @@ def _build_response(req: QueryRequest, user, res: "pipeline.PipelineResult", rou
     if eco:
         generated = "Recommendation ready. AI Compass recommends products; it does not run them and generates no answer."
     if ev.status == "completed":
-        response_eval = {"quality_score": hs.get("heuristic_quality", 0.0), "relevance_score": hs.get("relevance", 0.0), "completeness_score": hs.get("completeness", 0.0), "risk_score": 0.0,
+        response_eval = {"quality_score": hs.get("heuristic_quality", 0.0), "relevance_score": hs.get("relevance", 0.0), "completeness_score": hs.get("completeness", 0.0), "risk_score": None,
                          "accepted": bool(ev.accepted), "evaluation_reasons": [f"{c.name}: {'pass' if c.passed else 'fail'} — {c.detail}" for c in ev.checks], "evaluation_method": ev.method}
     else:
-        response_eval = {"quality_score": 0.0, "relevance_score": 0.0, "completeness_score": 0.0, "risk_score": 0.0, "accepted": False, "evaluation_reasons": ev.notes,
+        response_eval = {"quality_score": None, "relevance_score": None, "completeness_score": None, "risk_score": None, "accepted": False, "evaluation_reasons": ev.notes,
                          "evaluation_method": "not_applicable_recommendation_only" if ev.status == "not_requested" else f"evaluation_{ev.status}"}
     escalation = {"escalated": ex.escalated, "escalation_trigger": ex.escalation_reason, "original_model_id": top.model_id if ex.escalated else None,
                   "fallback_model_id": final_id if ex.escalated else None, "escalation_reason": ex.escalation_reason, "attempts": len(ex.attempts),
@@ -154,7 +186,10 @@ def _build_response(req: QueryRequest, user, res: "pipeline.PipelineResult", rou
                                                "Confidence describes the ranking and is shown on the recommendation."]
     usage = [{"model_id": a.model_id, "latency_ms": a.latency_ms, "estimated_cost": a.cost_usd, "input_tokens": a.input_tokens, "output_tokens": a.output_tokens,
               "total_tokens": (a.input_tokens or 0) + (a.output_tokens or 0) if a.input_tokens is not None else None} for a in ex.attempts if a.outcome == "success"]
-    engine = res.model_dump()
+    engine = evidence_labels.annotate(res.model_dump())
+    engine["fallback_plan"] = fallback_plan.build(rows, res.selection)
+    engine["positions"] = fallback_plan.positions(rows)
+    engine["model_metrics"] = _decision_metrics(res, rows)
     if eco:
         engine["recommendation_only"] = True
         engine["ranking"] = [{"rank": r.rank, "model_id": r.model_id, "model_name": r.model_name, "provider": r.provider, "category": r.ecosystem_category, "role": r.category_role,

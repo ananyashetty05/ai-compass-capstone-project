@@ -263,6 +263,24 @@ def test_store_roundtrip_idempotent_and_price_history():
     f2 = N.extract(row(pricing={"price_1m_input_tokens": 2.0, "price_1m_output_tokens": 4.0}), 4)
     c2 = s.apply_aa([f2], m, ev, {"c1": "OpenAI"})
     assert c2["prices_closed"] == 1 and c2["prices_new"] == 1                     # history kept, old row closed
+    # a later retrieval of the same values keeps the history rows and moves the verification date forward
+    ev2 = s.add_evidence(source_id="artificial_analysis", source_kind="api", url=S.AA_API_URL, content_hash="h2", attribution=AA.ATTRIBUTION)
+    first_seen = [r["retrieved_at"] for r in s.current_benchmarks()]
+    d = s.confirm_listing([f2], m, ev2, {"c1": "OpenAI"})
+    assert (d["benchmarks_new"], d["prices_new"], d["prices_confirmed"]) == (0, 0, 1) and d["benchmarks_confirmed"] >= 1
+    assert [r["retrieved_at"] for r in s.current_benchmarks()] == first_seen
+    assert all(r["verified_at"] > r["retrieved_at"] for r in s.current_benchmarks())
+    assert s.current_prices()[0]["verified_at"] > s.current_prices()[0]["valid_from"]
+    # a family price is written like any price and carries its basis
+    fam_ev = s.add_evidence(source_id="artificial_analysis", source_kind="api", url=S.AA_API_URL, content_hash="h3", attribution=AA.ATTRIBUTION, note=N.FAMILY_PRICE_BASIS)
+    fam = {"openai|gpt-test": N.FamilyPrice(N.PriceFact("USD", 5.0, 6.0, None, None), ("GPT Test (High)", "GPT Test (Low)"))}
+    e = s.apply_aa([], {}, ev2, {}, family=fam, family_evidence_id=fam_ev)
+    assert (e["prices_new"], e["prices_closed"]) == (1, 1)
+    assert [(p["input_price"], p["note"]) for p in s.current_prices()] == [(5.0, N.FAMILY_PRICE_BASIS)]
+    # a complete snapshot that no longer supports a price closes it; history is never deleted
+    g = s.apply_aa([], {}, ev2, {})
+    assert g["prices_closed"] == 1 and s.current_prices() == [] and len(s.prices_for("openai|gpt-test")) == 3
+    s.apply_aa([f2], m, ev2, {"c1": "OpenAI"})
     cur = s.current_benchmarks()
     assert any(r["metric_key"] == "artificial_analysis_intelligence_index" and r["attribution"] for r in cur)
     s.set_capabilities("openai|gpt-test", "x", ev, {"embedding": "supported"})
@@ -321,6 +339,7 @@ def test_bridge_merge_enabled_and_capability_semantics(monkeypatch):
     class Fake:
         def catalog_index(self): return [N.CatalogEntry("k", "d", "n", ("model-a",))]
         def current_benchmarks(self): return [brow()]
+        def current_observations(self): return []
         def capabilities_by_model(self): return {"k": {"embedding": "supported", "coding": "unknown", "reasoning": "unsupported"}}
     cur = {"x": []}
     m = B.merged_store(cur, store=Fake())

@@ -268,8 +268,10 @@ class Behaviour(unittest.TestCase):
         pr = prefs(p, weight_overrides={"risk": 10, "quality": 0.5, "cost": 0.5, "latency": 0.5, "reliability": 0.5})
         rows, _ = scoring.score_candidates([mk("unk", privacy="unknown"), mk("doc", privacy="provider_documented_restricted")], p, pr)
         by = {r.model_id: r for r in rows}
-        self.assertGreater(by["doc"].utilities["risk"], by["unk"].utilities["risk"])
-        self.assertEqual(by["doc"].evidence["risk"].tier, "documented")
+        self.assertEqual((by["doc"].utilities["risk"], by["doc"].evidence["risk"].tier), (1.0, "documented"))
+        self.assertEqual((by["unk"].utilities["risk"], by["unk"].evidence["risk"].tier), (None, "unknown"))
+        self.assertIn("risk", by["unk"].evidence_gaps)
+        self.assertGreater(by["doc"].robust_score, by["unk"].robust_score)
 
     def test_incomplete_registry_does_not_reward_missing_fields(self):
         full = mk("full", q=0.5, prov=MEASURED_PROV)

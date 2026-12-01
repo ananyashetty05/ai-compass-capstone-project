@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 
 from app.schemas.model import ModelMetadata
 from app.services import access_category
+from app.services.model_intel import bridge as registry_bridge
 from app.services.routing_engine import access as access_mod, confidence as confidence_mod, counterfactual, explain, provenance as provenance_mod, filtering, observed as observed_mod, optimizer, preferences, scoring, understanding
 from app.services.routing_engine import execution as execution_mod
 from app.services.routing_engine import familiarity as familiarity_mod
@@ -158,7 +159,7 @@ def _executable_alternative(rows: List[CandidateScore], models: Dict[str, ModelM
 def run(req: PipelineRequest, *, saved_weights: Optional[Dict[str, float]], user_id: Optional[str],
         catalog_loader: Optional[Callable[[str, str], Any]] = None, learning_loader: Optional[Callable[[str, List[str]], Dict[str, float]]] = None,
         observed_loader: Optional[Callable[[List[str]], Dict[str, Any]]] = None, adapter_factory: Optional[Callable] = None,
-        sleep: Optional[Callable[[float], None]] = None, saved_explicit: bool = True, familiarity: Optional[str] = None) -> PipelineResult:
+        sleep: Optional[Callable[[float], None]] = None, usage_loader: Optional[Callable[[List[str]], Dict[str, Any]]] = None, saved_explicit: bool = True, familiarity: Optional[str] = None) -> PipelineResult:
     t_start = time.perf_counter()
     stages: List[StageRecord] = []
     tm = _Timer(stages)
@@ -224,9 +225,12 @@ def run(req: PipelineRequest, *, saved_weights: Optional[Dict[str, float]], user
                                      "Registry candidates are limited to those with a recorded basis for answering an ordinary request.")
                 if settings.REGISTRY_EVIDENCE_BRIDGE_ENABLED:
                     task_evidence = task_evidence_mod.records(found.candidates, profile.capability_requirement.capabilities, profile.task_type, found.evaluations)
-                    if task_evidence:
-                        base = scoring.default_store()
-                        evidence_store = {**base, **{k: [*base.get(k, []), *v] for k, v in task_evidence.items()}}
+                    derived = registry_bridge.usage_cost_records(found.candidates, registry_bridge.load_usage([m.model_id for m in found.candidates], usage_loader))    # cost from measured tokens
+                    if task_evidence or derived:
+                        evidence_store = dict(scoring.default_store())
+                        for extra in (task_evidence, derived):
+                            for mid, found_records in extra.items():
+                                evidence_store[mid] = [*evidence_store.get(mid, []), *found_records]
                 if req.mode == "execute" and not any(filtering.is_executable(m) for m in found.candidates):
                     req = req.model_copy(update={"mode": "recommend"})
                     registry_report["execution_note"] = "No verified candidate has an execution adapter, so this is a recommendation only."
@@ -381,7 +385,8 @@ def run(req: PipelineRequest, *, saved_weights: Optional[Dict[str, float]], user
                  "audience": profile.audience.kind, "category": profile.audience.category, "intent_ambiguous": profile.audience.ambiguous}
     _annotate_access(rows, models_by_id)
     exec_alt = _executable_alternative(rows, models_by_id, selection, access) if rows and not ecosystem_pool else None
-    prov = provenance_mod.build(query=req.query, mode=req.mode, task_hint=req.task_type_hint, prefs=prefs, models=catalog, observed_latency=obs_latency, learning=learn, pool=pool_name)
+    prov = provenance_mod.build(query=req.query, mode=req.mode, task_hint=req.task_type_hint, prefs=prefs, models=catalog, observed_latency=obs_latency, learning=learn, pool=pool_name,
+                               evidence=evidence_store if evidence_store is not None else scoring.default_store())
     conf_report = confidence_mod.build(profile, selection, access, execution, evaluation)
     status = "needs_clarification" if profile.needs_clarification and rows else ("no_eligible_candidates" if not rows else "ok")
     return PipelineResult(

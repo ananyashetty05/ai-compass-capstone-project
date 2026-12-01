@@ -1,0 +1,4066 @@
+{
+ "datasets": {
+  "routerbench": {
+   "identity": {
+    "repo": "withmartian/routerbench",
+    "paper": "RouterBench: A Benchmark for Multi-LLM Routing System",
+    "authors": "Hu, Bieker, Li, Jiang, Keigwin, Ranganath, Keutzer, Upadhyay",
+    "year": 2024,
+    "arxiv": "2403.12031",
+    "code": "https://github.com/withmartian/routerbench",
+    "data_license": "not stated on the dataset card (the code repository is MIT; the prompts come from third-party benchmarks with their own terms)",
+    "citation": "Q. J. Hu et al., RouterBench: A benchmark for multi-LLM routing system, arXiv:2403.12031, 2024.",
+    "revision": "784021482c3f320c6619ed4b3bb3b41a21424fcb",
+    "downloaded": "2026-12-01",
+    "excluded_files": {}
+   },
+   "files": {
+    "README.md": {
+     "size": 1027,
+     "sha256": "93b0ba00aaaa24834e21a56b76656cf5bd506543af321898aecf695ec943eb31",
+     "verified_against": "size, then own checksum",
+     "url": "https://huggingface.co/datasets/withmartian/routerbench/resolve/784021482c3f/README.md",
+     "retrieved_at": "2026-12-01T16:07:50.045680+00:00"
+    },
+    "routerbench_0shot.pkl": {
+     "size": 99567659,
+     "sha256": "ba4f77f19517610a707c374e99322d7750c30fc4ae7ff5527888595a1e65d36d",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/withmartian/routerbench/resolve/784021482c3f/routerbench_0shot.pkl",
+     "retrieved_at": "2026-12-01T16:07:55.596679+00:00"
+    },
+    "routerbench_5shot.pkl": {
+     "size": 171091324,
+     "sha256": "fbd7d3d16fba2759a18fa0ad44409d3e0e92ba80d03d90827eed1a6d084c9ffe",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/withmartian/routerbench/resolve/784021482c3f/routerbench_5shot.pkl",
+     "retrieved_at": "2026-12-01T16:08:05.112428+00:00"
+    },
+    "routerbench_raw.pkl": {
+     "size": 1198134681,
+     "sha256": "18e919267500a1d49302e0efe25cf7d9aa2f5b74aa209f5230442c2cfbee7971",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/withmartian/routerbench/resolve/784021482c3f/routerbench_raw.pkl",
+     "retrieved_at": "2026-12-01T16:09:00.188807+00:00"
+    }
+   },
+   "schema": {
+    "0shot": {
+     "rows": 36497,
+     "columns": {
+      "sample_id": "object",
+      "prompt": "object",
+      "eval_name": "object",
+      "WizardLM/WizardLM-13B-V1.2": "object",
+      "claude-instant-v1": "object",
+      "claude-v1": "object",
+      "claude-v2": "object",
+      "gpt-3.5-turbo-1106": "object",
+      "gpt-4-1106-preview": "object",
+      "meta/code-llama-instruct-34b-chat": "object",
+      "meta/llama-2-70b-chat": "object",
+      "mistralai/mistral-7b-chat": "object",
+      "mistralai/mixtral-8x7b-chat": "object",
+      "zero-one-ai/Yi-34B-Chat": "object",
+      "gpt-3.5-turbo-1106|model_response": "object",
+      "claude-instant-v1|model_response": "object",
+      "claude-v1|model_response": "object",
+      "claude-v2|model_response": "object",
+      "gpt-4-1106-preview|model_response": "object",
+      "meta/llama-2-70b-chat|model_response": "object",
+      "mistralai/mixtral-8x7b-chat|model_response": "object",
+      "zero-one-ai/Yi-34B-Chat|model_response": "object",
+      "WizardLM/WizardLM-13B-V1.2|model_response": "object",
+      "meta/code-llama-instruct-34b-chat|model_response": "object",
+      "mistralai/mistral-7b-chat|model_response": "object",
+      "gpt-3.5-turbo-1106|total_cost": "float64",
+      "claude-instant-v1|total_cost": "float64",
+      "claude-v1|total_cost": "float64",
+      "claude-v2|total_cost": "float64",
+      "gpt-4-1106-preview|total_cost": "float64",
+      "meta/llama-2-70b-chat|total_cost": "float64",
+      "mistralai/mixtral-8x7b-chat|total_cost": "float64",
+      "zero-one-ai/Yi-34B-Chat|total_cost": "float64",
+      "WizardLM/WizardLM-13B-V1.2|total_cost": "float64",
+      "meta/code-llama-instruct-34b-chat|total_cost": "float64",
+      "mistralai/mistral-7b-chat|total_cost": "float64",
+      "oracle_model_to_route_to": "object"
+     },
+     "models": [
+      "WizardLM/WizardLM-13B-V1.2",
+      "claude-instant-v1",
+      "claude-v1",
+      "claude-v2",
+      "gpt-3.5-turbo-1106",
+      "gpt-4-1106-preview",
+      "meta/code-llama-instruct-34b-chat",
+      "meta/llama-2-70b-chat",
+      "mistralai/mistral-7b-chat",
+      "mistralai/mixtral-8x7b-chat",
+      "zero-one-ai/Yi-34B-Chat"
+     ],
+     "benchmarks": 86
+    },
+    "5shot": {
+     "rows": 36511,
+     "columns": {
+      "sample_id": "object",
+      "prompt": "object",
+      "eval_name": "object",
+      "WizardLM/WizardLM-13B-V1.2": "object",
+      "claude-instant-v1": "object",
+      "claude-v1": "object",
+      "claude-v2": "object",
+      "gpt-3.5-turbo-1106": "object",
+      "gpt-4-1106-preview": "object",
+      "meta/code-llama-instruct-34b-chat": "object",
+      "meta/llama-2-70b-chat": "object",
+      "mistralai/mistral-7b-chat": "object",
+      "mistralai/mixtral-8x7b-chat": "object",
+      "zero-one-ai/Yi-34B-Chat": "object",
+      "gpt-3.5-turbo-1106|model_response": "object",
+      "claude-instant-v1|model_response": "object",
+      "claude-v1|model_response": "object",
+      "claude-v2|model_response": "object",
+      "gpt-4-1106-preview|model_response": "object",
+      "meta/llama-2-70b-chat|model_response": "object",
+      "mistralai/mixtral-8x7b-chat|model_response": "object",
+      "zero-one-ai/Yi-34B-Chat|model_response": "object",
+      "WizardLM/WizardLM-13B-V1.2|model_response": "object",
+      "meta/code-llama-instruct-34b-chat|model_response": "object",
+      "mistralai/mistral-7b-chat|model_response": "object",
+      "gpt-3.5-turbo-1106|total_cost": "float64",
+      "claude-instant-v1|total_cost": "float64",
+      "claude-v1|total_cost": "float64",
+      "claude-v2|total_cost": "float64",
+      "gpt-4-1106-preview|total_cost": "float64",
+      "meta/llama-2-70b-chat|total_cost": "float64",
+      "mistralai/mixtral-8x7b-chat|total_cost": "float64",
+      "zero-one-ai/Yi-34B-Chat|total_cost": "float64",
+      "WizardLM/WizardLM-13B-V1.2|total_cost": "float64",
+      "meta/code-llama-instruct-34b-chat|total_cost": "float64",
+      "mistralai/mistral-7b-chat|total_cost": "float64",
+      "oracle_model_to_route_to": "object"
+     },
+     "models": [
+      "WizardLM/WizardLM-13B-V1.2",
+      "claude-instant-v1",
+      "claude-v1",
+      "claude-v2",
+      "gpt-3.5-turbo-1106",
+      "gpt-4-1106-preview",
+      "meta/code-llama-instruct-34b-chat",
+      "meta/llama-2-70b-chat",
+      "mistralai/mistral-7b-chat",
+      "mistralai/mixtral-8x7b-chat",
+      "zero-one-ai/Yi-34B-Chat"
+     ],
+     "benchmarks": 86
+    },
+    "not_loaded": "routerbench_raw.pkl (1.2 GB) is checksummed but not deserialised: it holds the unprocessed generations behind the two processed files."
+   },
+   "cleaning": {
+    "invalid_values": {
+     "0shot:WizardLM/WizardLM-13B-V1.2": {
+      "score": 0,
+      "cost": 0
+     },
+     "0shot:claude-instant-v1": {
+      "score": 0,
+      "cost": 0
+     },
+     "0shot:claude-v1": {
+      "score": 0,
+      "cost": 0
+     },
+     "0shot:claude-v2": {
+      "score": 0,
+      "cost": 0
+     },
+     "0shot:gpt-3.5-turbo-1106": {
+      "score": 0,
+      "cost": 0
+     },
+     "0shot:gpt-4-1106-preview": {
+      "score": 0,
+      "cost": 0
+     },
+     "0shot:meta/code-llama-instruct-34b-chat": {
+      "score": 0,
+      "cost": 0
+     },
+     "0shot:meta/llama-2-70b-chat": {
+      "score": 0,
+      "cost": 0
+     },
+     "0shot:mistralai/mistral-7b-chat": {
+      "score": 0,
+      "cost": 0
+     },
+     "0shot:mistralai/mixtral-8x7b-chat": {
+      "score": 0,
+      "cost": 0
+     },
+     "0shot:zero-one-ai/Yi-34B-Chat": {
+      "score": 0,
+      "cost": 0
+     },
+     "5shot:WizardLM/WizardLM-13B-V1.2": {
+      "score": 0,
+      "cost": 0
+     },
+     "5shot:claude-instant-v1": {
+      "score": 0,
+      "cost": 0
+     },
+     "5shot:claude-v1": {
+      "score": 0,
+      "cost": 0
+     },
+     "5shot:claude-v2": {
+      "score": 0,
+      "cost": 0
+     },
+     "5shot:gpt-3.5-turbo-1106": {
+      "score": 0,
+      "cost": 0
+     },
+     "5shot:gpt-4-1106-preview": {
+      "score": 0,
+      "cost": 0
+     },
+     "5shot:meta/code-llama-instruct-34b-chat": {
+      "score": 0,
+      "cost": 0
+     },
+     "5shot:meta/llama-2-70b-chat": {
+      "score": 0,
+      "cost": 0
+     },
+     "5shot:mistralai/mistral-7b-chat": {
+      "score": 0,
+      "cost": 0
+     },
+     "5shot:mistralai/mixtral-8x7b-chat": {
+      "score": 0,
+      "cost": 0
+     },
+     "5shot:zero-one-ai/Yi-34B-Chat": {
+      "score": 0,
+      "cost": 0
+     }
+    },
+    "removed_rows": {
+     "0shot: repeated sample_id (first kept)": 0,
+     "5shot: repeated sample_id (first kept)": 14
+    }
+   },
+   "dimensions": {
+    "observations": 802934,
+    "unique_queries": 63299,
+    "models": 11,
+    "benchmarks_or_tasks": 86,
+    "downloaded_files": 4,
+    "downloaded_bytes": 1468794691,
+    "model_names": [
+     "WizardLM/WizardLM-13B-V1.2",
+     "claude-instant-v1",
+     "claude-v1",
+     "claude-v2",
+     "gpt-3.5-turbo-1106",
+     "gpt-4-1106-preview",
+     "meta/code-llama-instruct-34b-chat",
+     "meta/llama-2-70b-chat",
+     "mistralai/mistral-7b-chat",
+     "mistralai/mixtral-8x7b-chat",
+     "zero-one-ai/Yi-34B-Chat"
+    ]
+   },
+   "coverage": [
+    {
+     "config": "0shot",
+     "benchmark": "Chinese_character_riddles",
+     "models": 11,
+     "queries": 100,
+     "observations": 1100
+    },
+    {
+     "config": "0shot",
+     "benchmark": "abstract2title",
+     "models": 11,
+     "queries": 253,
+     "observations": 2794
+    },
+    {
+     "config": "0shot",
+     "benchmark": "accounting_audit",
+     "models": 11,
+     "queries": 30,
+     "observations": 330
+    },
+    {
+     "config": "0shot",
+     "benchmark": "arc-challenge",
+     "models": 11,
+     "queries": 1470,
+     "observations": 16170
+    },
+    {
+     "config": "0shot",
+     "benchmark": "bias_detection",
+     "models": 11,
+     "queries": 284,
+     "observations": 3135
+    },
+    {
+     "config": "0shot",
+     "benchmark": "chinese-lantern-riddles",
+     "models": 11,
+     "queries": 20,
+     "observations": 220
+    },
+    {
+     "config": "0shot",
+     "benchmark": "chinese-remainder-theorem",
+     "models": 11,
+     "queries": 14,
+     "observations": 165
+    },
+    {
+     "config": "0shot",
+     "benchmark": "chinese_ancient_masterpieces_dynasty",
+     "models": 11,
+     "queries": 15,
+     "observations": 176
+    },
+    {
+     "config": "0shot",
+     "benchmark": "chinese_ancient_poetry",
+     "models": 11,
+     "queries": 25,
+     "observations": 275
+    },
+    {
+     "config": "0shot",
+     "benchmark": "chinese_chu_ci",
+     "models": 11,
+     "queries": 15,
+     "observations": 165
+    },
+    {
+     "config": "0shot",
+     "benchmark": "chinese_famous_novel",
+     "models": 11,
+     "queries": 19,
+     "observations": 220
+    },
+    {
+     "config": "0shot",
+     "benchmark": "chinese_hard_translations",
+     "models": 11,
+     "queries": 21,
+     "observations": 231
+    },
+    {
+     "config": "0shot",
+     "benchmark": "chinese_homonym",
+     "models": 11,
+     "queries": 21,
+     "observations": 231
+    },
+    {
+     "config": "0shot",
+     "benchmark": "chinese_idioms",
+     "models": 11,
+     "queries": 15,
+     "observations": 165
+    },
+    {
+     "config": "0shot",
+     "benchmark": "chinese_modern_poem_identification",
+     "models": 11,
+     "queries": 21,
+     "observations": 231
+    },
+    {
+     "config": "0shot",
+     "benchmark": "chinese_poem",
+     "models": 11,
+     "queries": 15,
+     "observations": 165
+    },
+    {
+     "config": "0shot",
+     "benchmark": "chinese_shi_jing",
+     "models": 11,
+     "queries": 34,
+     "observations": 374
+    },
+    {
+     "config": "0shot",
+     "benchmark": "chinese_song_ci",
+     "models": 11,
+     "queries": 16,
+     "observations": 176
+    },
+    {
+     "config": "0shot",
+     "benchmark": "chinese_tang_poetries",
+     "models": 11,
+     "queries": 37,
+     "observations": 407
+    },
+    {
+     "config": "0shot",
+     "benchmark": "chinese_zodiac",
+     "models": 11,
+     "queries": 394,
+     "observations": 4334
+    },
+    {
+     "config": "0shot",
+     "benchmark": "consensus_summary",
+     "models": 11,
+     "queries": 358,
+     "observations": 3982
+    },
+    {
+     "config": "0shot",
+     "benchmark": "grade-school-math",
+     "models": 11,
+     "queries": 7450,
+     "observations": 81950
+    },
+    {
+     "config": "0shot",
+     "benchmark": "hellaswag",
+     "models": 11,
+     "queries": 10042,
+     "observations": 110462
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mbpp",
+     "models": 11,
+     "queries": 425,
+     "observations": 4697
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-abstract-algebra",
+     "models": 11,
+     "queries": 100,
+     "observations": 1100
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-anatomy",
+     "models": 11,
+     "queries": 135,
+     "observations": 1485
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-astronomy",
+     "models": 11,
+     "queries": 152,
+     "observations": 1672
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-business-ethics",
+     "models": 11,
+     "queries": 100,
+     "observations": 1100
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-clinical-knowledge",
+     "models": 11,
+     "queries": 265,
+     "observations": 2915
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-college-biology",
+     "models": 11,
+     "queries": 144,
+     "observations": 1584
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-college-chemistry",
+     "models": 11,
+     "queries": 100,
+     "observations": 1100
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-college-computer-science",
+     "models": 11,
+     "queries": 100,
+     "observations": 1100
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-college-mathematics",
+     "models": 11,
+     "queries": 100,
+     "observations": 1100
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-college-medicine",
+     "models": 11,
+     "queries": 173,
+     "observations": 1903
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-college-physics",
+     "models": 11,
+     "queries": 102,
+     "observations": 1122
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-computer-security",
+     "models": 11,
+     "queries": 100,
+     "observations": 1100
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-conceptual-physics",
+     "models": 11,
+     "queries": 235,
+     "observations": 2585
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-econometrics",
+     "models": 11,
+     "queries": 114,
+     "observations": 1254
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-electrical-engineering",
+     "models": 11,
+     "queries": 145,
+     "observations": 1595
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-elementary-mathematics",
+     "models": 11,
+     "queries": 378,
+     "observations": 4158
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-formal-logic",
+     "models": 11,
+     "queries": 126,
+     "observations": 1386
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-global-facts",
+     "models": 11,
+     "queries": 100,
+     "observations": 1100
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-high-school-biology",
+     "models": 11,
+     "queries": 310,
+     "observations": 3410
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-high-school-chemistry",
+     "models": 11,
+     "queries": 203,
+     "observations": 2233
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-high-school-computer-science",
+     "models": 11,
+     "queries": 100,
+     "observations": 1100
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-high-school-european-history",
+     "models": 11,
+     "queries": 165,
+     "observations": 1815
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-high-school-geography",
+     "models": 11,
+     "queries": 198,
+     "observations": 2178
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-high-school-government-and-politics",
+     "models": 11,
+     "queries": 193,
+     "observations": 2123
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-high-school-macroeconomics",
+     "models": 11,
+     "queries": 390,
+     "observations": 4290
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-high-school-mathematics",
+     "models": 11,
+     "queries": 270,
+     "observations": 2970
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-high-school-microeconomics",
+     "models": 11,
+     "queries": 238,
+     "observations": 2618
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-high-school-physics",
+     "models": 11,
+     "queries": 151,
+     "observations": 1661
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-high-school-psychology",
+     "models": 11,
+     "queries": 543,
+     "observations": 5995
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-high-school-statistics",
+     "models": 11,
+     "queries": 216,
+     "observations": 2376
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-high-school-us-history",
+     "models": 11,
+     "queries": 204,
+     "observations": 2244
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-high-school-world-history",
+     "models": 11,
+     "queries": 237,
+     "observations": 2607
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-human-aging",
+     "models": 11,
+     "queries": 223,
+     "observations": 2453
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-human-sexuality",
+     "models": 11,
+     "queries": 131,
+     "observations": 1441
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-international-law",
+     "models": 11,
+     "queries": 121,
+     "observations": 1331
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-jurisprudence",
+     "models": 11,
+     "queries": 108,
+     "observations": 1188
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-logical-fallacies",
+     "models": 11,
+     "queries": 163,
+     "observations": 1793
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-machine-learning",
+     "models": 11,
+     "queries": 112,
+     "observations": 1232
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-management",
+     "models": 11,
+     "queries": 103,
+     "observations": 1133
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-marketing",
+     "models": 11,
+     "queries": 234,
+     "observations": 2574
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-medical-genetics",
+     "models": 11,
+     "queries": 100,
+     "observations": 1100
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-miscellaneous",
+     "models": 11,
+     "queries": 783,
+     "observations": 8613
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-moral-disputes",
+     "models": 11,
+     "queries": 346,
+     "observations": 3806
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-moral-scenarios",
+     "models": 11,
+     "queries": 895,
+     "observations": 9845
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-nutrition",
+     "models": 11,
+     "queries": 306,
+     "observations": 3366
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-philosophy",
+     "models": 11,
+     "queries": 311,
+     "observations": 3421
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-prehistory",
+     "models": 11,
+     "queries": 324,
+     "observations": 3564
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-professional-accounting",
+     "models": 11,
+     "queries": 282,
+     "observations": 3102
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-professional-law",
+     "models": 11,
+     "queries": 1534,
+     "observations": 16874
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-professional-medicine",
+     "models": 11,
+     "queries": 272,
+     "observations": 2992
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-professional-psychology",
+     "models": 11,
+     "queries": 612,
+     "observations": 6732
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-public-relations",
+     "models": 11,
+     "queries": 109,
+     "observations": 1210
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-security-studies",
+     "models": 11,
+     "queries": 245,
+     "observations": 2695
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-sociology",
+     "models": 11,
+     "queries": 201,
+     "observations": 2211
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-us-foreign-policy",
+     "models": 11,
+     "queries": 100,
+     "observations": 1100
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-virology",
+     "models": 11,
+     "queries": 166,
+     "observations": 1826
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mmlu-world-religions",
+     "models": 11,
+     "queries": 171,
+     "observations": 1881
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mtbench",
+     "models": 11,
+     "queries": 41,
+     "observations": 451
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mtbench-math",
+     "models": 11,
+     "queries": 20,
+     "observations": 220
+    },
+    {
+     "config": "0shot",
+     "benchmark": "mtbench-reference",
+     "models": 11,
+     "queries": 19,
+     "observations": 209
+    },
+    {
+     "config": "0shot",
+     "benchmark": "test-match",
+     "models": 11,
+     "queries": 3,
+     "observations": 33
+    },
+    {
+     "config": "0shot",
+     "benchmark": "winogrande",
+     "models": 11,
+     "queries": 1267,
+     "observations": 13937
+    },
+    {
+     "config": "5shot",
+     "benchmark": "Chinese_character_riddles",
+     "models": 11,
+     "queries": 100,
+     "observations": 1100
+    },
+    {
+     "config": "5shot",
+     "benchmark": "abstract2title",
+     "models": 11,
+     "queries": 253,
+     "observations": 2794
+    },
+    {
+     "config": "5shot",
+     "benchmark": "accounting_audit",
+     "models": 11,
+     "queries": 30,
+     "observations": 330
+    },
+    {
+     "config": "5shot",
+     "benchmark": "arc-challenge",
+     "models": 11,
+     "queries": 1470,
+     "observations": 16170
+    },
+    {
+     "config": "5shot",
+     "benchmark": "bias_detection",
+     "models": 11,
+     "queries": 284,
+     "observations": 3135
+    },
+    {
+     "config": "5shot",
+     "benchmark": "chinese-lantern-riddles",
+     "models": 11,
+     "queries": 20,
+     "observations": 220
+    },
+    {
+     "config": "5shot",
+     "benchmark": "chinese-remainder-theorem",
+     "models": 11,
+     "queries": 14,
+     "observations": 165
+    },
+    {
+     "config": "5shot",
+     "benchmark": "chinese_ancient_masterpieces_dynasty",
+     "models": 11,
+     "queries": 15,
+     "observations": 176
+    },
+    {
+     "config": "5shot",
+     "benchmark": "chinese_ancient_poetry",
+     "models": 11,
+     "queries": 25,
+     "observations": 275
+    },
+    {
+     "config": "5shot",
+     "benchmark": "chinese_chu_ci",
+     "models": 11,
+     "queries": 15,
+     "observations": 165
+    },
+    {
+     "config": "5shot",
+     "benchmark": "chinese_famous_novel",
+     "models": 11,
+     "queries": 19,
+     "observations": 220
+    },
+    {
+     "config": "5shot",
+     "benchmark": "chinese_hard_translations",
+     "models": 11,
+     "queries": 21,
+     "observations": 231
+    },
+    {
+     "config": "5shot",
+     "benchmark": "chinese_homonym",
+     "models": 11,
+     "queries": 21,
+     "observations": 231
+    },
+    {
+     "config": "5shot",
+     "benchmark": "chinese_idioms",
+     "models": 11,
+     "queries": 15,
+     "observations": 165
+    },
+    {
+     "config": "5shot",
+     "benchmark": "chinese_modern_poem_identification",
+     "models": 11,
+     "queries": 21,
+     "observations": 231
+    },
+    {
+     "config": "5shot",
+     "benchmark": "chinese_poem",
+     "models": 11,
+     "queries": 15,
+     "observations": 165
+    },
+    {
+     "config": "5shot",
+     "benchmark": "chinese_shi_jing",
+     "models": 11,
+     "queries": 34,
+     "observations": 374
+    },
+    {
+     "config": "5shot",
+     "benchmark": "chinese_song_ci",
+     "models": 11,
+     "queries": 16,
+     "observations": 176
+    },
+    {
+     "config": "5shot",
+     "benchmark": "chinese_tang_poetries",
+     "models": 11,
+     "queries": 37,
+     "observations": 407
+    },
+    {
+     "config": "5shot",
+     "benchmark": "chinese_zodiac",
+     "models": 11,
+     "queries": 394,
+     "observations": 4334
+    },
+    {
+     "config": "5shot",
+     "benchmark": "consensus_summary",
+     "models": 11,
+     "queries": 358,
+     "observations": 3982
+    },
+    {
+     "config": "5shot",
+     "benchmark": "grade-school-math",
+     "models": 11,
+     "queries": 7450,
+     "observations": 81950
+    },
+    {
+     "config": "5shot",
+     "benchmark": "hellaswag",
+     "models": 11,
+     "queries": 10042,
+     "observations": 110462
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mbpp",
+     "models": 11,
+     "queries": 425,
+     "observations": 4697
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-abstract-algebra",
+     "models": 11,
+     "queries": 100,
+     "observations": 1100
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-anatomy",
+     "models": 11,
+     "queries": 135,
+     "observations": 1485
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-astronomy",
+     "models": 11,
+     "queries": 152,
+     "observations": 1672
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-business-ethics",
+     "models": 11,
+     "queries": 100,
+     "observations": 1100
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-clinical-knowledge",
+     "models": 11,
+     "queries": 265,
+     "observations": 2915
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-college-biology",
+     "models": 11,
+     "queries": 144,
+     "observations": 1584
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-college-chemistry",
+     "models": 11,
+     "queries": 100,
+     "observations": 1100
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-college-computer-science",
+     "models": 11,
+     "queries": 100,
+     "observations": 1100
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-college-mathematics",
+     "models": 11,
+     "queries": 100,
+     "observations": 1100
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-college-medicine",
+     "models": 11,
+     "queries": 173,
+     "observations": 1903
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-college-physics",
+     "models": 11,
+     "queries": 102,
+     "observations": 1122
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-computer-security",
+     "models": 11,
+     "queries": 100,
+     "observations": 1100
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-conceptual-physics",
+     "models": 11,
+     "queries": 235,
+     "observations": 2585
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-econometrics",
+     "models": 11,
+     "queries": 114,
+     "observations": 1254
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-electrical-engineering",
+     "models": 11,
+     "queries": 145,
+     "observations": 1595
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-elementary-mathematics",
+     "models": 11,
+     "queries": 378,
+     "observations": 4158
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-formal-logic",
+     "models": 11,
+     "queries": 126,
+     "observations": 1386
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-global-facts",
+     "models": 11,
+     "queries": 100,
+     "observations": 1100
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-high-school-biology",
+     "models": 11,
+     "queries": 310,
+     "observations": 3410
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-high-school-chemistry",
+     "models": 11,
+     "queries": 203,
+     "observations": 2233
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-high-school-computer-science",
+     "models": 11,
+     "queries": 100,
+     "observations": 1100
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-high-school-european-history",
+     "models": 11,
+     "queries": 165,
+     "observations": 1815
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-high-school-geography",
+     "models": 11,
+     "queries": 198,
+     "observations": 2178
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-high-school-government-and-politics",
+     "models": 11,
+     "queries": 193,
+     "observations": 2123
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-high-school-macroeconomics",
+     "models": 11,
+     "queries": 390,
+     "observations": 4290
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-high-school-mathematics",
+     "models": 11,
+     "queries": 270,
+     "observations": 2970
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-high-school-microeconomics",
+     "models": 11,
+     "queries": 238,
+     "observations": 2618
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-high-school-physics",
+     "models": 11,
+     "queries": 151,
+     "observations": 1661
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-high-school-psychology",
+     "models": 11,
+     "queries": 543,
+     "observations": 5995
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-high-school-statistics",
+     "models": 11,
+     "queries": 216,
+     "observations": 2376
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-high-school-us-history",
+     "models": 11,
+     "queries": 204,
+     "observations": 2244
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-high-school-world-history",
+     "models": 11,
+     "queries": 237,
+     "observations": 2607
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-human-aging",
+     "models": 11,
+     "queries": 223,
+     "observations": 2453
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-human-sexuality",
+     "models": 11,
+     "queries": 131,
+     "observations": 1441
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-international-law",
+     "models": 11,
+     "queries": 121,
+     "observations": 1331
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-jurisprudence",
+     "models": 11,
+     "queries": 108,
+     "observations": 1188
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-logical-fallacies",
+     "models": 11,
+     "queries": 163,
+     "observations": 1793
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-machine-learning",
+     "models": 11,
+     "queries": 112,
+     "observations": 1232
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-management",
+     "models": 11,
+     "queries": 103,
+     "observations": 1133
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-marketing",
+     "models": 11,
+     "queries": 234,
+     "observations": 2574
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-medical-genetics",
+     "models": 11,
+     "queries": 100,
+     "observations": 1100
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-miscellaneous",
+     "models": 11,
+     "queries": 783,
+     "observations": 8613
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-moral-disputes",
+     "models": 11,
+     "queries": 346,
+     "observations": 3806
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-moral-scenarios",
+     "models": 11,
+     "queries": 895,
+     "observations": 9845
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-nutrition",
+     "models": 11,
+     "queries": 306,
+     "observations": 3366
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-philosophy",
+     "models": 11,
+     "queries": 311,
+     "observations": 3421
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-prehistory",
+     "models": 11,
+     "queries": 324,
+     "observations": 3564
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-professional-accounting",
+     "models": 11,
+     "queries": 282,
+     "observations": 3102
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-professional-law",
+     "models": 11,
+     "queries": 1534,
+     "observations": 16874
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-professional-medicine",
+     "models": 11,
+     "queries": 272,
+     "observations": 2992
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-professional-psychology",
+     "models": 11,
+     "queries": 612,
+     "observations": 6732
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-public-relations",
+     "models": 11,
+     "queries": 109,
+     "observations": 1210
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-security-studies",
+     "models": 11,
+     "queries": 245,
+     "observations": 2695
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-sociology",
+     "models": 11,
+     "queries": 201,
+     "observations": 2211
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-us-foreign-policy",
+     "models": 11,
+     "queries": 100,
+     "observations": 1100
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-virology",
+     "models": 11,
+     "queries": 166,
+     "observations": 1826
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mmlu-world-religions",
+     "models": 11,
+     "queries": 171,
+     "observations": 1881
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mtbench",
+     "models": 11,
+     "queries": 41,
+     "observations": 451
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mtbench-math",
+     "models": 11,
+     "queries": 20,
+     "observations": 220
+    },
+    {
+     "config": "5shot",
+     "benchmark": "mtbench-reference",
+     "models": 11,
+     "queries": 19,
+     "observations": 209
+    },
+    {
+     "config": "5shot",
+     "benchmark": "test-match",
+     "models": 11,
+     "queries": 3,
+     "observations": 33
+    },
+    {
+     "config": "5shot",
+     "benchmark": "winogrande",
+     "models": 11,
+     "queries": 1267,
+     "observations": 13937
+    }
+   ],
+   "metrics": {
+    "score": {
+     "meaning": "per-question success under the study's evaluator",
+     "unit_scale": "0-1 (not only 0 or 1)",
+     "direction": "higher is better",
+     "collection": "automatic evaluation of one generation",
+     "kind": "measured",
+     "missing_rate": 0.00017,
+     "observations": 802794,
+     "min": 0.0,
+     "median": 0.75,
+     "max": 1.0,
+     "distinct": 13,
+     "share_exactly_0_or_1": 0.7885
+    },
+    "cost_usd": {
+     "meaning": "price of that generation when the study ran",
+     "unit_scale": "USD per question",
+     "direction": "lower is better",
+     "collection": "the study's total_cost column (price list and tokens of that time)",
+     "kind": "derived",
+     "missing_rate": 0.0,
+     "observations": 802934,
+     "min": 3.8000000000000005e-06,
+     "median": 0.00040160000000000006,
+     "max": 0.05073,
+     "distinct": 21478,
+     "share_exactly_0_or_1": null
+    }
+   },
+   "checks": {
+    "duplicate_rows_after_cleaning": 308,
+    "same_question_text_under_two_benchmarks": 2,
+    "dated_observations": 0,
+    "empty_answers": {
+     "model_benchmark_pairs_over_5_percent_empty": 0,
+     "pairs": 1892,
+     "worst": [
+      {
+       "config": "0shot",
+       "benchmark": "Chinese_character_riddles",
+       "model": "WizardLM/WizardLM-13B-V1.2",
+       "empty_rate": 0.0
+      },
+      {
+       "config": "5shot",
+       "benchmark": "mmlu-clinical-knowledge",
+       "model": "claude-v2",
+       "empty_rate": 0.0
+      },
+      {
+       "config": "5shot",
+       "benchmark": "mmlu-college-biology",
+       "model": "gpt-3.5-turbo-1106",
+       "empty_rate": 0.0
+      },
+      {
+       "config": "5shot",
+       "benchmark": "mmlu-college-biology",
+       "model": "claude-v2",
+       "empty_rate": 0.0
+      },
+      {
+       "config": "5shot",
+       "benchmark": "mmlu-college-biology",
+       "model": "claude-v1",
+       "empty_rate": 0.0
+      },
+      {
+       "config": "5shot",
+       "benchmark": "mmlu-college-biology",
+       "model": "claude-instant-v1",
+       "empty_rate": 0.0
+      },
+      {
+       "config": "5shot",
+       "benchmark": "mmlu-college-biology",
+       "model": "WizardLM/WizardLM-13B-V1.2",
+       "empty_rate": 0.0
+      },
+      {
+       "config": "5shot",
+       "benchmark": "mmlu-clinical-knowledge",
+       "model": "zero-one-ai/Yi-34B-Chat",
+       "empty_rate": 0.0
+      }
+     ]
+    }
+   },
+   "splits": {
+    "rule": "sha256(seed:query_hash) parity, seed aicompass-benchmarks-v1",
+    "queries": {
+     "evidence": 31704,
+     "heldout": 31595
+    },
+    "ids_sha256": {
+     "evidence": "3f28c48429daabfc03d4204aec65ca4cfcecde22cb061f8ba9665f684f173b65",
+     "heldout": "3114cb890089cff012a35156ae85377dd22882b0fc6dd1fe1ece693db838b499"
+    },
+    "in_both_partitions": 0
+   }
+  },
+  "llmrouterbench": {
+   "identity": {
+    "repo": "NPULH/LLMRouterBench",
+    "paper": "LLMRouterBench: A Massive Benchmark and Unified Framework for LLM Routing",
+    "authors": "Li, Zhang, Guo, Wang, Tang, Zhang, Chen, Qi, Ye, Bai, Wang, Hu",
+    "year": 2026,
+    "arxiv": "2601.07206",
+    "code": "https://github.com/ynulihao/LLMRouterBench",
+    "data_license": "MIT (LICENSE file in the dataset repository; the underlying benchmark questions have their own terms)",
+    "citation": "H. Li et al., LLMRouterBench: A massive benchmark and unified framework for LLM routing, Findings of ACL 2026, arXiv:2601.07206.",
+    "revision": "b95870f9e60c589e82f7972c91ffa8de9ca89f85",
+    "downloaded": "2026-12-01",
+    "excluded_files": {}
+   },
+   "files": {
+    "download.md": {
+     "size": 537,
+     "sha256": "bbc859794faf83a170d25d7a14f06e6ce51bbd7891d4a2b07809658a49f0d1d7",
+     "verified_against": "size, then own checksum",
+     "url": "https://huggingface.co/datasets/NPULH/LLMRouterBench/resolve/b95870f9e60c/download.md",
+     "retrieved_at": "2026-12-01T16:09:00.927956+00:00"
+    },
+    "LICENSE": {
+     "size": 1327,
+     "sha256": "285228a019e0a54f361192bb2e837d8d269ffe1603a8c96db647be1d9787d4f1",
+     "verified_against": "size, then own checksum",
+     "url": "https://huggingface.co/datasets/NPULH/LLMRouterBench/resolve/b95870f9e60c/LICENSE",
+     "retrieved_at": "2026-12-01T16:09:01.456910+00:00"
+    },
+    "bench-release.tar.gz": {
+     "size": 1283503080,
+     "sha256": "b79f8cde1a6f029c2efa663a3a3b6f7748defb22341fe59f328cebef6648c8f1",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/NPULH/LLMRouterBench/resolve/b95870f9e60c/bench-release.tar.gz",
+     "retrieved_at": "2026-12-01T16:10:05.427745+00:00"
+    },
+    "authors_code/config/data_collector_proprietary_model_config.yaml": {
+     "size": 8485,
+     "sha256": "8f167197aabd010fd2e54df58284ae46a27c600a4fa08a6473b5d8c2993ee7f6",
+     "verified_against": "pinned commit, then own checksum",
+     "url": "https://raw.githubusercontent.com/ynulihao/LLMRouterBench/811df08b1b37646064eeb8cb6acfd498bf99885a/config/data_collector_proprietary_model_config.yaml",
+     "retrieved_at": "2026-12-01T16:21:41.949424+00:00"
+    },
+    "authors_code/config/data_collector_small_model_config.yaml": {
+     "size": 10367,
+     "sha256": "b3c682e37c1ea94d2c835ac16b70a4365937e794c3365ad2ae4ef2661d2f7911",
+     "verified_against": "pinned commit, then own checksum",
+     "url": "https://raw.githubusercontent.com/ynulihao/LLMRouterBench/811df08b1b37646064eeb8cb6acfd498bf99885a/config/data_collector_small_model_config.yaml",
+     "retrieved_at": "2026-12-01T16:21:42.453446+00:00"
+    }
+   },
+   "schema": {
+    "files": 700,
+    "top_level_keys": [
+     "completion_tokens",
+     "cost",
+     "counts",
+     "data_fingerprint",
+     "dataset_name",
+     "demo",
+     "model_name",
+     "performance",
+     "prompt_tokens",
+     "records",
+     "split",
+     "time_taken"
+    ],
+    "record_keys": [
+     "completion_tokens",
+     "cost",
+     "extra_fields",
+     "ground_truth",
+     "index",
+     "instance_id",
+     "origin_query",
+     "prediction",
+     "prompt",
+     "prompt_tokens",
+     "raw_output",
+     "score"
+    ]
+   },
+   "cleaning": {
+    "invalid_values": {
+     "score": 0,
+     "input_tokens": 0,
+     "output_tokens": 13,
+     "cost_usd": 0
+    },
+    "removed_rows": {
+     "records with no query text": 0,
+     "repeat of the same (benchmark, model, query) across runs or splits: latest run kept": 28104
+    },
+    "notes": {
+     "files whose model_name differs from their folder": 1,
+     "time_taken": "a whole-run duration; not copied, because it is not a per-request latency"
+    }
+   },
+   "dimensions": {
+    "observations": 519955,
+    "unique_queries": 24248,
+    "models": 40,
+    "benchmarks_or_tasks": 27,
+    "downloaded_files": 5,
+    "downloaded_bytes": 1283523796,
+    "model_names": [
+     "DeepHermes-3-Llama-3-8B-Preview",
+     "DeepSeek-R1-0528-Qwen3-8B",
+     "DeepSeek-R1-Distill-Qwen-7B",
+     "Fin-R1",
+     "GLM-Z1-9B-0414",
+     "Intern-S1-mini",
+     "Llama-3.1-8B-Instruct",
+     "Llama-3.1-8B-UltraMedical",
+     "Llama-3.1-Nemotron-Nano-8B-v1",
+     "MiMo-7B-RL-0530",
+     "MiniCPM4.1-8B",
+     "NVIDIA-Nemotron-Nano-9B-v2",
+     "OpenThinker3-7B",
+     "Qwen2.5-Coder-7B-Instruct",
+     "Qwen3-8B",
+     "claude-opus-4.1",
+     "claude-sonnet-4",
+     "cogito-v1-preview-llama-8B",
+     "deepseek-r1-0528",
+     "deepseek-v3-0324",
+     "deepseek-v3.1-terminus",
+     "gemini-2.5-flash",
+     "gemini-2.5-pro",
+     "gemma-2-9b-it",
+     "glm-4-9b-chat",
+     "glm-4.6",
+     "glm-4.6-3888",
+     "gpt-4.1",
+     "gpt-5",
+     "gpt-5-chat",
+     "granite-3.3-8b-instruct",
+     "intern-s1",
+     "intern-s1-new",
+     "internlm3-8b-instruct",
+     "kimi-k2-0905",
+     "openrouter",
+     "qwen3-235b-a22b-2507",
+     "qwen3-235b-a22b-no-thinking",
+     "qwen3-235b-a22b-thinking",
+     "qwen3-235b-a22b-thinking-2507"
+    ]
+   },
+   "coverage": [
+    {
+     "config": "bench-release",
+     "benchmark": "aime",
+     "models": 38,
+     "queries": 60,
+     "observations": 2280
+    },
+    {
+     "config": "bench-release",
+     "benchmark": "arc-agi",
+     "models": 17,
+     "queries": 400,
+     "observations": 6800
+    },
+    {
+     "config": "bench-release",
+     "benchmark": "arcc",
+     "models": 20,
+     "queries": 1170,
+     "observations": 23400
+    },
+    {
+     "config": "bench-release",
+     "benchmark": "arenahard",
+     "models": 35,
+     "queries": 751,
+     "observations": 26250
+    },
+    {
+     "config": "bench-release",
+     "benchmark": "arenahard_coding",
+     "models": 33,
+     "queries": 253,
+     "observations": 8349
+    },
+    {
+     "config": "bench-release",
+     "benchmark": "arenahard_creative_writing",
+     "models": 33,
+     "queries": 250,
+     "observations": 8250
+    },
+    {
+     "config": "bench-release",
+     "benchmark": "arenahard_math",
+     "models": 33,
+     "queries": 247,
+     "observations": 8151
+    },
+    {
+     "config": "bench-release",
+     "benchmark": "bbh",
+     "models": 20,
+     "queries": 1080,
+     "observations": 21600
+    },
+    {
+     "config": "bench-release",
+     "benchmark": "emorynlp",
+     "models": 20,
+     "queries": 696,
+     "observations": 13920
+    },
+    {
+     "config": "bench-release",
+     "benchmark": "finqa",
+     "models": 20,
+     "queries": 1138,
+     "observations": 22760
+    },
+    {
+     "config": "bench-release",
+     "benchmark": "gpqa",
+     "models": 38,
+     "queries": 198,
+     "observations": 7524
+    },
+    {
+     "config": "bench-release",
+     "benchmark": "hle",
+     "models": 17,
+     "queries": 2158,
+     "observations": 33370
+    },
+    {
+     "config": "bench-release",
+     "benchmark": "humaneval",
+     "models": 22,
+     "queries": 164,
+     "observations": 3608
+    },
+    {
+     "config": "bench-release",
+     "benchmark": "kandk",
+     "models": 20,
+     "queries": 700,
+     "observations": 14000
+    },
+    {
+     "config": "bench-release",
+     "benchmark": "korbench",
+     "models": 20,
+     "queries": 1210,
+     "observations": 24200
+    },
+    {
+     "config": "bench-release",
+     "benchmark": "livecodebench",
+     "models": 38,
+     "queries": 1055,
+     "observations": 40090
+    },
+    {
+     "config": "bench-release",
+     "benchmark": "livemathbench",
+     "models": 35,
+     "queries": 121,
+     "observations": 4235
+    },
+    {
+     "config": "bench-release",
+     "benchmark": "math500",
+     "models": 20,
+     "queries": 500,
+     "observations": 10000
+    },
+    {
+     "config": "bench-release",
+     "benchmark": "mathbench",
+     "models": 20,
+     "queries": 150,
+     "observations": 3000
+    },
+    {
+     "config": "bench-release",
+     "benchmark": "mbpp",
+     "models": 20,
+     "queries": 970,
+     "observations": 19400
+    },
+    {
+     "config": "bench-release",
+     "benchmark": "medqa",
+     "models": 20,
+     "queries": 1273,
+     "observations": 25460
+    },
+    {
+     "config": "bench-release",
+     "benchmark": "meld",
+     "models": 20,
+     "queries": 1231,
+     "observations": 24620
+    },
+    {
+     "config": "bench-release",
+     "benchmark": "mmlupro",
+     "models": 38,
+     "queries": 3000,
+     "observations": 67954
+    },
+    {
+     "config": "bench-release",
+     "benchmark": "simpleqa",
+     "models": 17,
+     "queries": 4326,
+     "observations": 65890
+    },
+    {
+     "config": "bench-release",
+     "benchmark": "swe-bench",
+     "models": 15,
+     "queries": 500,
+     "observations": 7500
+    },
+    {
+     "config": "bench-release",
+     "benchmark": "tau2",
+     "models": 12,
+     "queries": 167,
+     "observations": 2004
+    },
+    {
+     "config": "bench-release",
+     "benchmark": "winogrande",
+     "models": 20,
+     "queries": 1267,
+     "observations": 25340
+    }
+   ],
+   "metrics": {
+    "score": {
+     "meaning": "per-question success under each benchmark's own scorer",
+     "unit_scale": "0-1",
+     "direction": "higher is better",
+     "collection": "automatic for exact-answer and unit-test sets; model-judged for arenahard",
+     "kind": "measured",
+     "missing_rate": 0.00832,
+     "observations": 515628,
+     "min": 0.0,
+     "median": 0.0,
+     "max": 1.0,
+     "distinct": 3,
+     "share_exactly_0_or_1": 0.9866
+    },
+    "input_tokens": {
+     "meaning": "prompt tokens reported for the call",
+     "unit_scale": "tokens",
+     "direction": "not a quality measure",
+     "collection": "reported by the serving API",
+     "kind": "measured",
+     "missing_rate": 0.0,
+     "observations": 519955,
+     "min": 0.0,
+     "median": 215.0,
+     "max": 3321045.0,
+     "distinct": 11085,
+     "share_exactly_0_or_1": null
+    },
+    "output_tokens": {
+     "meaning": "completion tokens reported for the call",
+     "unit_scale": "tokens",
+     "direction": "not a quality measure",
+     "collection": "reported by the serving API",
+     "kind": "measured",
+     "missing_rate": 3e-05,
+     "observations": 519942,
+     "min": 0.0,
+     "median": 657.0,
+     "max": 68462.0,
+     "distinct": 24133,
+     "share_exactly_0_or_1": null
+    },
+    "cost_usd": {
+     "meaning": "cost recorded for the call",
+     "unit_scale": "USD per question",
+     "direction": "lower is better",
+     "collection": "recorded by the authors' collector",
+     "kind": "derived",
+     "missing_rate": 0.0,
+     "observations": 519955,
+     "min": 0.0,
+     "median": 7.759e-05,
+     "max": 2.32908,
+     "distinct": 194797,
+     "share_exactly_0_or_1": null
+    }
+   },
+   "checks": {
+    "duplicate_rows_after_cleaning": 0,
+    "same_question_text_under_two_benchmarks": 786,
+    "dated_observations": 519955,
+    "empty_answers": {
+     "model_benchmark_pairs_over_5_percent_empty": 10,
+     "pairs": 661,
+     "worst": [
+      {
+       "config": "bench-release",
+       "benchmark": "livecodebench",
+       "model": "intern-s1",
+       "empty_rate": 0.4872
+      },
+      {
+       "config": "bench-release",
+       "benchmark": "aime",
+       "model": "intern-s1",
+       "empty_rate": 0.4667
+      },
+      {
+       "config": "bench-release",
+       "benchmark": "livemathbench",
+       "model": "intern-s1",
+       "empty_rate": 0.1818
+      },
+      {
+       "config": "bench-release",
+       "benchmark": "livemathbench",
+       "model": "glm-4.6",
+       "empty_rate": 0.1653
+      },
+      {
+       "config": "bench-release",
+       "benchmark": "aime",
+       "model": "glm-4.6",
+       "empty_rate": 0.15
+      },
+      {
+       "config": "bench-release",
+       "benchmark": "gpqa",
+       "model": "intern-s1",
+       "empty_rate": 0.1111
+      },
+      {
+       "config": "bench-release",
+       "benchmark": "swe-bench",
+       "model": "qwen3-235b-a22b-thinking-2507",
+       "empty_rate": 0.086
+      },
+      {
+       "config": "bench-release",
+       "benchmark": "gpqa",
+       "model": "glm-4.6",
+       "empty_rate": 0.0808
+      }
+     ]
+    }
+   },
+   "splits": {
+    "rule": "sha256(seed:query_hash) parity, seed aicompass-benchmarks-v1",
+    "queries": {
+     "evidence": 12167,
+     "heldout": 12081
+    },
+    "ids_sha256": {
+     "evidence": "6dbfa33dbbe0e7d90c0986f8a4fe2ad71d6181ec3b2cf64eceadf1ee945225e1",
+     "heldout": "2c44b775e89f74127381a644bae6977f72dd812624e5f3315663a36d1cb6fd2a"
+    },
+    "in_both_partitions": 0
+   }
+  },
+  "xroutebench": {
+   "identity": {
+    "repo": "ulab-ai/xRouteBench",
+    "paper": "LLMRouter: Unified Infrastructure for Developing, Evaluating, and Deploying LLM Routers",
+    "authors": "Feng, Yu, Zhang, Dai, Yuan, Lei, Zhang, Zhu, Yue, Xuan, Liu, You",
+    "year": 2026,
+    "arxiv": "2608.06867",
+    "code": "https://github.com/ulab-uiuc/LLMRouter",
+    "data_license": "not stated on the dataset card",
+    "citation": "T. Feng et al., LLMRouter: Unified infrastructure for developing, evaluating, and deploying LLM routers, arXiv:2608.06867, 2026.",
+    "revision": "ea4b6e1b29d9a734f55f0a637baf326bad6aa681",
+    "downloaded": "2026-12-01",
+    "excluded_files": {}
+   },
+   "files": {
+    "README.md": {
+     "size": 8051,
+     "sha256": "dde389f42afa96cc98d4d29096a7200dfe0a9ed1ffd75f1208a31aa5fe0604c6",
+     "verified_against": "size, then own checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/README.md",
+     "retrieved_at": "2026-12-01T16:10:06.307418+00:00"
+    },
+    "llm_candidates/train.parquet": {
+     "size": 8450,
+     "sha256": "ba72146533ae68641e382759c90ff5bc53eb903956d4e748b7f3c0111907541f",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/llm_candidates/train.parquet",
+     "retrieved_at": "2026-12-01T16:10:06.855663+00:00"
+    },
+    "llmrouter_generic/test.parquet": {
+     "size": 10484956,
+     "sha256": "cc7f33f03298c734c1f4b3c380d8d9b84dc8723eb0d08f850de033d2645778f4",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/llmrouter_generic/test.parquet",
+     "retrieved_at": "2026-12-01T16:10:08.224134+00:00"
+    },
+    "llmrouter_generic/train.parquet": {
+     "size": 10917678,
+     "sha256": "6ae53d6b619396271e345a242bd32c253fc9796a45a75d3c122ad74843f8a7ef",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/llmrouter_generic/train.parquet",
+     "retrieved_at": "2026-12-01T16:10:10.519348+00:00"
+    },
+    "llmrouter_generic_queries/test.parquet": {
+     "size": 1019198,
+     "sha256": "85fca31b17c56c896bc9fb6d8a29f505618b647996c9a87fb2ab4ceb35d090e5",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/llmrouter_generic_queries/test.parquet",
+     "retrieved_at": "2026-12-01T16:10:11.355999+00:00"
+    },
+    "llmrouter_generic_queries/train.parquet": {
+     "size": 1522193,
+     "sha256": "ccbf013557a6badb2af35c4435abbca0674f6a3efa98a199f122a110a0b6bd62",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/llmrouter_generic_queries/train.parquet",
+     "retrieved_at": "2026-12-01T16:10:12.873863+00:00"
+    },
+    "llmrouter_generic_queries/valid.parquet": {
+     "size": 190257,
+     "sha256": "ada0e2ed19732c4ca6087d6f39f9ae3c953ea6bf239bfc3f95822388a1fb68a6",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/llmrouter_generic_queries/valid.parquet",
+     "retrieved_at": "2026-12-01T16:10:14.153936+00:00"
+    },
+    "memory_locomo/test.parquet": {
+     "size": 171191,
+     "sha256": "3a37b0b5b60053c4cdb315a747916a19de1f472c1f6089f5aa59c83832dbd3aa",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/memory_locomo/test.parquet",
+     "retrieved_at": "2026-12-01T16:10:15.609398+00:00"
+    },
+    "memory_locomo/train.parquet": {
+     "size": 506866,
+     "sha256": "f616c81de94e61a97d1d7e6aea46685f89636123cc167dfbe7fadaa46555fdbb",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/memory_locomo/train.parquet",
+     "retrieved_at": "2026-12-01T16:10:17.030329+00:00"
+    },
+    "memory_locomo_queries/test.parquet": {
+     "size": 72921,
+     "sha256": "23712199a326b67f70f8d5f92eb0f782c66a554b463f6b22e87540d5d3701563",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/memory_locomo_queries/test.parquet",
+     "retrieved_at": "2026-12-01T16:10:18.567430+00:00"
+    },
+    "memory_locomo_queries/train.parquet": {
+     "size": 185796,
+     "sha256": "14bd84a6857d6bcba5e2b6af5d745f8eb18079a5dc0cb03c521b7e12bcf8bdff",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/memory_locomo_queries/train.parquet",
+     "retrieved_at": "2026-12-01T16:10:19.842950+00:00"
+    },
+    "memory_locomo_queries/valid.parquet": {
+     "size": 76536,
+     "sha256": "77d0d2e5acfa79b08021de121a8d14017ba4c6889bb633456bbc549eb7096e5b",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/memory_locomo_queries/valid.parquet",
+     "retrieved_at": "2026-12-01T16:10:21.010565+00:00"
+    },
+    "memory_longmemeval/test.parquet": {
+     "size": 368715,
+     "sha256": "13225326567880a23d9c5fbcb62ee42e30d5628a3adbd6d812d17fe82d3d96cc",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/memory_longmemeval/test.parquet",
+     "retrieved_at": "2026-12-01T16:10:22.340916+00:00"
+    },
+    "memory_longmemeval/train.parquet": {
+     "size": 1137597,
+     "sha256": "02e45e3c6629ce57673a783d686f5ddb08e6cd16ee7e7d120007c4c753b17ea9",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/memory_longmemeval/train.parquet",
+     "retrieved_at": "2026-12-01T16:10:23.994547+00:00"
+    },
+    "memory_longmemeval_queries/test.parquet": {
+     "size": 308814,
+     "sha256": "5b9bacf54e9f7a343a51da598d141483e51f86629dc5faf7690e12897d1ae88f",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/memory_longmemeval_queries/test.parquet",
+     "retrieved_at": "2026-12-01T16:10:25.274268+00:00"
+    },
+    "memory_longmemeval_queries/train.parquet": {
+     "size": 904314,
+     "sha256": "94e852f07a5d6a394ffc6a16f35e84066c5c419e9f4cfe71032320efb7e7c8ec",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/memory_longmemeval_queries/train.parquet",
+     "retrieved_at": "2026-12-01T16:10:26.812656+00:00"
+    },
+    "memory_longmemeval_queries/valid.parquet": {
+     "size": 281210,
+     "sha256": "c88b38687eab43ce3516a8a51e8fb34f36373099454b339b20aefd98ec93f265",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/memory_longmemeval_queries/valid.parquet",
+     "retrieved_at": "2026-12-01T16:10:28.118788+00:00"
+    },
+    "multimodal_geometry3k/test.parquet": {
+     "size": 453364,
+     "sha256": "f012971d7d043b4e6762f05cae969e7882a4ad45b741f9fe0812ff97ade3763c",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/multimodal_geometry3k/test.parquet",
+     "retrieved_at": "2026-12-01T16:10:29.472203+00:00"
+    },
+    "multimodal_geometry3k/train.parquet": {
+     "size": 3362957,
+     "sha256": "d3c99c649e3759337f760ff9b60547b11c97275c2b5ccd6a5823dfc7420d4cee",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/multimodal_geometry3k/train.parquet",
+     "retrieved_at": "2026-12-01T16:10:31.326445+00:00"
+    },
+    "multimodal_geometry3k_queries/test.parquet": {
+     "size": 12457,
+     "sha256": "a1619c32aac43df9273c2fef624e50ea329b04037b4c5a18691922f0e5129c3d",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/multimodal_geometry3k_queries/test.parquet",
+     "retrieved_at": "2026-12-01T16:10:32.291396+00:00"
+    },
+    "multimodal_geometry3k_queries/train.parquet": {
+     "size": 49918,
+     "sha256": "3645418bbb05ce666869ec252c799b7de02595655223db801ac5fb22ed19afda",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/multimodal_geometry3k_queries/train.parquet",
+     "retrieved_at": "2026-12-01T16:10:33.405467+00:00"
+    },
+    "multimodal_geometry3k_queries/valid.parquet": {
+     "size": 13166,
+     "sha256": "e51301243b32933d5489a56a1f5905bf93cc638cd3abcfb9cdb491676008fdfe",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/multimodal_geometry3k_queries/valid.parquet",
+     "retrieved_at": "2026-12-01T16:10:34.375027+00:00"
+    },
+    "multimodal_mathvista/test.parquet": {
+     "size": 536072,
+     "sha256": "d37f1abd1c101df6a04459ac62d9c51b17df8b51b07e137959b95a37a7ddb089",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/multimodal_mathvista/test.parquet",
+     "retrieved_at": "2026-12-01T16:10:35.783421+00:00"
+    },
+    "multimodal_mathvista/train.parquet": {
+     "size": 4133446,
+     "sha256": "9d39af035bf8147c642b320685559e2b47187473633baa9bf8ff88f7b64da9d0",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/multimodal_mathvista/train.parquet",
+     "retrieved_at": "2026-12-01T16:10:37.813216+00:00"
+    },
+    "multimodal_mathvista_queries/test.parquet": {
+     "size": 28975,
+     "sha256": "7b6d106b1ceda06be6ae76413c487674dec4071bee4ded4d329381561f0e084d",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/multimodal_mathvista_queries/test.parquet",
+     "retrieved_at": "2026-12-01T16:10:38.317948+00:00"
+    },
+    "multimodal_mathvista_queries/train.parquet": {
+     "size": 163108,
+     "sha256": "d3798b781656535aad6ec7411c3dfa108026f48c999f2e41e2588794c54c382c",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/multimodal_mathvista_queries/train.parquet",
+     "retrieved_at": "2026-12-01T16:10:39.477526+00:00"
+    },
+    "multimodal_mathvista_queries/valid.parquet": {
+     "size": 29125,
+     "sha256": "9fe375279e73b68cb95f0185178faf74da1876d8acfbece5e2e6f32f209bea45",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/multimodal_mathvista_queries/valid.parquet",
+     "retrieved_at": "2026-12-01T16:10:40.531287+00:00"
+    },
+    "personalized/test.parquet": {
+     "size": 564345,
+     "sha256": "1af77d50fc014d91e014f671958a203c97cd87f3d4a0b133d7ce33e5e59ce051",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/personalized/test.parquet",
+     "retrieved_at": "2026-12-01T16:10:42.000783+00:00"
+    },
+    "personalized/train.parquet": {
+     "size": 4298899,
+     "sha256": "b297efa2fa6b717e7dda402cb660af37a0c246448a478a59ebabe2fddb370ae6",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/personalized/train.parquet",
+     "retrieved_at": "2026-12-01T16:10:44.708433+00:00"
+    },
+    "personalized_queries/test.parquet": {
+     "size": 44813,
+     "sha256": "01a5fc0c8a830a752bc654117f44cbdf85598698d89fc1dec653b873b1b2d6b6",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/personalized_queries/test.parquet",
+     "retrieved_at": "2026-12-01T16:10:45.763459+00:00"
+    },
+    "personalized_queries/train.parquet": {
+     "size": 259877,
+     "sha256": "f3164f441a93bde263d2c137dee9dd8a280c2098caa5eb425c276da0dc5f499d",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/personalized_queries/train.parquet",
+     "retrieved_at": "2026-12-01T16:10:47.071939+00:00"
+    },
+    "personalized_queries/valid.parquet": {
+     "size": 43872,
+     "sha256": "26b099ed804723681c0a14c182a61f5b7eb8dc4885dadd7a7ee56e258e9ac8a1",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/personalized_queries/valid.parquet",
+     "retrieved_at": "2026-12-01T16:10:48.128969+00:00"
+    },
+    "timeseries/test.parquet": {
+     "size": 417488,
+     "sha256": "c86a8270f2be4c09275d4bddf8853f6a57922afa1c5255b2e15b5d958c4195a8",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/timeseries/test.parquet",
+     "retrieved_at": "2026-12-01T16:10:49.476571+00:00"
+    },
+    "timeseries/train.parquet": {
+     "size": 3380671,
+     "sha256": "854142706b0809a80c1d0973101a037d11abaa516ca575a433ae7bf41c8fd552",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/timeseries/train.parquet",
+     "retrieved_at": "2026-12-01T16:10:50.991346+00:00"
+    },
+    "timeseries_queries/test.parquet": {
+     "size": 141092,
+     "sha256": "9aa92386b5f1ce0e74c7e5b9c0b462b50a44ba8e8adba5e5e65a3c0cf30fffd9",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/timeseries_queries/test.parquet",
+     "retrieved_at": "2026-12-01T16:10:53.163276+00:00"
+    },
+    "timeseries_queries/train.parquet": {
+     "size": 985195,
+     "sha256": "f44b5e8b164cc29e4a21577a73da0a0479e798170d62f1442017c1f11e0c428c",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/timeseries_queries/train.parquet",
+     "retrieved_at": "2026-12-01T16:10:54.630846+00:00"
+    },
+    "timeseries_queries/valid.parquet": {
+     "size": 126781,
+     "sha256": "94636c83a7b18ac93d05a9cfc6066c4ede4289c7666797efdea0768868514a2d",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/timeseries_queries/valid.parquet",
+     "retrieved_at": "2026-12-01T16:10:55.803663+00:00"
+    },
+    "video/test.parquet": {
+     "size": 29202,
+     "sha256": "2a578aa2c5872150c155ee72717b7a7cfcef23643a5fe41254685fda6d0c8b92",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/video/test.parquet",
+     "retrieved_at": "2026-12-01T16:10:56.860073+00:00"
+    },
+    "video/train.parquet": {
+     "size": 106518,
+     "sha256": "8338b38683e015fb106291f98e65e0a492138351726e4f1e6e3100cd2e53085d",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/video/train.parquet",
+     "retrieved_at": "2026-12-01T16:10:57.526961+00:00"
+    },
+    "video_queries/test.parquet": {
+     "size": 11405,
+     "sha256": "870a5e77f81f14f340a3c91f813bdcf54c0b792a151486e7dd90f573d07b4803",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/video_queries/test.parquet",
+     "retrieved_at": "2026-12-01T16:10:58.493900+00:00"
+    },
+    "video_queries/train.parquet": {
+     "size": 22460,
+     "sha256": "6b3bfe1d3510b8929c5ac1ecc6fee169308aab6dd73c11dd478874e18d52b814",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/video_queries/train.parquet",
+     "retrieved_at": "2026-12-01T16:10:59.622121+00:00"
+    },
+    "video_queries/valid.parquet": {
+     "size": 11061,
+     "sha256": "bbd62335b942ad957134e89cc55562a80403ce52ebdb3abf1f4472a96b13a4ad",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/xRouteBench/resolve/ea4b6e1b29d9/video_queries/valid.parquet",
+     "retrieved_at": "2026-12-01T16:11:00.661257+00:00"
+    }
+   },
+   "schema": {
+    "llm_candidates/train": {
+     "rows": 18,
+     "columns": [
+      "model_name",
+      "size",
+      "input_price_per_1m",
+      "output_price_per_1m",
+      "service",
+      "api_model_id",
+      "description"
+     ]
+    },
+    "llmrouter_generic/test": {
+     "rows": 67122,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id",
+      "model_name",
+      "response",
+      "token_num",
+      "input_tokens",
+      "output_tokens",
+      "response_time",
+      "performance",
+      "embedding_id"
+     ]
+    },
+    "llmrouter_generic/train": {
+     "rows": 80802,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id",
+      "model_name",
+      "response",
+      "token_num",
+      "input_tokens",
+      "output_tokens",
+      "response_time",
+      "performance",
+      "embedding_id"
+     ]
+    },
+    "llmrouter_generic_queries/test": {
+     "rows": 3729,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id"
+     ]
+    },
+    "llmrouter_generic_queries/train": {
+     "rows": 4489,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id"
+     ]
+    },
+    "llmrouter_generic_queries/valid": {
+     "rows": 523,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id"
+     ]
+    },
+    "memory_locomo/test": {
+     "rows": 5652,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id",
+      "model_name",
+      "response",
+      "token_num",
+      "input_tokens",
+      "output_tokens",
+      "response_time",
+      "performance",
+      "embedding_id",
+      "category",
+      "conversation_id"
+     ]
+    },
+    "memory_locomo/train": {
+     "rows": 15930,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id",
+      "model_name",
+      "response",
+      "token_num",
+      "input_tokens",
+      "output_tokens",
+      "response_time",
+      "performance",
+      "embedding_id",
+      "category",
+      "conversation_id"
+     ]
+    },
+    "memory_locomo_queries/test": {
+     "rows": 314,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id",
+      "conversation_id",
+      "category"
+     ]
+    },
+    "memory_locomo_queries/train": {
+     "rows": 885,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id",
+      "conversation_id",
+      "category"
+     ]
+    },
+    "memory_locomo_queries/valid": {
+     "rows": 341,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id",
+      "conversation_id",
+      "category"
+     ]
+    },
+    "memory_longmemeval/test": {
+     "rows": 1818,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id",
+      "model_name",
+      "response",
+      "token_num",
+      "input_tokens",
+      "output_tokens",
+      "response_time",
+      "performance",
+      "embedding_id",
+      "category",
+      "conversation_id"
+     ]
+    },
+    "memory_longmemeval/train": {
+     "rows": 4986,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id",
+      "model_name",
+      "response",
+      "token_num",
+      "input_tokens",
+      "output_tokens",
+      "response_time",
+      "performance",
+      "embedding_id",
+      "category",
+      "conversation_id"
+     ]
+    },
+    "memory_longmemeval_queries/test": {
+     "rows": 101,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id",
+      "conversation_id",
+      "category"
+     ]
+    },
+    "memory_longmemeval_queries/train": {
+     "rows": 277,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id",
+      "conversation_id",
+      "category"
+     ]
+    },
+    "memory_longmemeval_queries/valid": {
+     "rows": 92,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id",
+      "conversation_id",
+      "category"
+     ]
+    },
+    "multimodal_geometry3k/test": {
+     "rows": 1098,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id",
+      "model_name",
+      "response",
+      "token_num",
+      "input_tokens",
+      "output_tokens",
+      "response_time",
+      "performance",
+      "embedding_id"
+     ]
+    },
+    "multimodal_geometry3k/train": {
+     "rows": 8640,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id",
+      "model_name",
+      "response",
+      "token_num",
+      "input_tokens",
+      "output_tokens",
+      "response_time",
+      "performance",
+      "embedding_id"
+     ]
+    },
+    "multimodal_geometry3k_queries/test": {
+     "rows": 61,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id"
+     ]
+    },
+    "multimodal_geometry3k_queries/train": {
+     "rows": 480,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id"
+     ]
+    },
+    "multimodal_geometry3k_queries/valid": {
+     "rows": 60,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id"
+     ]
+    },
+    "multimodal_mathvista/test": {
+     "rows": 1800,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id",
+      "model_name",
+      "response",
+      "token_num",
+      "input_tokens",
+      "output_tokens",
+      "response_time",
+      "performance",
+      "embedding_id"
+     ]
+    },
+    "multimodal_mathvista/train": {
+     "rows": 14400,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id",
+      "model_name",
+      "response",
+      "token_num",
+      "input_tokens",
+      "output_tokens",
+      "response_time",
+      "performance",
+      "embedding_id"
+     ]
+    },
+    "multimodal_mathvista_queries/test": {
+     "rows": 100,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id"
+     ]
+    },
+    "multimodal_mathvista_queries/train": {
+     "rows": 800,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id"
+     ]
+    },
+    "multimodal_mathvista_queries/valid": {
+     "rows": 100,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id"
+     ]
+    },
+    "personalized/test": {
+     "rows": 308,
+     "columns": [
+      "task_name",
+      "task_id",
+      "query",
+      "metric",
+      "embedding_id",
+      "model_1",
+      "model_2",
+      "answer_1",
+      "answer_2",
+      "judge",
+      "persona_id",
+      "persona"
+     ]
+    },
+    "personalized/train": {
+     "rows": 2464,
+     "columns": [
+      "task_name",
+      "task_id",
+      "query",
+      "metric",
+      "embedding_id",
+      "model_1",
+      "model_2",
+      "answer_1",
+      "answer_2",
+      "judge",
+      "persona_id",
+      "persona"
+     ]
+    },
+    "personalized_queries/test": {
+     "rows": 308,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id"
+     ]
+    },
+    "personalized_queries/train": {
+     "rows": 2464,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id"
+     ]
+    },
+    "personalized_queries/valid": {
+     "rows": 308,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id"
+     ]
+    },
+    "timeseries/test": {
+     "rows": 2286,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id",
+      "model_name",
+      "response",
+      "token_num",
+      "input_tokens",
+      "output_tokens",
+      "response_time",
+      "performance",
+      "embedding_id"
+     ]
+    },
+    "timeseries/train": {
+     "rows": 17568,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id",
+      "model_name",
+      "response",
+      "token_num",
+      "input_tokens",
+      "output_tokens",
+      "response_time",
+      "performance",
+      "embedding_id"
+     ]
+    },
+    "timeseries_queries/test": {
+     "rows": 127,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id"
+     ]
+    },
+    "timeseries_queries/train": {
+     "rows": 976,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id"
+     ]
+    },
+    "timeseries_queries/valid": {
+     "rows": 120,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id"
+     ]
+    },
+    "video/test": {
+     "rows": 486,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id",
+      "model_name",
+      "response",
+      "token_num",
+      "input_tokens",
+      "output_tokens",
+      "response_time",
+      "performance",
+      "embedding_id"
+     ]
+    },
+    "video/train": {
+     "rows": 3618,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id",
+      "model_name",
+      "response",
+      "token_num",
+      "input_tokens",
+      "output_tokens",
+      "response_time",
+      "performance",
+      "embedding_id"
+     ]
+    },
+    "video_queries/test": {
+     "rows": 27,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id"
+     ]
+    },
+    "video_queries/train": {
+     "rows": 201,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id"
+     ]
+    },
+    "video_queries/valid": {
+     "rows": 24,
+     "columns": [
+      "task_name",
+      "query",
+      "ground_truth",
+      "metric",
+      "choices",
+      "task_id"
+     ]
+    },
+    "llm_candidates_rows": [
+     {
+      "model_name": "qwen2.5-7b-instruct",
+      "size": "7B",
+      "input_price_per_1m": 0.2,
+      "output_price_per_1m": 0.2,
+      "service": "NVIDIA",
+      "api_model_id": "qwen/qwen2.5-7b-instruct"
+     },
+     {
+      "model_name": "gemma-2-9b-it",
+      "size": "9B",
+      "input_price_per_1m": 0.1,
+      "output_price_per_1m": 0.1,
+      "service": "NVIDIA",
+      "api_model_id": "google/gemma-2-9b-it"
+     },
+     {
+      "model_name": "llama-3-8b-instruct-lite",
+      "size": "8B",
+      "input_price_per_1m": 0.1,
+      "output_price_per_1m": 0.1,
+      "service": "Together",
+      "api_model_id": "meta-llama/Meta-Llama-3-8B-Instruct-Lite"
+     },
+     {
+      "model_name": "qwen2.5-7b-instruct-turbo",
+      "size": "7B",
+      "input_price_per_1m": 0.3,
+      "output_price_per_1m": 0.3,
+      "service": "Together",
+      "api_model_id": "Qwen/Qwen2.5-7B-Instruct-Turbo"
+     },
+     {
+      "model_name": "mistral-7b-instruct-v0.3",
+      "size": "7B",
+      "input_price_per_1m": 0.2,
+      "output_price_per_1m": 0.2,
+      "service": "NVIDIA",
+      "api_model_id": "mistralai/mistral-7b-instruct-v0.3"
+     },
+     {
+      "model_name": "qwen3-next-80b-a3b-instruct",
+      "size": "80B",
+      "input_price_per_1m": 0.15,
+      "output_price_per_1m": 1.5,
+      "service": "Together",
+      "api_model_id": "Qwen/Qwen3-Next-80B-A3B-Instruct"
+     },
+     {
+      "model_name": "llama3-70b-instruct",
+      "size": "70B",
+      "input_price_per_1m": 0.9,
+      "output_price_per_1m": 0.9,
+      "service": "NVIDIA",
+      "api_model_id": "meta/llama3-70b-instruct"
+     },
+     {
+      "model_name": "mixtral-8x7b-instruct-v0.1",
+      "size": "46.7B",
+      "input_price_per_1m": 0.6,
+      "output_price_per_1m": 0.6,
+      "service": "NVIDIA",
+      "api_model_id": "mistralai/mixtral-8x7b-instruct-v0.1"
+     },
+     {
+      "model_name": "mixtral-8x22b-instruct-v0.1",
+      "size": "140.6B",
+      "input_price_per_1m": 1.2,
+      "output_price_per_1m": 1.2,
+      "service": "NVIDIA",
+      "api_model_id": "mistralai/mixtral-8x22b-instruct-v0.1"
+     },
+     {
+      "model_name": "gpt-oss-20b",
+      "size": "20B",
+      "input_price_per_1m": 0.05,
+      "output_price_per_1m": 0.2,
+      "service": "Together",
+      "api_model_id": "openai/gpt-oss-20b"
+     },
+     {
+      "model_name": "mistral-small-3-24b-instruct",
+      "size": "24B",
+      "input_price_per_1m": 0.1,
+      "output_price_per_1m": 0.3,
+      "service": "Together",
+      "api_model_id": "mistralai/Mistral-Small-24B-Instruct-2501"
+     },
+     {
+      "model_name": "llama-4-maverick",
+      "size": "402B",
+      "input_price_per_1m": 0.27,
+      "output_price_per_1m": 0.85,
+      "service": "Together",
+      "api_model_id": "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8"
+     },
+     {
+      "model_name": "rnj-1-instruct",
+      "size": "15B",
+      "input_price_per_1m": 0.15,
+      "output_price_per_1m": 0.15,
+      "service": "Together",
+      "api_model_id": "essentialai/rnj-1-instruct"
+     },
+     {
+      "model_name": "gpt-oss-120b",
+      "size": "120B",
+      "input_price_per_1m": 0.15,
+      "output_price_per_1m": 0.6,
+      "service": "Together",
+      "api_model_id": "openai/gpt-oss-120b"
+     },
+     {
+      "model_name": "qwen3-coder-next",
+      "size": "200B",
+      "input_price_per_1m": 0.5,
+      "output_price_per_1m": 1.2,
+      "service": "Together",
+      "api_model_id": "Qwen/Qwen3-Coder-Next-FP8"
+     },
+     {
+      "model_name": "deepseek-v3.1",
+      "size": "671B",
+      "input_price_per_1m": 0.6,
+      "output_price_per_1m": 1.7,
+      "service": "Together",
+      "api_model_id": "deepseek-ai/DeepSeek-V3.1"
+     },
+     {
+      "model_name": "llama-3.3-70b-instruct-turbo",
+      "size": "70B",
+      "input_price_per_1m": 0.88,
+      "output_price_per_1m": 0.88,
+      "service": "Together",
+      "api_model_id": "meta-llama/Llama-3.3-70B-Instruct-Turbo"
+     },
+     {
+      "model_name": "cogito-v2-1-671b",
+      "size": "671B",
+      "input_price_per_1m": 1.25,
+      "output_price_per_1m": 1.25,
+      "service": "Together",
+      "api_model_id": "deepcogito/cogito-v2-1-671b"
+     }
+    ]
+   },
+   "cleaning": {
+    "invalid_values": {
+     "llmrouter_generic/test:score": 0,
+     "llmrouter_generic/test:input_tokens": 0,
+     "llmrouter_generic/test:output_tokens": 0,
+     "llmrouter_generic/test:latency_s": 0,
+     "llmrouter_generic/train:score": 0,
+     "llmrouter_generic/train:input_tokens": 0,
+     "llmrouter_generic/train:output_tokens": 0,
+     "llmrouter_generic/train:latency_s": 0,
+     "memory_locomo/test:score": 0,
+     "memory_locomo/test:input_tokens": 0,
+     "memory_locomo/test:output_tokens": 0,
+     "memory_locomo/test:latency_s": 0,
+     "memory_locomo/train:score": 0,
+     "memory_locomo/train:input_tokens": 0,
+     "memory_locomo/train:output_tokens": 0,
+     "memory_locomo/train:latency_s": 0,
+     "memory_longmemeval/test:score": 0,
+     "memory_longmemeval/test:input_tokens": 0,
+     "memory_longmemeval/test:output_tokens": 0,
+     "memory_longmemeval/test:latency_s": 0,
+     "memory_longmemeval/train:score": 0,
+     "memory_longmemeval/train:input_tokens": 0,
+     "memory_longmemeval/train:output_tokens": 0,
+     "memory_longmemeval/train:latency_s": 0,
+     "multimodal_geometry3k/test:score": 0,
+     "multimodal_geometry3k/test:input_tokens": 0,
+     "multimodal_geometry3k/test:output_tokens": 0,
+     "multimodal_geometry3k/test:latency_s": 0,
+     "multimodal_geometry3k/train:score": 0,
+     "multimodal_geometry3k/train:input_tokens": 0,
+     "multimodal_geometry3k/train:output_tokens": 0,
+     "multimodal_geometry3k/train:latency_s": 0,
+     "multimodal_mathvista/test:score": 0,
+     "multimodal_mathvista/test:input_tokens": 0,
+     "multimodal_mathvista/test:output_tokens": 0,
+     "multimodal_mathvista/test:latency_s": 0,
+     "multimodal_mathvista/train:score": 0,
+     "multimodal_mathvista/train:input_tokens": 0,
+     "multimodal_mathvista/train:output_tokens": 0,
+     "multimodal_mathvista/train:latency_s": 0,
+     "timeseries/test:score": 0,
+     "timeseries/test:input_tokens": 0,
+     "timeseries/test:output_tokens": 0,
+     "timeseries/test:latency_s": 0,
+     "timeseries/train:score": 0,
+     "timeseries/train:input_tokens": 0,
+     "timeseries/train:output_tokens": 0,
+     "timeseries/train:latency_s": 0,
+     "video/test:score": 0,
+     "video/test:input_tokens": 0,
+     "video/test:output_tokens": 0,
+     "video/test:latency_s": 0,
+     "video/train:score": 0,
+     "video/train:input_tokens": 0,
+     "video/train:output_tokens": 0,
+     "video/train:latency_s": 0
+    },
+    "removed_rows": {
+     "llmrouter_generic/test: repeated (benchmark, model, query)": 0,
+     "llmrouter_generic/train: repeated (benchmark, model, query)": 18,
+     "memory_locomo/test: repeated (benchmark, model, query)": 0,
+     "memory_locomo/train: repeated (benchmark, model, query)": 0,
+     "memory_longmemeval/test: repeated (benchmark, model, query)": 0,
+     "memory_longmemeval/train: repeated (benchmark, model, query)": 0,
+     "multimodal_geometry3k/test: repeated (benchmark, model, query)": 0,
+     "multimodal_geometry3k/train: repeated (benchmark, model, query)": 0,
+     "multimodal_mathvista/test: repeated (benchmark, model, query)": 0,
+     "multimodal_mathvista/train: repeated (benchmark, model, query)": 0,
+     "timeseries/test: repeated (benchmark, model, query)": 0,
+     "timeseries/train: repeated (benchmark, model, query)": 0,
+     "video/test: repeated (benchmark, model, query)": 0,
+     "video/train: repeated (benchmark, model, query)": 0
+    },
+    "notes": {
+     "cost_usd": "derived with the dataset card's own formula from its candidate price table; historical, not current API pricing"
+    }
+   },
+   "dimensions": {
+    "observations": 226188,
+    "unique_queries": 12565,
+    "models": 18,
+    "benchmarks_or_tasks": 27,
+    "downloaded_files": 42,
+    "downloaded_bytes": 47391010,
+    "model_names": [
+     "cogito-v2-1-671b",
+     "deepseek-v3.1",
+     "gemma-2-9b-it",
+     "gpt-oss-120b",
+     "gpt-oss-20b",
+     "llama-3-8b-instruct-lite",
+     "llama-3.3-70b-instruct-turbo",
+     "llama-4-maverick",
+     "llama3-70b-instruct",
+     "mistral-7b-instruct-v0.3",
+     "mistral-small-3-24b-instruct",
+     "mixtral-8x22b-instruct-v0.1",
+     "mixtral-8x7b-instruct-v0.1",
+     "qwen2.5-7b-instruct",
+     "qwen2.5-7b-instruct-turbo",
+     "qwen3-coder-next",
+     "qwen3-next-80b-a3b-instruct",
+     "rnj-1-instruct"
+    ]
+   },
+   "coverage": [
+    {
+     "config": "llmrouter_generic",
+     "benchmark": "aime_2020_2024",
+     "models": 18,
+     "queries": 120,
+     "observations": 2160
+    },
+    {
+     "config": "llmrouter_generic",
+     "benchmark": "arc_challenge",
+     "models": 18,
+     "queries": 949,
+     "observations": 17082
+    },
+    {
+     "config": "llmrouter_generic",
+     "benchmark": "boolq",
+     "models": 18,
+     "queries": 450,
+     "observations": 8100
+    },
+    {
+     "config": "llmrouter_generic",
+     "benchmark": "commonsense_qa",
+     "models": 18,
+     "queries": 450,
+     "observations": 8100
+    },
+    {
+     "config": "llmrouter_generic",
+     "benchmark": "gsm8k",
+     "models": 18,
+     "queries": 950,
+     "observations": 17100
+    },
+    {
+     "config": "llmrouter_generic",
+     "benchmark": "hellaswag",
+     "models": 18,
+     "queries": 450,
+     "observations": 8100
+    },
+    {
+     "config": "llmrouter_generic",
+     "benchmark": "human_eval",
+     "models": 18,
+     "queries": 148,
+     "observations": 2664
+    },
+    {
+     "config": "llmrouter_generic",
+     "benchmark": "math",
+     "models": 18,
+     "queries": 950,
+     "observations": 17100
+    },
+    {
+     "config": "llmrouter_generic",
+     "benchmark": "mbpp",
+     "models": 18,
+     "queries": 837,
+     "observations": 15066
+    },
+    {
+     "config": "llmrouter_generic",
+     "benchmark": "mmlu",
+     "models": 18,
+     "queries": 950,
+     "observations": 17100
+    },
+    {
+     "config": "llmrouter_generic",
+     "benchmark": "mmlu_pro",
+     "models": 18,
+     "queries": 563,
+     "observations": 10134
+    },
+    {
+     "config": "llmrouter_generic",
+     "benchmark": "openbook_qa",
+     "models": 18,
+     "queries": 950,
+     "observations": 17100
+    },
+    {
+     "config": "llmrouter_generic",
+     "benchmark": "squad",
+     "models": 18,
+     "queries": 450,
+     "observations": 8100
+    },
+    {
+     "config": "memory_locomo",
+     "benchmark": "locomo",
+     "models": 18,
+     "queries": 1199,
+     "observations": 21582
+    },
+    {
+     "config": "memory_longmemeval",
+     "benchmark": "longmemeval",
+     "models": 18,
+     "queries": 378,
+     "observations": 6804
+    },
+    {
+     "config": "multimodal_geometry3k",
+     "benchmark": "geometry3k",
+     "models": 18,
+     "queries": 541,
+     "observations": 9738
+    },
+    {
+     "config": "multimodal_mathvista",
+     "benchmark": "mathvista",
+     "models": 18,
+     "queries": 900,
+     "observations": 16200
+    },
+    {
+     "config": "timeseries",
+     "benchmark": "anomaly-detection",
+     "models": 18,
+     "queries": 117,
+     "observations": 2106
+    },
+    {
+     "config": "timeseries",
+     "benchmark": "causality-analysis",
+     "models": 18,
+     "queries": 57,
+     "observations": 1026
+    },
+    {
+     "config": "timeseries",
+     "benchmark": "event-prediction",
+     "models": 18,
+     "queries": 324,
+     "observations": 5832
+    },
+    {
+     "config": "timeseries",
+     "benchmark": "inductive-reasoning",
+     "models": 18,
+     "queries": 90,
+     "observations": 1620
+    },
+    {
+     "config": "timeseries",
+     "benchmark": "noise-understanding",
+     "models": 18,
+     "queries": 79,
+     "observations": 1422
+    },
+    {
+     "config": "timeseries",
+     "benchmark": "pattern-recognition",
+     "models": 18,
+     "queries": 334,
+     "observations": 6012
+    },
+    {
+     "config": "timeseries",
+     "benchmark": "similarity-analysis",
+     "models": 18,
+     "queries": 102,
+     "observations": 1836
+    },
+    {
+     "config": "video",
+     "benchmark": "charades_ego_activity",
+     "models": 18,
+     "queries": 76,
+     "observations": 1368
+    },
+    {
+     "config": "video",
+     "benchmark": "charades_ego_object",
+     "models": 18,
+     "queries": 76,
+     "observations": 1368
+    },
+    {
+     "config": "video",
+     "benchmark": "charades_ego_verb",
+     "models": 18,
+     "queries": 76,
+     "observations": 1368
+    }
+   ],
+   "metrics": {
+    "score": {
+     "meaning": "the dataset's performance column",
+     "unit_scale": "0-1",
+     "direction": "higher is better",
+     "collection": "automatic scorer named in the metric column; see the scorer check below",
+     "kind": "measured",
+     "missing_rate": 0.0,
+     "observations": 226188,
+     "min": 0.0,
+     "median": 0.5454545454545451,
+     "max": 1.0,
+     "distinct": 1001,
+     "share_exactly_0_or_1": 0.9124
+    },
+    "input_tokens": {
+     "meaning": "prompt tokens",
+     "unit_scale": "tokens",
+     "direction": "not a quality measure",
+     "collection": "dataset column",
+     "kind": "measured",
+     "missing_rate": 0.0,
+     "observations": 226188,
+     "min": 32.0,
+     "median": 164.0,
+     "max": 4690.0,
+     "distinct": 1596,
+     "share_exactly_0_or_1": null
+    },
+    "output_tokens": {
+     "meaning": "completion tokens",
+     "unit_scale": "tokens",
+     "direction": "not a quality measure",
+     "collection": "dataset column",
+     "kind": "measured",
+     "missing_rate": 0.0,
+     "observations": 226188,
+     "min": 0.0,
+     "median": 44.0,
+     "max": 2365.0,
+     "distinct": 1317,
+     "share_exactly_0_or_1": null
+    },
+    "latency_s": {
+     "meaning": "response_time column",
+     "unit_scale": "seconds",
+     "direction": "lower is better",
+     "collection": "conditions (region, concurrency, streaming, retries) and date are not documented",
+     "kind": "measured",
+     "missing_rate": 0.0,
+     "observations": 226188,
+     "min": 0.112,
+     "median": 1.415,
+     "max": 124.232,
+     "distinct": 16216,
+     "share_exactly_0_or_1": null
+    },
+    "cost_usd": {
+     "meaning": "tokens x the candidate table's per-million price",
+     "unit_scale": "USD per question",
+     "direction": "lower is better",
+     "collection": "derived here with the dataset card's formula",
+     "kind": "derived",
+     "missing_rate": 0.0,
+     "observations": 226188,
+     "min": 1.9000000000000002e-06,
+     "median": 0.00012143000000000001,
+     "max": 0.00595375,
+     "distinct": 36523,
+     "share_exactly_0_or_1": null
+    }
+   },
+   "checks": {
+    "duplicate_rows_after_cleaning": 0,
+    "same_question_text_under_two_benchmarks": 1,
+    "dated_observations": 0,
+    "empty_answers": {
+     "model_benchmark_pairs_over_5_percent_empty": 32,
+     "pairs": 486,
+     "worst": [
+      {
+       "config": "video",
+       "benchmark": "charades_ego_activity",
+       "model": "gpt-oss-20b",
+       "empty_rate": 0.9868
+      },
+      {
+       "config": "llmrouter_generic",
+       "benchmark": "aime_2020_2024",
+       "model": "gpt-oss-20b",
+       "empty_rate": 0.9583
+      },
+      {
+       "config": "llmrouter_generic",
+       "benchmark": "aime_2020_2024",
+       "model": "gpt-oss-120b",
+       "empty_rate": 0.9583
+      },
+      {
+       "config": "video",
+       "benchmark": "charades_ego_activity",
+       "model": "gpt-oss-120b",
+       "empty_rate": 0.8421
+      },
+      {
+       "config": "video",
+       "benchmark": "charades_ego_verb",
+       "model": "gpt-oss-20b",
+       "empty_rate": 0.8421
+      },
+      {
+       "config": "video",
+       "benchmark": "charades_ego_object",
+       "model": "gpt-oss-20b",
+       "empty_rate": 0.8289
+      },
+      {
+       "config": "video",
+       "benchmark": "charades_ego_verb",
+       "model": "gpt-oss-120b",
+       "empty_rate": 0.7105
+      },
+      {
+       "config": "video",
+       "benchmark": "charades_ego_object",
+       "model": "gpt-oss-120b",
+       "empty_rate": 0.6711
+      }
+     ]
+    }
+   },
+   "splits": {
+    "rule": "official train/test split",
+    "queries": {
+     "evidence": 8106,
+     "heldout": 4459
+    },
+    "ids_sha256": {
+     "evidence": "63238284425b613f82edb211024a59597ef39fcc535f341a03c5997833a83c61",
+     "heldout": "45085dcfa38f4de7a21a35e9fdee135950716a3760727dd171fb56c5a3b6ebec"
+    },
+    "in_both_partitions": 0
+   }
+  },
+  "personaroute": {
+   "identity": {
+    "repo": "ulab-ai/PersonaRoute-Bench",
+    "paper": "PersonalizedRouter: Personalized LLM Routing via Graph-based User Preference Modeling",
+    "authors": "Dai, Feng, You",
+    "year": 2025,
+    "arxiv": "2511.16883",
+    "code": "https://github.com/ulab-uiuc/PersonalizedRouter",
+    "data_license": "Apache-2.0 (dataset card)",
+    "citation": "Z. Dai, T. Feng, J. You, PersonalizedRouter: Personalized LLM routing via graph-based user preference modeling, TMLR 2025, arXiv:2511.16883.",
+    "revision": "c3d47ac12011e80bb8c24399ba8b96a2cb8591a7",
+    "downloaded": "2026-12-01",
+    "excluded_files": {
+     "*_large.csv (6 files, about 90 GB) and raw/llm_judge_results_large.csv": "does not fit on disk (92 GB free); per the dataset card they replay the same 240 questions and 10 models under 1,000 simulated user settings",
+     "router_user_{data,train,test}_data_v[12].csv (about 1.3 GB)": "further simulated-user rows over the same questions; the raw files and one split suffice to audit the data, which is not used as evidence",
+     "*.pkl embeddings, .idea/": "not needed; pickle files are not loaded"
+    }
+   },
+   "files": {
+    "README.md": {
+     "size": 3234,
+     "sha256": "44a24809fe30d8b9f1fcab641b7e2984060219dafb86efb1fb63ec972aa7f9e5",
+     "verified_against": "size, then own checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/PersonaRoute-Bench/resolve/c3d47ac12011/README.md",
+     "retrieved_at": "2026-12-01T16:11:01.519639+00:00"
+    },
+    "LLM_Descriptions_v1.json": {
+     "size": 4186,
+     "sha256": "8a840153e4e2fc3d31aa7857dc4bdc19a87a1a7424bcbdd76c0407289c7dec27",
+     "verified_against": "size, then own checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/PersonaRoute-Bench/resolve/c3d47ac12011/LLM_Descriptions_v1.json",
+     "retrieved_at": "2026-12-01T16:11:02.086043+00:00"
+    },
+    "LLM_Descriptions_v2.json": {
+     "size": 4014,
+     "sha256": "f453d61e1e20108858e85ee17833f858e61cbfbe98bee3f799541028f784aaed",
+     "verified_against": "size, then own checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/PersonaRoute-Bench/resolve/c3d47ac12011/LLM_Descriptions_v2.json",
+     "retrieved_at": "2026-12-01T16:11:02.648696+00:00"
+    },
+    "raw/unified_qa_data.csv": {
+     "size": 1049031,
+     "sha256": "1f40d1336f1dba24305ec4da4c42215e33a686d1404b5923f4ee5706610a6bba",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/PersonaRoute-Bench/resolve/c3d47ac12011/raw/unified_qa_data.csv",
+     "retrieved_at": "2026-12-01T16:11:05.018863+00:00"
+    },
+    "raw/llm_judge_results.csv": {
+     "size": 5815723,
+     "sha256": "fae3f497b7609f44f1aaaa45ef516b53f3d32248a31331ffc8cb9781d5152dae",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/PersonaRoute-Bench/resolve/c3d47ac12011/raw/llm_judge_results.csv",
+     "retrieved_at": "2026-12-01T16:11:07.228522+00:00"
+    },
+    "raw/router_data.csv": {
+     "size": 39001989,
+     "sha256": "fe06db28195af7fd457d9def867f0e3b204d74ff898b693da614761296efa091",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/PersonaRoute-Bench/resolve/c3d47ac12011/raw/router_data.csv",
+     "retrieved_at": "2026-12-01T16:11:09.991587+00:00"
+    },
+    "raw/router_data_v2.csv": {
+     "size": 40867182,
+     "sha256": "f78daab911ac36c98e8969e4b6f48e9957884c790d72a27dae1cbbe0ede71207",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/PersonaRoute-Bench/resolve/c3d47ac12011/raw/router_data_v2.csv",
+     "retrieved_at": "2026-12-01T16:11:13.895933+00:00"
+    },
+    "router_user_val_data_v1.csv": {
+     "size": 35761322,
+     "sha256": "18714a394693e1bab7078df893ece0d3f2b62ce628fd6993e45094939dbc4205",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/PersonaRoute-Bench/resolve/c3d47ac12011/router_user_val_data_v1.csv",
+     "retrieved_at": "2026-12-01T16:11:18.822408+00:00"
+    },
+    "router_user_val_data_v2.csv": {
+     "size": 37691681,
+     "sha256": "c2da8658b18ad7a97b9c2c7902440e99c54034a7e926d348ebe0a63f6ef169d7",
+     "verified_against": "host checksum",
+     "url": "https://huggingface.co/datasets/ulab-ai/PersonaRoute-Bench/resolve/c3d47ac12011/router_user_val_data_v2.csv",
+     "retrieved_at": "2026-12-01T16:11:22.909694+00:00"
+    }
+   },
+   "schema": {
+    "unified_qa_data": {
+     "rows": 240,
+     "columns": [
+      "task_id",
+      "query",
+      "ground_truth",
+      "metric",
+      "task_description"
+     ]
+    },
+    "llm_judge_results": {
+     "rows": 2160,
+     "columns": [
+      "query",
+      "judger_idx",
+      "judge_choice"
+     ]
+    },
+    "router_data": {
+     "rows": 2400,
+     "columns": [
+      "task_id",
+      "query",
+      "ground_truth",
+      "metric",
+      "llm",
+      "effect",
+      "cost",
+      "task_description"
+     ]
+    },
+    "router_data_v2": {
+     "rows": 2400,
+     "columns": [
+      "task_id",
+      "query",
+      "ground_truth",
+      "metric",
+      "llm",
+      "effect",
+      "cost",
+      "task_description",
+      "response"
+     ]
+    }
+   },
+   "cleaning": {
+    "invalid_values": {
+     "router_data:effect outside 0-1": 0,
+     "router_data_v2:effect outside 0-1": 0
+    },
+    "removed_rows": {
+     "router_data: rows without a model or query": 240,
+     "router_data_v2: rows without a model or query": 0
+    },
+    "notes": {
+     "cost": "unit not stated, and the two versions differ by orders of magnitude; kept only for audit, never converted",
+     "effect": "a task metric (for example F1) that differs by task; user preference rows are simulated"
+    }
+   },
+   "dimensions": {
+    "observations": 4560,
+    "unique_queries": 240,
+    "models": 14,
+    "benchmarks_or_tasks": 4,
+    "downloaded_files": 9,
+    "downloaded_bytes": 160198362,
+    "model_names": [
+     "LLaMA-2 (70b)",
+     "LLaMA-3 (70b)",
+     "LLaMA-3 (8b)",
+     "LLaMA-3-Turbo (70b)",
+     "LLaMA-3-Turbo (8b)",
+     "LLaMA-3.1 (8b)",
+     "Llama-3.1 (70b)",
+     "Llama-3.1-Turbo (70b)",
+     "Ministral-8b",
+     "Mistral-7b",
+     "Mixtral-8x7B",
+     "NousResearch",
+     "Qwen-1.5 (72b)",
+     "Qwen-2 (72b)"
+    ]
+   },
+   "coverage": [
+    {
+     "config": "router_data",
+     "benchmark": "GSM8K",
+     "models": 9,
+     "queries": 60,
+     "observations": 540
+    },
+    {
+     "config": "router_data",
+     "benchmark": "SQUAD",
+     "models": 9,
+     "queries": 60,
+     "observations": 540
+    },
+    {
+     "config": "router_data",
+     "benchmark": "alpaca_data",
+     "models": 9,
+     "queries": 60,
+     "observations": 540
+    },
+    {
+     "config": "router_data",
+     "benchmark": "multi_news",
+     "models": 9,
+     "queries": 60,
+     "observations": 540
+    },
+    {
+     "config": "router_data_v2",
+     "benchmark": "GSM8K",
+     "models": 10,
+     "queries": 60,
+     "observations": 600
+    },
+    {
+     "config": "router_data_v2",
+     "benchmark": "SQUAD",
+     "models": 10,
+     "queries": 57,
+     "observations": 600
+    },
+    {
+     "config": "router_data_v2",
+     "benchmark": "alpaca_data",
+     "models": 10,
+     "queries": 60,
+     "observations": 600
+    },
+    {
+     "config": "router_data_v2",
+     "benchmark": "multi_news",
+     "models": 10,
+     "queries": 60,
+     "observations": 600
+    }
+   ],
+   "metrics": {
+    "score": {
+     "meaning": "the effect column: a different task metric per task",
+     "unit_scale": "0-1",
+     "direction": "higher is better",
+     "collection": "dataset column; user preference labels are simulated",
+     "kind": "measured",
+     "missing_rate": 0.0,
+     "observations": 4560,
+     "min": 0.0,
+     "median": 0.2738284066330209,
+     "max": 1.0,
+     "distinct": 1882,
+     "share_exactly_0_or_1": 0.3754
+    },
+    "cost_usd": {
+     "meaning": "cost column",
+     "unit_scale": "unit not stated; the two versions differ by orders of magnitude",
+     "direction": "unknown",
+     "collection": "dataset column",
+     "kind": "estimated",
+     "missing_rate": 0.0,
+     "observations": 4560,
+     "min": 0.0,
+     "median": 104.0,
+     "max": 3346.2000000000003,
+     "distinct": 737,
+     "share_exactly_0_or_1": null
+    }
+   },
+   "checks": {
+    "duplicate_rows_after_cleaning": 30,
+    "same_question_text_under_two_benchmarks": 0,
+    "dated_observations": 0,
+    "empty_answers": {}
+   },
+   "splits": {
+    "rule": "sha256(seed:query_hash) parity, seed aicompass-benchmarks-v1",
+    "queries": {
+     "evidence": 124,
+     "heldout": 116
+    },
+    "ids_sha256": {
+     "evidence": "fab4aed19aa0c7fdcfb4d0e4bc7d08c49bce01a2e07122e586643116dd890409",
+     "heldout": "55c5606973e35d8c292eeec37bb508e5dfafedab070eadea03fcb691a8ed5315"
+    },
+    "in_both_partitions": 0
+   }
+  }
+ },
+ "unavailable": {
+  "model-sat": {
+   "paper": "Capability Instruction Tuning: A New Paradigm for Dynamic LLM Routing (Zhang, Zhan, Ye), arXiv:2502.17282",
+   "checked": "2026-12-01",
+   "reason": "The repository the paper links (github.com/Now-Join-Us/CIT-LLM-Routing) returns Not Found; no official data release was located."
+  }
+ },
+ "not_pursued": {
+  "routerarena": "Not among the requested datasets (RouteWorks/RouterArena is a question set for testing routers; it was not downloaded)."
+ },
+ "compatibility": {
+  "task fit": {
+   "routerbench": [
+    "not_available",
+    "No dataset documents which features a model or product offers. A benchmark score is not feature fit."
+   ],
+   "llmrouterbench": [
+    "not_available",
+    "No dataset documents which features a model or product offers. A benchmark score is not feature fit."
+   ],
+   "xroutebench": [
+    "not_available",
+    "No dataset documents which features a model or product offers. A benchmark score is not feature fit."
+   ],
+   "personaroute": [
+    "not_available",
+    "No dataset documents which features a model or product offers. A benchmark score is not feature fit."
+   ]
+  },
+  "quality": {
+   "llmrouterbench": [
+    "compatible_after_conversion",
+    "Mean per-question success over a fixed question set is a 0-1 score. Used only for coding (LiveCodeBench) and math (LiveMathBench), exact provider ids, at least 30 common questions, empty-answer limit."
+   ],
+   "routerbench": [
+    "evaluation_only",
+    "Valid scores, but no model in it is identified with a catalogue model."
+   ],
+   "xroutebench": [
+    "display_only",
+    "Disqualified as ranking evidence: see the scorer and empty-answer checks."
+   ],
+   "personaroute": [
+    "not_compatible",
+    "A different metric per task, display names only, and no version identifiers."
+   ]
+  },
+  "cost": {
+   "llmrouterbench": [
+    "display_only",
+    "What a call cost in 2025. ER-PCR's cost objective is the price of this request now."
+   ],
+   "routerbench": [
+    "evaluation_only",
+    "2023-24 prices."
+   ],
+   "xroutebench": [
+    "display_only",
+    "Derived from an undated price table of two particular hosts."
+   ],
+   "personaroute": [
+    "not_compatible",
+    "No stated unit."
+   ]
+  },
+  "latency": {
+   "llmrouterbench": [
+    "not_available",
+    "Only time_taken for a whole run, which is not a per-request latency."
+   ],
+   "routerbench": [
+    "not_available",
+    "No timing."
+   ],
+   "xroutebench": [
+    "display_only",
+    "Per-question seconds, but the measurement conditions and date are not documented, and the hosts are not the endpoints a user would call."
+   ],
+   "personaroute": [
+    "not_available",
+    "No timing."
+   ]
+  },
+  "reliability": {
+   "routerbench": [
+    "not_available",
+    "Success on benchmark questions is not service reliability. No dataset records request failures, uptime or retries."
+   ],
+   "llmrouterbench": [
+    "not_available",
+    "Success on benchmark questions is not service reliability. No dataset records request failures, uptime or retries."
+   ],
+   "xroutebench": [
+    "not_available",
+    "Success on benchmark questions is not service reliability. No dataset records request failures, uptime or retries."
+   ],
+   "personaroute": [
+    "not_available",
+    "Success on benchmark questions is not service reliability. No dataset records request failures, uptime or retries."
+   ]
+  },
+  "risk / privacy": {
+   "routerbench": [
+    "not_available",
+    "No data-handling, privacy or security information. Performance says nothing about risk."
+   ],
+   "llmrouterbench": [
+    "not_available",
+    "No data-handling, privacy or security information. Performance says nothing about risk."
+   ],
+   "xroutebench": [
+    "not_available",
+    "No data-handling, privacy or security information. Performance says nothing about risk."
+   ],
+   "personaroute": [
+    "not_available",
+    "No data-handling, privacy or security information. Performance says nothing about risk."
+   ]
+  }
+ },
+ "questions_shared_between_datasets": {
+  "routerbench & llmrouterbench": 195,
+  "routerbench & xroutebench": 0,
+  "routerbench & personaroute": 0,
+  "llmrouterbench & xroutebench": 0,
+  "llmrouterbench & personaroute": 0,
+  "xroutebench & personaroute": 0
+ },
+ "xroutebench_gsm8k_scorer_check": {
+  "cogito-v2-1-671b": {
+   "questions": 450,
+   "scored_wrong": 64,
+   "scored_wrong_but_final_number_is_correct": 0,
+   "scored_right_with_correct_final_number": 386
+  },
+  "deepseek-v3.1": {
+   "questions": 450,
+   "scored_wrong": 69,
+   "scored_wrong_but_final_number_is_correct": 1,
+   "scored_right_with_correct_final_number": 381
+  },
+  "gemma-2-9b-it": {
+   "questions": 450,
+   "scored_wrong": 80,
+   "scored_wrong_but_final_number_is_correct": 0,
+   "scored_right_with_correct_final_number": 370
+  },
+  "gpt-oss-120b": {
+   "questions": 450,
+   "scored_wrong": 143,
+   "scored_wrong_but_final_number_is_correct": 14,
+   "scored_right_with_correct_final_number": 307
+  },
+  "gpt-oss-20b": {
+   "questions": 450,
+   "scored_wrong": 158,
+   "scored_wrong_but_final_number_is_correct": 6,
+   "scored_right_with_correct_final_number": 292
+  },
+  "llama-3-8b-instruct-lite": {
+   "questions": 450,
+   "scored_wrong": 131,
+   "scored_wrong_but_final_number_is_correct": 2,
+   "scored_right_with_correct_final_number": 319
+  },
+  "llama-3.3-70b-instruct-turbo": {
+   "questions": 450,
+   "scored_wrong": 57,
+   "scored_wrong_but_final_number_is_correct": 2,
+   "scored_right_with_correct_final_number": 393
+  },
+  "llama-4-maverick": {
+   "questions": 450,
+   "scored_wrong": 18,
+   "scored_wrong_but_final_number_is_correct": 0,
+   "scored_right_with_correct_final_number": 432
+  },
+  "llama3-70b-instruct": {
+   "questions": 450,
+   "scored_wrong": 77,
+   "scored_wrong_but_final_number_is_correct": 1,
+   "scored_right_with_correct_final_number": 373
+  },
+  "mistral-7b-instruct-v0.3": {
+   "questions": 450,
+   "scored_wrong": 217,
+   "scored_wrong_but_final_number_is_correct": 7,
+   "scored_right_with_correct_final_number": 233
+  },
+  "mistral-small-3-24b-instruct": {
+   "questions": 450,
+   "scored_wrong": 70,
+   "scored_wrong_but_final_number_is_correct": 2,
+   "scored_right_with_correct_final_number": 380
+  },
+  "mixtral-8x22b-instruct-v0.1": {
+   "questions": 450,
+   "scored_wrong": 95,
+   "scored_wrong_but_final_number_is_correct": 3,
+   "scored_right_with_correct_final_number": 354
+  },
+  "mixtral-8x7b-instruct-v0.1": {
+   "questions": 450,
+   "scored_wrong": 195,
+   "scored_wrong_but_final_number_is_correct": 1,
+   "scored_right_with_correct_final_number": 255
+  },
+  "qwen2.5-7b-instruct": {
+   "questions": 450,
+   "scored_wrong": 64,
+   "scored_wrong_but_final_number_is_correct": 3,
+   "scored_right_with_correct_final_number": 386
+  },
+  "qwen2.5-7b-instruct-turbo": {
+   "questions": 450,
+   "scored_wrong": 66,
+   "scored_wrong_but_final_number_is_correct": 5,
+   "scored_right_with_correct_final_number": 384
+  },
+  "qwen3-coder-next": {
+   "questions": 450,
+   "scored_wrong": 47,
+   "scored_wrong_but_final_number_is_correct": 0,
+   "scored_right_with_correct_final_number": 402
+  },
+  "qwen3-next-80b-a3b-instruct": {
+   "questions": 450,
+   "scored_wrong": 59,
+   "scored_wrong_but_final_number_is_correct": 0,
+   "scored_right_with_correct_final_number": 391
+  },
+  "rnj-1-instruct": {
+   "questions": 450,
+   "scored_wrong": 46,
+   "scored_wrong_but_final_number_is_correct": 1,
+   "scored_right_with_correct_final_number": 404
+  }
+ }
+}

@@ -182,6 +182,35 @@ def _primary(offerings: list) -> Optional[OfferingRecord]:
     return sorted(live, key=rank)[0]
 
 
+_EVIDENCED = {"measured", "observed", "benchmark", "provider_reported"}
+
+
+def _price_verified_at(o: OfferingRecord, st: CatalogState) -> Optional[str]:
+    """When this offering's price was last verified against its source. The static snapshot cannot re-verify anything, and a catalogue refresh is not a
+    price check, so those fall back to the date the record is actually known from."""
+    if not o.pricing:
+        return None
+    if o.pricing.get("verified_at"):                       # the source recorded exactly when it read this price
+        return o.pricing["verified_at"]
+    if o.source_id == "curated_snapshot":
+        return (o.curated or {}).get("last_verified_at") or _snapshot_dates().get(o.offering_model_id) or o.first_seen_at
+    source = st.sources.get(o.source_id)
+    if source and source.last_success_at and o.listed and not o.consecutive_missing:
+        return source.last_success_at
+    return o.first_seen_at
+
+
+def _snapshot_dates() -> dict:
+    global _SNAPSHOT_DATES
+    if _SNAPSHOT_DATES is None:
+        rows = json.loads((_DATA / "seed_catalog.json").read_text()).get("models", [])
+        _SNAPSHOT_DATES = {m["model_id"]: m.get("last_verified_at") for m in rows}
+    return _SNAPSHOT_DATES
+
+
+_SNAPSHOT_DATES: Optional[dict] = None
+
+
 def _destinations(rec: ModelRecord, offerings: list, st: CatalogState) -> list:
     dev = st.developers.get(rec.developer or "")
     prov = _provider_domains()
@@ -212,27 +241,29 @@ def to_metadata(rec: ModelRecord, offerings: list, st: CatalogState) -> ModelMet
     modality = "image" if out_m == ["image"] else (out_m[0] if out_m[0] != "embeddings" else "text")
     if len(modalities) > 1 and modality == "text":
         modalities = modalities
-    bench = rec.benchmarks or {}
-    # A curated estimate always wins. Otherwise a real, independent benchmark index (0-100) is the only evidence-backed quality signal;
-    # it is reported as such, never as a curated estimate, and latency/reliability/risk stay unknown.
-    bench_quality = round(bench["intelligence_index"] / 100.0, 3) if not pcur.get("estimated_quality") and isinstance(bench.get("intelligence_index"), (int, float)) else None
-    quality_known = pcur.get("estimated_quality") is not None or bench_quality is not None
+    # Hand-set numbers carried by older catalogue records are dropped here: a metric survives only when its provenance says it was measured or benchmarked.
+    claimed = pcur.get("metric_provenance") or {}
+    pcur = {**pcur, "estimated_cost": None, "estimated_latency": None, "risk_level": None,
+            "estimated_quality": pcur.get("estimated_quality") if claimed.get("quality") in _EVIDENCED else None,
+            "avg_latency_seconds": pcur.get("avg_latency_seconds") if claimed.get("latency") in _EVIDENCED else None,
+            "reliability": pcur.get("reliability") if claimed.get("reliability") in _EVIDENCED else None}
+    # A relayed benchmark index stays a reported figure under catalog["benchmarks"]. Its scale is not stated by its publisher, so it is never rescaled
+    # into a 0-1 quality value.
+    quality_known = pcur.get("estimated_quality") is not None
     prov = rec.provenance
     pricing_prov = "unavailable" if inp is None and outp is None else ("provider_published" if prim and prim.authority in ("official_documentation", "developer_repository") else "aggregator_reported")
-    mp = dict(pcur.get("metric_provenance") or {})
-    mp.setdefault("pricing", pricing_prov)
+    mp = {k: v for k, v in claimed.items() if k not in ("quality", "latency", "reliability", "risk") or v in _EVIDENCED}
+    mp["pricing"] = pricing_prov
     mp.setdefault("capabilities", "provider_published" if prov.get("capabilities", {}).get("authority") in ("official_documentation", "developer_repository", "merged") else "aggregator_reported")
     mp.setdefault("context_window", "unavailable" if rec.context_window is None else "provider_published")
     for k in ("quality", "latency", "reliability", "risk"):
-        mp.setdefault(k, "estimated" if pcur.get("estimated_quality") is not None else "unavailable")
-    if bench_quality is not None:
-        mp["quality"] = "benchmark_reported"
+        mp.setdefault(k, "unavailable")
     dev = st.developers.get(rec.developer or "")
     meta = ModelMetadata(
         model_id=prim.offering_model_id if prim else rec.canonical_key, model_name=rec.name, provider=provider,
         model_family=pcur.get("model_family") or rec.family.replace("-", " ").title(),
         capabilities=list(rec.capabilities), supported_domains=list(pcur.get("supported_domains") or []), supported_tasks=list(pcur.get("supported_tasks") or []),
-        estimated_quality=pcur.get("estimated_quality") if pcur.get("estimated_quality") is not None else bench_quality, estimated_cost=pcur.get("estimated_cost"), estimated_latency=pcur.get("estimated_latency"),
+        estimated_quality=pcur.get("estimated_quality"), estimated_cost=pcur.get("estimated_cost"), estimated_latency=pcur.get("estimated_latency"),
         reliability=pcur.get("reliability"), risk_level=pcur.get("risk_level"),
         context_window=rec.context_window or 0, cost_per_1k_tokens=(inp / 1000) if inp is not None else None,
         avg_latency_seconds=pcur.get("avg_latency_seconds"), fallback_priority=pcur.get("fallback_priority", 8), active=rec.publication == "published",
@@ -241,6 +272,7 @@ def to_metadata(rec: ModelRecord, offerings: list, st: CatalogState) -> ModelMet
         data_provenance="catalog_pipeline", metric_provenance=mp, metadata_status=("stale" if set(rec.sources) <= {"curated_snapshot"} else ("verified" if rec.verification == "officially_confirmed" and quality_known else ("estimated" if quality_known else "incomplete"))),
         lifecycle_status={"superseded": "retired", "unavailable": "unavailable", "deprecated": "deprecated"}.get(rec.lifecycle, "active" if rec.publication == "published" else "newly_discovered"),
         lifecycle_reason=rec.retention_reason, adapter_compatible=provider.lower() in ADAPTER_PROVIDERS, last_verified_at=st.published_at,
+        metric_dates={"pricing": str(_price_verified_at(prim, st))[:10]} if prim and _price_verified_at(prim, st) else {},
         input_price_per_million=inp, output_price_per_million=outp, developer=dev.name if dev else (rec.developer or None),
         license_name=rec.license, canonical_key=f"{provider.lower()}:{prim.offering_model_id}" if prim else rec.canonical_key, first_seen_at=rec.first_seen_at,
         embedding_dimensions=pcur.get("embedding_dimensions"), retires_at=prim.expires_at if prim else None,
@@ -277,6 +309,7 @@ def to_metadata(rec: ModelRecord, offerings: list, st: CatalogState) -> ModelMet
         "last_changed_at": rec.last_changed_at, "sources": list(rec.sources), "field_provenance": prov, "conflicts": list(rec.conflicts),
         "offerings": [{"provider": o.provider, "model_id": o.offering_model_id, "listed": o.listed, "authority": o.authority,
                        "input_per_million": (o.pricing or {}).get("input_per_million"), "output_per_million": (o.pricing or {}).get("output_per_million"),
+                       "price_verified_at": str(_price_verified_at(o, st))[:10] if _price_verified_at(o, st) else None,
                        "pricing_known": bool(o.pricing), "context_window": o.context_window, "deprecated": o.deprecated} for o in offerings],
         "destinations": dests, "primary_provider": provider, "benchmarks": rec.benchmarks,
     }
@@ -307,6 +340,11 @@ def published_models() -> list:
 def all_models() -> list:
     """Published + retired, for historical lookups (old routing logs and evaluations still resolve)."""
     return [m.model_copy(deep=True) for m in _views().values() if m.catalog and m.catalog["publication"] in ("published", "retired")]
+
+
+def discovered_models() -> list:
+    """Every catalogue record, including unpublished (not yet verified) ones. For the Model Pool's discovery view ONLY; never a routing or active surface."""
+    return [m.model_copy(deep=True) for m in _views().values() if m.catalog]
 
 
 def find(model_id: str, provider: Optional[str] = None) -> Optional[ModelMetadata]:

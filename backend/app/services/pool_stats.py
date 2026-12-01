@@ -101,7 +101,7 @@ def compute_approved(rows: list) -> dict:
         {"check": "primary_categories_reconcile_with_pool_total", "ok": sum(primary.values()) == total, "detail": f"{' + '.join(str(primary[c]) for c in eco.CATEGORIES)} = {sum(primary.values())} (pool {total})"},
         {"check": "no_duplicate_entries", "ok": len(set(ids)) == total},
         {"check": "only_approved_entries", "ok": all(_g(e, "ecosystem_approved") for e in rows)},
-        {"check": "metrics_are_labelled_editorial_estimates", "ok": all(_g(e, k) is not None for e in rows for k in ("estimated_quality", "estimated_latency", "reliability", "risk_level")) and all((_g(e, "metric_provenance") or {}).get(d) == "editorial_estimate" for e in rows for d in ("quality", "latency", "reliability", "risk"))},
+        {"check": "no_hand_set_performance_scores", "ok": all(_g(e, k) is None for e in rows for k in ("estimated_quality", "estimated_latency", "reliability", "risk_level"))},
         {"check": "no_invented_prices", "ok": all(_g(e, k) is None for e in rows for k in ("estimated_cost", "input_price_per_million"))},
     ]
     return {

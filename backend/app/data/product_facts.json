@@ -1,0 +1,916 @@
+{
+ "_comment": "Product facts read from official pages. Every fact carries the exact text it came from; research/product_facts/verify.py re-checks them. 'blank' says why a field has no value.",
+ "retrieved": "2026-12-01",
+ "products": {
+  "claude": {
+   "facts": [
+    {
+     "field": "plans",
+     "text": "Free $0; Pro $20/month ($17 billed yearly); Max $100/month; Ultra $200/month (before tax)",
+     "quote": "$17 Per month with annual subscription discount ( $200 billed up front). $20 if billed monthly.",
+     "url": "https://claude.com/pricing"
+    },
+    {
+     "field": "plans_top",
+     "text": "Max $100/month and Ultra $200/month",
+     "quote": "Ultra For your longest tasks $200 Per month",
+     "url": "https://claude.com/pricing"
+    },
+    {
+     "field": "free",
+     "text": "Free plan: limited usage every 5 hours and every week; chat, web search, files and code",
+     "quote": "Free for everyone Try Claude Limited usage every 5 hours and every week",
+     "url": "https://claude.com/pricing"
+    },
+    {
+     "field": "limits",
+     "text": "Context window up to 1M tokens, varies by model",
+     "quote": "Context window More information Up to 1M varies by model",
+     "url": "https://claude.com/pricing"
+    },
+    {
+     "field": "data_use",
+     "text": "Consumer plans: chats and coding sessions are used to improve models if you allow it; Incognito chats are not",
+     "quote": "We will use your chats and coding sessions (including to improve our models) if:",
+     "url": "https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training"
+    }
+   ],
+   "blank": {},
+   "access_class": {
+    "value": "free_tier_limited",
+    "quote": "Free for everyone",
+    "url": "https://claude.com/pricing"
+   }
+  },
+  "chatgpt": {
+   "facts": [
+    {
+     "field": "plans",
+     "text": "Free $0; Go $8/month; Plus $20/month; Pro from $100/month; Business $20/user/month billed yearly",
+     "quote": "name=\"Plus\" subtitle=\"Power a few focused coding sessions each week.\" price=\"$20\" interval=\"/month\"",
+     "url": "https://learn.chatgpt.com/docs/pricing.md"
+    },
+    {
+     "field": "free",
+     "text": "Free plan: unlimited text chats (abuse limits apply); limited uploads, image creation, voice and deep research",
+     "quote": "Unlimited text chats with GPT-6 Limited messages with uploads Limited image creation Limited voice chats Limited deep research",
+     "url": "https://chatgpt.com/pricing/"
+    },
+    {
+     "field": "limits",
+     "text": "Instant context window: 27K tokens Free, 54K Go and Plus, 128K Pro",
+     "quote": "GPT Instant total context window 27K Plan: Free, Feature: GPT Instant total context window, 27K",
+     "url": "https://chatgpt.com/pricing/"
+    },
+    {
+     "field": "data_use",
+     "text": "Free, Plus and Pro: your content may be used to train models; you can opt out. Business and API: not by default",
+     "quote": "When you use our services for individuals (Free, Plus, Pro) , we may use your content to train our models.",
+     "url": "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance"
+    }
+   ],
+   "blank": {},
+   "access_class": {
+    "value": "free_tier_limited",
+    "quote": "Unlimited text chats with GPT-6 Limited messages with uploads",
+    "url": "https://chatgpt.com/pricing/"
+   }
+  },
+  "gemini": {
+   "facts": [
+    {
+     "field": "plans",
+     "text": "India prices: AI Plus ₹399/month; AI Pro ₹1,950/month; AI Ultra from ₹6,500/month",
+     "quote": "₹ 1,950 INR/month",
+     "url": "https://gemini.google/subscriptions/"
+    },
+    {
+     "field": "free",
+     "text": "Free of charge: image generation and editing, Deep Research, Gemini Live, Canvas",
+     "quote": "Image generation and editing Deep Research Gemini Live Canvas",
+     "url": "https://gemini.google/subscriptions/"
+    },
+    {
+     "field": "data_use",
+     "text": "Google says not to enter confidential information you would not want a reviewer to see or Google to use to improve services",
+     "quote": "Please don’t enter confidential information that you wouldn’t want a reviewer to see or Google to use to improve our services",
+     "url": "https://support.google.com/gemini/answer/13594961?hl=en"
+    },
+    {
+     "field": "limits",
+     "text": "Context window by plan: without an AI plan 32k tokens; AI Plus 128k tokens; AI Pro and AI Ultra 1 million tokens",
+     "quote": "Without an AI plan 32k tokens | AI Plus 128k tokens | AI Pro & AI Ultra 1 million tokens",
+     "url": "https://support.google.com/gemini/answer/16275805",
+     "retrieved": "2026-12-02"
+    }
+   ],
+   "blank": {},
+   "access_class": {
+    "value": "free_tier_limited",
+    "quote": "₹ 0 INR/month with a Google Account",
+    "url": "https://gemini.google/subscriptions/"
+   }
+  },
+  "perplexity": {
+   "facts": [
+    {
+     "field": "plans",
+     "text": "Free $0/month; Pro $17/month and Max $167/month, both when billed annually",
+     "quote": "Free $0/month | Pro $17/month when billed annually | Max $167/month when billed annually",
+     "url": "https://www.perplexity.ai/enterprise/pricing",
+     "retrieved": "2026-12-02"
+    },
+    {
+     "field": "plans_top",
+     "text": "Max $167/month when billed annually",
+     "quote": "No limits on scale, built for the hardest problems.",
+     "url": "https://www.perplexity.ai/enterprise/pricing",
+     "retrieved": "2026-12-02"
+    },
+    {
+     "field": "free",
+     "text": "Free plan: practically unlimited basic searches, 3 Pro Searches a day, 1 research query a month, limited file uploads",
+     "quote": "Practically unlimited basic searches | Pro Searches 3/day | Research Queries 1/month | File Uploads (sessions) Limited",
+     "url": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+     "retrieved": "2026-12-02"
+    },
+    {
+     "field": "availability",
+     "text": "Free uses Best only; Pro and Max choose among models from OpenAI, Anthropic, Google, xAI, Moonshot, Zhipu and NVIDIA, for example GPT-6.2 Sol, Claude Sonnet 5.5 and Gemini 4 Neon. Models are subject to change",
+     "quote": "On the Free plan you can use Best and a limited number of Pro Searches, but you can't choose an advanced Search model manually.",
+     "url": "https://www.perplexity.ai/help-center/en/articles/10354919-what-advanced-ai-models-are-included-in-my-subscription",
+     "retrieved": "2026-12-02"
+    },
+    {
+     "field": "data_use",
+     "text": "Free, Pro and Max: AI Data Retention is on by default, and you can turn it off to stop new data being used for model training; Enterprise data is never used for training",
+     "quote": "For Free, Perplexity Pro and Perplexity Max users, AI Data Retention is enabled by default. However, these users can control whether their data is used for AI model training.",
+     "url": "https://www.perplexity.ai/help-center/en/articles/11564572-data-collection-at-perplexity",
+     "retrieved": "2026-12-02"
+    }
+   ],
+   "blank": {
+    "context_window": "Perplexity's pricing, help-centre, models and privacy pages (read 2026-12-02) state no context window for the app. Its API models list their own windows, but they describe a different product.",
+    "limits": "Weekly and monthly limits for Pro and Max are described only as 'Weekly limits' and 'Monthly limits'; no numbers are published."
+   }
+  },
+  "deepseek": {
+   "facts": [
+    {
+     "field": "data_use",
+     "text": "Personal data is used to train and improve DeepSeek’s models; the policy describes a right to opt out",
+     "quote": "train and improve our technology, such as our machine learning models and algorithms.",
+     "url": "https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html"
+    }
+   ],
+   "blank": {
+    "plans": "The official pages read list API token prices only; no consumer chat plan page was found."
+   }
+  },
+  "grok": {
+   "facts": [
+    {
+     "field": "plans",
+     "text": "Free $0; Plus $8; Premium $30; Super $100; Ultra $200 per month (before tax)",
+     "quote": "Free $ 0 Plus $ 8 Premium $ 30 Super $ 100 Ultra $ 200",
+     "url": "https://grok.com/pricing"
+    },
+    {
+     "field": "free",
+     "text": "Free plan: limited AI usage and chat requests",
+     "quote": "Limited AI usage AI features Limited Chat requests",
+     "url": "https://grok.com/pricing"
+    },
+    {
+     "field": "data_use",
+     "text": "Interactions may be used to train models; you can opt out or use Private Chat",
+     "quote": "Once you select that your data should not be used for training, your new conversations will not be used to train our models.",
+     "url": "https://spacexsi.com/legal/faq"
+    }
+   ],
+   "blank": {},
+   "access_class": {
+    "value": "free_tier_limited",
+    "quote": "Free $ 0 /month",
+    "url": "https://grok.com/pricing"
+   }
+  },
+  "nano-banana": {
+   "facts": [
+    {
+     "field": "free",
+     "text": "Available free of charge in Gemini; a Google AI plan unlocks Nano Banana 2.1",
+     "quote": "Available free of charge. Upgrade to a Google AI plan to unlock Nano Banana 2.1",
+     "url": "https://gemini.google/overview/image-generation/"
+    }
+   ],
+   "blank": {},
+   "access_class": {
+    "value": "free_tier_limited",
+    "quote": "Available free of charge. Upgrade to a Google AI plan",
+    "url": "https://gemini.google/overview/image-generation/"
+   }
+  },
+  "firefly": {
+   "facts": [
+    {
+     "field": "free",
+     "text": "Adobe says you can get started for free; paid plans add monthly generative credits",
+     "quote": "Get started for free",
+     "url": "https://www.adobe.com/products/firefly.html"
+    }
+   ],
+   "blank": {
+    "plans": "The plans page loads prices with scripts, and the credits help page refuses automated reading."
+   },
+   "access_class": {
+    "value": "free_tier_limited",
+    "quote": "Get started for free",
+    "url": "https://www.adobe.com/products/firefly.html"
+   }
+  },
+  "gpt-image-1": {
+   "facts": [
+    {
+     "field": "availability",
+     "text": "Shut down on 23 October 2026",
+     "quote": "GPT Image 1 was shut down on October 23, 2026 and is no longer available.",
+     "url": "https://developers.openai.com/api/docs/models/gpt-image-1.md"
+    }
+   ],
+   "blank": {}
+  },
+  "midjourney": {
+   "facts": [
+    {
+     "field": "plans",
+     "text": "Basic $10; Standard $30; Pro $60; Mega $120 per month (20% less billed yearly)",
+     "quote": "Monthly Price $10 $30 $60 $120",
+     "url": "https://docs.midjourney.com/hc/en-us/articles/27870484040333-Comparing-Midjourney-Plans"
+    },
+    {
+     "field": "limits",
+     "text": "Fast GPU time: 3.3 hours/month on Basic, 15 Standard, 30 Pro, 60 Mega",
+     "quote": "3.3 hr/month (200 minutes) 15 hr/month 30 hr/month 60 hr/month",
+     "url": "https://docs.midjourney.com/hc/en-us/articles/27870484040333-Comparing-Midjourney-Plans"
+    },
+    {
+     "field": "free",
+     "text": "All plans are paid subscriptions",
+     "quote": "All Midjourney plans are subscriptions",
+     "url": "https://docs.midjourney.com/hc/en-us/articles/27870484040333-Comparing-Midjourney-Plans"
+    }
+   ],
+   "blank": {},
+   "access_class": {
+    "value": "paid_subscription",
+    "quote": "All Midjourney plans are subscriptions",
+    "url": "https://docs.midjourney.com/hc/en-us/articles/27870484040333-Comparing-Midjourney-Plans"
+   }
+  },
+  "dall-e-3": {
+   "facts": [
+    {
+     "field": "availability",
+     "text": "Deprecated and removed from the OpenAI API",
+     "quote": "DALL·E 3 has been deprecated and removed from the API.",
+     "url": "https://developers.openai.com/api/docs/models/dall-e-3.md"
+    }
+   ],
+   "blank": {}
+  },
+  "flux": {
+   "facts": [
+    {
+     "field": "plans",
+     "text": "Pay as you go, no subscription. FLUX 3 Image $0.048 per 1K image; Klein $0.009",
+     "quote": "No subscriptions, no seat fees. Only pay for what you generate.",
+     "url": "https://bfl.ai/pricing"
+    },
+    {
+     "field": "data_use",
+     "text": "Data may be used for training and improvement; you can object by email (“Training Opt Out”)",
+     "quote": "If you object to us using your data for training and improvement purposes, you can contact us",
+     "url": "https://bfl.ai/legal/privacy-policy"
+    }
+   ],
+   "blank": {},
+   "access_class": {
+    "value": "pay_as_you_go",
+    "quote": "Only pay for what you generate.",
+    "url": "https://bfl.ai/pricing"
+   }
+  },
+  "sora": {
+   "facts": [
+    {
+     "field": "availability",
+     "text": "Web and app discontinued 26 April 2026; API discontinued 24 September 2026",
+     "quote": "The Sora web and app experiences were discontinued on April 26, 2026.",
+     "url": "https://help.openai.com/en/articles/20001152-what-to-know-about-the-sora-discontinuation"
+    }
+   ],
+   "blank": {}
+  },
+  "runway-gen-3": {
+   "facts": [
+    {
+     "field": "plans",
+     "text": "Free $0; Standard $12/month; Pro $28; Max $76 (page also shows lower first-year offers)",
+     "quote": "Billed annually. Save $79/year.",
+     "url": "https://runway.com/pricing"
+    },
+    {
+     "field": "free",
+     "text": "Free forever with 125 one-time credits and 5GB storage",
+     "quote": "125 one-time credits to explore Runway's AI tools.",
+     "url": "https://runway.com/pricing"
+    }
+   ],
+   "blank": {},
+   "access_class": {
+    "value": "free_tier_limited",
+    "quote": "Free forever.",
+    "url": "https://runway.com/pricing"
+   }
+  },
+  "kling": {
+   "facts": [
+    {
+     "field": "plans",
+     "text": "Basic free; Standard $10/month list (renews $8.80); Pro $37 ($32.56); Premier $92 ($80.96); Ultra $180 ($159.99)",
+     "quote": "monthly_price_renewal: 8.80 USD (12% off) monthly_price_original: 10.00 USD monthly_credits: 660",
+     "url": "https://kling.ai/llms.txt"
+    },
+    {
+     "field": "free",
+     "text": "Basic (free): no monthly credits; personal non-commercial use",
+     "quote": "monthly_price: 0 USD monthly_credits: none best_for: casual evaluation, learning the platform, personal non-commercial use",
+     "url": "https://kling.ai/llms.txt"
+    }
+   ],
+   "blank": {},
+   "access_class": {
+    "value": "free_tier_limited",
+    "quote": "**Basic** (Free)",
+    "url": "https://kling.ai/llms.txt"
+   }
+  },
+  "gemini-omni": {
+   "facts": [
+    {
+     "field": "plans",
+     "text": "Video generation in the Gemini app comes with paid Google AI plans (India: from ₹399/month)",
+     "quote": "Get double the usage limits 2 of Free of charge and access to more features like video generation.",
+     "url": "https://gemini.google/subscriptions/"
+    },
+    {
+     "field": "limits",
+     "text": "Gemini Omni Flash makes videos of 3 to 15 seconds with native audio",
+     "quote": "any whole second from 3 to 15 seconds",
+     "url": "https://aistudio.google.com/docs/omni.md"
+    },
+    {
+     "field": "availability",
+     "text": "Veo 3.1 Preview in the Gemini API was shut down on 22 October 2026; Gemini Omni Flash replaces it",
+     "quote": "The Veo 3.1 Preview in the Gemini API has been shut down.",
+     "url": "https://aistudio.google.com/docs/video.md"
+    }
+   ],
+   "blank": {},
+   "access_class": {
+    "value": "paid_subscription",
+    "quote": "access to more features like video generation.",
+    "url": "https://gemini.google/subscriptions/"
+   }
+  },
+  "higgsfield": {
+   "facts": [
+    {
+     "field": "plans",
+     "text": "Starter $19/month; Plus $59 ($45 billed yearly); Ultra from $129 ($90 billed yearly)",
+     "quote": "| Starter | 270 | $19/mo | $19/mo, billed $228 yearly |",
+     "url": "https://higgsfield.ai/pricing.md"
+    }
+   ],
+   "blank": {
+    "free": "A Free plan was on the official pricing page in one read on 2026-12-01 and missing from three later reads the same day, so it is not confirmed."
+   }
+  },
+  "suno": {
+   "facts": [
+    {
+     "field": "plans",
+     "text": "Free $0; Pro $10/month ($8 billed yearly); Premier $30 ($24); Platinum $120 ($100)",
+     "quote": "$10 $8 / month Billed $96/year",
+     "url": "https://suno.com/pricing"
+    },
+    {
+     "field": "free",
+     "text": "50 credits per day; uploads up to 8 minutes; no downloads or commercial rights",
+     "quote": "Included 50 song credits per day",
+     "url": "https://suno.com/pricing"
+    },
+    {
+     "field": "data_use",
+     "text": "Your content may be used to train and enhance Suno’s models",
+     "quote": "including to train and enhance the models that power our Services",
+     "url": "https://suno.com/privacy"
+    }
+   ],
+   "blank": {},
+   "access_class": {
+    "value": "free_tier_limited",
+    "quote": "$0 / month Free forever",
+    "url": "https://suno.com/pricing"
+   }
+  },
+  "elevenlabs": {
+   "facts": [
+    {
+     "field": "plans",
+     "text": "Free $0; Starter $6; Creator $22; Pro $99; Scale $299; Business $990 per month",
+     "quote": "Starter is $6 per month with 30,000 credits, Creator $22 with 121,000, Pro $99 with 600,000",
+     "url": "https://elevenlabs.io/pricing"
+    },
+    {
+     "field": "free",
+     "text": "Free: 10,000 credits",
+     "quote": "Free is $0 with 10,000 credits.",
+     "url": "https://elevenlabs.io/pricing"
+    },
+    {
+     "field": "data_use",
+     "text": "Personal information is used to research, train and improve ElevenLabs’ models",
+     "quote": "We use your personal information to research, build, train and improve our AI models.",
+     "url": "https://elevenlabs.io/privacy-policy"
+    }
+   ],
+   "blank": {},
+   "access_class": {
+    "value": "free_tier_limited",
+    "quote": "Free is $0 with 10,000 credits.",
+    "url": "https://elevenlabs.io/pricing"
+   }
+  },
+  "lyria": {
+   "facts": [
+    {
+     "field": "plans",
+     "text": "Gemini API, per song: Lyria 3.5 $0.08; no free tier",
+     "quote": "* Lyria 3.5 (Full Song) * Not available * $0.08 per song",
+     "url": "https://aistudio.google.com/docs/pricing.md"
+    },
+    {
+     "field": "limits",
+     "text": "Lyria 3 Clip makes 30-second clips",
+     "quote": "The Lyria 3 Clip model always generates a **30-second** clip.",
+     "url": "https://aistudio.google.com/docs/music-generation.md"
+    },
+    {
+     "field": "data_use",
+     "text": "Paid Gemini API: Lyria requests are not used to improve Google’s products",
+     "quote": "* $0.08 per song --- * Used to improve our products * [Yes](/docs/terms) * [No](/docs/terms)",
+     "url": "https://aistudio.google.com/docs/pricing.md"
+    }
+   ],
+   "blank": {},
+   "access_class": {
+    "value": "pay_as_you_go",
+    "quote": "$0.08 per song",
+    "url": "https://aistudio.google.com/docs/pricing.md"
+   }
+  },
+  "mureka": {
+   "facts": [
+    {
+     "field": "plans",
+     "text": "Basic $8/month and Pro $24/month, billed yearly",
+     "quote": "The Basic Music & Speech plan is $8 per month (billed annually at $96)",
+     "url": "https://www.mureka.ai/"
+    },
+    {
+     "field": "limits",
+     "text": "Basic: up to 400 songs or 200 speech minutes a month; Pro: 1,600 songs or 800 minutes",
+     "quote": "providing up to 400 songs or 200 minutes of speech each month",
+     "url": "https://www.mureka.ai/"
+    },
+    {
+     "field": "free",
+     "text": "The home page offers “Try free now”; free limits are not stated there",
+     "quote": "Try free now",
+     "url": "https://www.mureka.ai/"
+    }
+   ],
+   "blank": {},
+   "access_class": {
+    "value": "free_tier_limited",
+    "quote": "Try free now",
+    "url": "https://www.mureka.ai/"
+   }
+  },
+  "sarvam": {
+   "facts": [
+    {
+     "field": "plans",
+     "text": "Pay as you go in Indian rupees; paid plans from ₹9,999/month; ₹100 free credits",
+     "quote": "Sarvam offers **₹100 worth of free credits**",
+     "url": "https://docs.sarvam.ai/api/getting-started/pricing.md"
+    },
+    {
+     "field": "data_use",
+     "text": "Your content is used to train and improve Sarvam models unless you opt out",
+     "quote": "to train, fine-tune, and/ or improve our AI models unless you explicitly opt-out",
+     "url": "https://www.sarvam.ai/privacy-policy"
+    },
+    {
+     "field": "limits",
+     "text": "Sarvam-105B: 128K context window",
+     "quote": "Build conversational AI on a flagship model tuned for Indic reasoning, with a 128K context window.",
+     "url": "https://docs.sarvam.ai/",
+     "retrieved": "2026-12-02"
+    }
+   ],
+   "blank": {},
+   "access_class": {
+    "value": "pay_as_you_go",
+    "quote": "per-token, per-minute and per-page prices in Indian Rupees",
+    "url": "https://docs.sarvam.ai/api/getting-started/pricing.md"
+   }
+  },
+  "cartesia": {
+   "facts": [
+    {
+     "field": "plans",
+     "text": "Free $0; Pro $5; Startup $49; Scale $299 per month",
+     "quote": "Startup $49 /mo",
+     "url": "https://www.cartesia.ai/pricing"
+    },
+    {
+     "field": "free",
+     "text": "Free: 20K credits a month",
+     "quote": "20K credits / month",
+     "url": "https://www.cartesia.ai/pricing"
+    },
+    {
+     "field": "data_use",
+     "text": "Content may be used to train models; you can request exclusion with an online form",
+     "quote": "You may request that we not use certain categories of your Content to train our models",
+     "url": "https://www.cartesia.ai/legal/privacy"
+    }
+   ],
+   "blank": {},
+   "access_class": {
+    "value": "free_tier_limited",
+    "quote": "Free $0 /mo Start free",
+    "url": "https://www.cartesia.ai/pricing"
+   }
+  },
+  "gpt-live": {
+   "facts": [
+    {
+     "field": "plans",
+     "text": "API: gpt-live-1.1 $0.05 per active minute; $0.02 standby",
+     "quote": "| gpt-live-1.1 | $0.05 / minute | $0.02 / minute |",
+     "url": "https://developers.openai.com/api/docs/pricing.md"
+    },
+    {
+     "field": "data_use",
+     "text": "OpenAI API data is not used for training unless you opt in",
+     "quote": "data sent to the OpenAI API is not used to train or improve OpenAI models (unless you explicitly opt in to share data with us)",
+     "url": "https://developers.openai.com/api/docs/guides/your-data.md"
+    }
+   ],
+   "blank": {},
+   "access_class": {
+    "value": "pay_as_you_go",
+    "quote": "GPT-Live bills voice sessions per second.",
+    "url": "https://developers.openai.com/api/docs/pricing.md"
+   }
+  },
+  "gamma": {
+   "facts": [
+    {
+     "field": "free",
+     "text": "A Free plan exists; plan limits apply and use is metered in credits",
+     "quote": "API keys are available on all plans, including Free",
+     "url": "https://developers.gamma.app/get-started/access-and-pricing.md"
+    }
+   ],
+   "blank": {
+    "plans": "Gamma’s pricing page refuses automated reading (HTTP 403)."
+   },
+   "access_class": {
+    "value": "free_tier_limited",
+    "quote": "API keys are available on all plans, including Free",
+    "url": "https://developers.gamma.app/get-started/access-and-pricing.md"
+   }
+  },
+  "lovable": {
+   "facts": [
+    {
+     "field": "free",
+     "text": "5 build credits a day (up to 30 a month) plus 20 Cloud credits a month",
+     "quote": "The free plan includes a daily grant of 5 build credits (up to 30 a month), plus a monthly grant of 20 Cloud credits.",
+     "url": "https://lovable.dev/pricing"
+    }
+   ],
+   "blank": {
+    "plans": "The pricing page text does not include the plan prices."
+   },
+   "access_class": {
+    "value": "free_tier_limited",
+    "quote": "Starting to build on Lovable is free.",
+    "url": "https://lovable.dev/pricing"
+   }
+  },
+  "figma": {
+   "facts": [
+    {
+     "field": "plans",
+     "text": "Full seat per month: Professional $16; Organization $55; Enterprise $90 (Dev and Collab seats cost less)",
+     "quote": "Full seat $55 /mo",
+     "url": "https://www.figma.com/pricing/"
+    },
+    {
+     "field": "free",
+     "text": "Starter is free: unlimited drafts; 150 AI credits a day, up to 500 a month",
+     "quote": "150 AI credits/day, up to 500 AI credits/mo",
+     "url": "https://www.figma.com/pricing/"
+    },
+    {
+     "field": "data_use",
+     "text": "AI training on content is on by default for Starter and Professional teams (can be turned off); off for Organization and Enterprise",
+     "quote": "By default, content training is turned on for Starter teams.",
+     "url": "https://help.figma.com/hc/en-us/articles/17725942479127-Manage-AI-settings-and-content-training-for-your-team-or-organization"
+    }
+   ],
+   "blank": {},
+   "access_class": {
+    "value": "free_tier_limited",
+    "quote": "Free limited access to Figma products",
+    "url": "https://www.figma.com/pricing/"
+   }
+  },
+  "canva": {
+   "facts": [
+    {
+     "field": "data_use",
+     "text": "Account data can be used to train Canva’s models; manageable in privacy settings; education content is excluded",
+     "quote": "to train our algorithms, models and AI products and services using machine learning",
+     "url": "https://www.canva.com/policies/privacy-policy/"
+    }
+   ],
+   "blank": {
+    "plans": "The pricing page rejects non-browser readers, so current prices were not read."
+   }
+  },
+  "huggingface": {
+   "facts": [
+    {
+     "field": "plans",
+     "text": "PRO $9/month; Inference Providers usage is paid with credits",
+     "quote": "$9 /month",
+     "url": "https://huggingface.co/pricing"
+    },
+    {
+     "field": "free",
+     "text": "Free users get no monthly Inference Providers credits and must buy credits or upgrade",
+     "quote": "Free users can use Inference Providers by purchasing credits",
+     "url": "https://huggingface.co/docs/inference-providers/pricing.md"
+    },
+    {
+     "field": "data_use",
+     "text": "Hugging Face does not store routed request or response bodies or train on user data; each external provider has its own policy",
+     "quote": "We do not store the request body or response when routing requests through Hugging Face.",
+     "url": "https://huggingface.co/docs/inference-providers/security.md"
+    }
+   ],
+   "blank": {}
+  },
+  "ai21": {
+   "facts": [
+    {
+     "field": "plans",
+     "text": "Jamba Mini $0.20 input / $0.40 output; Jamba Large $2 / $8 per 1M tokens",
+     "quote": "$0.2 / 1M input tokens $0.4 / 1M output tokens",
+     "url": "https://www.ai21.com/pricing/"
+    },
+    {
+     "field": "free",
+     "text": "Free trial: $10 credits for 7 days, no card",
+     "quote": "$10 credits for 7 days.",
+     "url": "https://www.ai21.com/pricing/"
+    },
+    {
+     "field": "limits",
+     "text": "Jamba models: 256K token context window",
+     "quote": "feature the longest context window (256K tokens) among open models.",
+     "url": "https://docs.ai21.com/docs/jamba-foundation-models",
+     "retrieved": "2026-12-02"
+    }
+   ],
+   "blank": {
+    "data_use": "No readable official data-use page was found."
+   },
+   "access_class": {
+    "value": "pay_as_you_go",
+    "quote": "then pay based on usage",
+    "url": "https://www.ai21.com/pricing/"
+   }
+  },
+  "openrouter": {
+   "facts": [
+    {
+     "field": "plans",
+     "text": "Model prices are each provider’s list price; platform fee 5.5% (Standard) or 8% (Business)",
+     "quote": "Inference is billed at each provider's list price on every plan",
+     "url": "https://openrouter.ai/pricing"
+    },
+    {
+     "field": "free",
+     "text": "25+ free models; 20 requests a minute and 50 a day (1,000 after buying $10 of credits)",
+     "quote": "Free models are capped at 20 requests per minute and 50 per day",
+     "url": "https://openrouter.ai/pricing"
+    },
+    {
+     "field": "data_use",
+     "text": "OpenRouter does not store prompts unless you opt in or content is flagged; the model provider’s own policy also applies",
+     "quote": "OpenRouter does not store your prompts or responses",
+     "url": "https://openrouter.ai/docs/guides/privacy/data-collection.md"
+    }
+   ],
+   "blank": {}
+  },
+  "groq": {
+   "facts": [
+    {
+     "field": "free",
+     "text": "A Free Plan exists with per-model rate limits",
+     "quote": "Free Plan Limits",
+     "url": "https://console.groq.com/docs/rate-limits"
+    },
+    {
+     "field": "data_use",
+     "text": "By default Groq does not keep inference inputs or outputs; limited logs for reliability or abuse are kept up to 30 days",
+     "quote": "**By default, Groq does not retain customer data for inference requests.**",
+     "url": "https://console.groq.com/docs/your-data.md"
+    },
+    {
+     "field": "limits",
+     "text": "Context window in tokens: llama-3.1-8b-instant 131,072; llama-3.3-70b-versatile 131,072; openai/gpt-oss-120b 131,072; minimaxai/minimax-m2.7 196,608",
+     "quote": "CONTEXT WINDOW (TOKENS): llama-3.1-8b-instant 131,072 | llama-3.3-70b-versatile 131,072 | openai/gpt-oss-120b 131,072 | minimaxai/minimax-m2.7 196,608",
+     "url": "https://console.groq.com/docs/models",
+     "retrieved": "2026-12-02"
+    }
+   ],
+   "blank": {
+    "plans": "Prices are per model; see the model list on Groq’s site."
+   },
+   "access_class": {
+    "value": "free_tier_limited",
+    "quote": "Free Plan Limits",
+    "url": "https://console.groq.com/docs/rate-limits"
+   },
+   "data_handling": {
+    "value": "provider_documented_restricted",
+    "quote": "**By default, Groq does not retain customer data for inference requests.**",
+    "url": "https://console.groq.com/docs/your-data.md"
+   }
+  },
+  "github-copilot": {
+   "facts": [
+    {
+     "field": "plans",
+     "text": "Free $0; Pro $10; Pro+ $39; Max $100 per user per month",
+     "quote": "Pro+ $39 per month",
+     "url": "https://github.com/features/copilot/plans"
+    },
+    {
+     "field": "free",
+     "text": "2,000 completions a month; limited chat and agent use",
+     "quote": "2,000 completions per month",
+     "url": "https://github.com/features/copilot/plans"
+    },
+    {
+     "field": "data_use",
+     "text": "Free, Pro, Pro+ and Max interactions may be used for training (you can opt out); Business and Enterprise data is not",
+     "quote": "Starting on April 24, 2026, if you have a Copilot Free , Copilot Pro , Copilot Pro+ , or Copilot Max plan, GitHub may use your interactions",
+     "url": "https://docs.github.com/en/copilot/how-tos/manage-your-account/manage-policies"
+    }
+   ],
+   "blank": {},
+   "access_class": {
+    "value": "free_tier_limited",
+    "quote": "For getting started with GitHub Copilot. $ 0 USD",
+    "url": "https://github.com/features/copilot/plans"
+   }
+  },
+  "cursor": {
+   "facts": [
+    {
+     "field": "plans",
+     "text": "Free $0; Plus $8; Premium $30; Super $100; Ultra $200 per month",
+     "quote": "| Premium | $30/mo | 4x Plus |",
+     "url": "https://docs.grok.com/build/agents-window/help/account-and-billing/pricing"
+    },
+    {
+     "field": "free",
+     "text": "Free plan with limited usage",
+     "quote": "| Free | $0 | Limited |",
+     "url": "https://docs.grok.com/build/agents-window/help/account-and-billing/pricing"
+    },
+    {
+     "field": "data_use",
+     "text": "With Privacy Mode on, your data is not used for training; with it off, code and prompts may be stored and used for training",
+     "quote": "Customer Data will not be used for training by Cursor.",
+     "url": "https://cursor.com/data-use"
+    }
+   ],
+   "blank": {},
+   "access_class": {
+    "value": "free_tier_limited",
+    "quote": "| Free | $0 | Limited |",
+    "url": "https://docs.grok.com/build/agents-window/help/account-and-billing/pricing"
+   }
+  },
+  "amazon-q": {
+   "facts": [
+    {
+     "field": "plans",
+     "text": "Free tier; Pro $19 per user per month",
+     "quote": "Pro Tier: Expanded limits $19/mo. per user",
+     "url": "https://aws.amazon.com/q/developer/pricing/"
+    },
+    {
+     "field": "free",
+     "text": "50 agentic requests a month",
+     "quote": "50 agentic requests per month",
+     "url": "https://aws.amazon.com/q/developer/pricing/"
+    },
+    {
+     "field": "availability",
+     "text": "New sign-ups closed from 15 May 2026; editor plugins and paid subscriptions end 30 April 2027. AWS points to Kiro",
+     "quote": "New signups will no longer available starting May 15, 2026.",
+     "url": "https://aws.amazon.com/blogs/devops/amazon-q-developer-end-of-support-announcement/"
+    },
+    {
+     "field": "data_use",
+     "text": "Free tier: data collection with opt-out; Pro: opted out automatically",
+     "quote": "Data collection Opt-out available Automatically opted out",
+     "url": "https://aws.amazon.com/q/developer/pricing/"
+    }
+   ],
+   "blank": {},
+   "access_class": {
+    "value": "free_tier_limited",
+    "quote": "Free Tier: Advanced capabilities at zero cost",
+    "url": "https://aws.amazon.com/q/developer/pricing/"
+   }
+  },
+  "codex": {
+   "facts": [
+    {
+     "field": "plans",
+     "text": "Included in ChatGPT plans: Free $0; Go $8; Plus $20; Pro from $100 per month; or API token pricing",
+     "quote": "name=\"Pro\" subtitle=\"Choose the Pro plan that fits your usage.\" priceEyebrow=\"From\" price=\"$100\"",
+     "url": "https://learn.chatgpt.com/docs/pricing.md"
+    },
+    {
+     "field": "free",
+     "text": "Free plan: GPT-6 Luna at standard speed in the desktop app, subject to rollout",
+     "quote": "Explore Codex capabilities on quick coding tasks.",
+     "url": "https://learn.chatgpt.com/docs/pricing.md"
+    }
+   ],
+   "blank": {},
+   "access_class": {
+    "value": "free_tier_limited",
+    "quote": "name=\"Free\" subtitle=\"Explore Codex capabilities on quick coding tasks.\" price=\"$0\"",
+    "url": "https://learn.chatgpt.com/docs/pricing.md"
+   }
+  },
+  "claude-code": {
+   "facts": [
+    {
+     "field": "plans",
+     "text": "Not on the Free plan; included in Pro ($20/month, $17 billed yearly), Max and Ultra",
+     "quote": "Claude Code No Yes Yes Yes",
+     "url": "https://claude.com/pricing"
+    },
+    {
+     "field": "data_use",
+     "text": "Consumer plans: sessions train models when the model-improvement setting is on",
+     "quote": "We will train new models using data from Free, Pro, Max, and Ultra accounts when this setting is on (including when you use Claude Code from these accounts).",
+     "url": "https://code.claude.com/docs/en/data-usage.md"
+    }
+   ],
+   "blank": {},
+   "access_class": {
+    "value": "paid_subscription",
+    "quote": "Claude Code No Yes Yes Yes",
+    "url": "https://claude.com/pricing"
+   }
+  }
+ }
+}

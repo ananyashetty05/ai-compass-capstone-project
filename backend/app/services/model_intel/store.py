@@ -68,6 +68,12 @@ class RegistryStore:
             by.setdefault(o["canonical_key"], []).append(oid)
         return [N.CatalogEntry(m["canonical_key"], m["developer_slug"], (m["data"] or {}).get("name") or m["canonical_key"], tuple(by.get(m["canonical_key"], []))) for m in models]
 
+    def current_model_keys(self) -> set:
+        """Catalogue models that are not retired or deprecated (published, or listed and awaiting verification)."""
+        with self._conn() as c:
+            rows = c.execute("SELECT canonical_key FROM catalog_models WHERE COALESCE(data->>'publication','') <> 'retired' AND COALESCE(data->>'lifecycle','') <> 'deprecated'").fetchall()
+        return {r["canonical_key"] for r in rows}
+
     def creator_slugs(self) -> Dict[str, str]:
         with self._conn() as c:
             rows = c.execute("SELECT slug, data FROM catalog_developers").fetchall()
@@ -92,10 +98,16 @@ class RegistryStore:
             return c.execute("INSERT INTO registry_evidence (source_id, source_kind, url, retrieved_at, content_hash, attribution, verified_by, note) VALUES (%s,%s,%s,%s,%s,%s,%s,%s) RETURNING evidence_id",
                              (source_id, source_kind, url, _now(), content_hash, attribution, verified_by, note)).fetchone()["evidence_id"]
 
-    def apply_aa(self, facts: List[N.AAModelFacts], matches: Dict[str, N.Match], evidence_id: int, creator_names: Dict[str, Optional[str]]) -> Dict[str, int]:
-        """Write one AA snapshot in a single transaction. Returns counters."""
+    def apply_aa(self, facts: List[N.AAModelFacts], matches: Dict[str, N.Match], evidence_id: int, creator_names: Dict[str, Optional[str]],
+                 family: Optional[Dict[str, "N.FamilyPrice"]] = None, family_evidence_id: Optional[int] = None) -> Dict[str, int]:
+        """Write one COMPLETE AA snapshot in a single transaction. Returns counters.
+
+        A value that is still listed unchanged keeps its history row (and first-seen time) and is re-pointed at this retrieval, which is the date it was
+        last verified. A model-level price this snapshot no longer supports is closed (never deleted), so it stops being current."""
         now = _now()
-        stats = {"models": 0, "matched": 0, "candidates": 0, "benchmarks_new": 0, "prices_new": 0, "prices_closed": 0}
+        stats = {"models": 0, "matched": 0, "candidates": 0, "benchmarks_new": 0, "benchmarks_confirmed": 0, "prices_new": 0, "prices_confirmed": 0,
+                 "prices_closed": 0, "family_prices": len(family or {})}
+        priced: set = set()
         with self._conn() as c:
             for cid, cname in creator_names.items():
                 c.execute("""INSERT INTO registry_external_ids (system, kind, external_id, external_name, first_seen_at, last_seen_at, match_status)
@@ -123,26 +135,47 @@ class RegistryStore:
                                  VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (metric_key, metric_version) DO NOTHING""",
                               (d.metric_key, d.metric_version, d.source_id, d.name, d.description, d.unit, d.scale_min, d.scale_max, d.higher_is_better, list(d.task_scopes)))
                     # Append only when the value differs from the LATEST row, so a value that returns to an earlier one is recorded again.
-                    last = c.execute("""SELECT value FROM registry_benchmarks WHERE canonical_key=%s AND metric_key=%s AND metric_version=%s AND source_id=%s
+                    last = c.execute("""SELECT benchmark_id, value FROM registry_benchmarks WHERE canonical_key=%s AND metric_key=%s AND metric_version=%s AND source_id=%s
                                         ORDER BY retrieved_at DESC, benchmark_id DESC LIMIT 1""", (m.canonical_key, d.metric_key, d.metric_version, N.SOURCE_ID)).fetchone()
                     if last and last["value"] == b.value:
+                        c.execute("UPDATE registry_benchmarks SET evidence_id = %s WHERE benchmark_id = %s", (evidence_id, last["benchmark_id"]))
+                        stats["benchmarks_confirmed"] += 1
                         continue
                     c.execute("""INSERT INTO registry_benchmarks (canonical_key, metric_key, metric_version, value, source_id, evidence_id, retrieved_at)
                                  VALUES (%s,%s,%s,%s,%s,%s,%s)""", (m.canonical_key, d.metric_key, d.metric_version, b.value, N.SOURCE_ID, evidence_id, now))
                     stats["benchmarks_new"] += 1
                 if f.price:
-                    cur_row = c.execute("SELECT price_id, price_hash FROM registry_pricing_history WHERE canonical_key=%s AND offering_key IS NULL AND source_id=%s AND unit=%s AND valid_to IS NULL",
-                                        (m.canonical_key, N.SOURCE_ID, f.price.unit)).fetchone()
-                    if cur_row and cur_row["price_hash"] == f.price.hash():
-                        continue
-                    if cur_row:
-                        c.execute("UPDATE registry_pricing_history SET valid_to = %s WHERE price_id = %s", (now, cur_row["price_id"]))
-                        stats["prices_closed"] += 1
-                    c.execute("""INSERT INTO registry_pricing_history (canonical_key, offering_key, source_id, unit, currency, input_price, output_price, cache_read_price, cache_write_price, price_hash, evidence_id, valid_from)
-                                 VALUES (%s,NULL,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
-                              (m.canonical_key, N.SOURCE_ID, f.price.unit, f.price.currency, f.price.input_price, f.price.output_price, f.price.cache_read_price, f.price.cache_write_price, f.price.hash(), evidence_id, now))
-                    stats["prices_new"] += 1
+                    priced.add((m.canonical_key, f.price.unit))
+                    self._write_price(c, m.canonical_key, f.price, evidence_id, now, stats)
+            for key, fam in sorted((family or {}).items()):
+                priced.add((key, fam.price.unit))
+                self._write_price(c, key, fam.price, family_evidence_id or evidence_id, now, stats)
+            for row in c.execute("SELECT price_id, canonical_key, unit FROM registry_pricing_history WHERE source_id=%s AND offering_key IS NULL AND valid_to IS NULL",
+                                 (N.SOURCE_ID,)).fetchall():
+                if (row["canonical_key"], row["unit"]) not in priced:
+                    c.execute("UPDATE registry_pricing_history SET valid_to = %s WHERE price_id = %s", (now, row["price_id"]))
+                    stats["prices_closed"] += 1
         return stats
+
+    @staticmethod
+    def _write_price(c, canonical_key: str, price: "N.PriceFact", evidence_id: int, now, stats: Dict[str, int]) -> None:
+        cur_row = c.execute("SELECT price_id, price_hash FROM registry_pricing_history WHERE canonical_key=%s AND offering_key IS NULL AND source_id=%s AND unit=%s AND valid_to IS NULL",
+                            (canonical_key, N.SOURCE_ID, price.unit)).fetchone()
+        if cur_row and cur_row["price_hash"] == price.hash():
+            c.execute("UPDATE registry_pricing_history SET evidence_id = %s WHERE price_id = %s", (evidence_id, cur_row["price_id"]))
+            stats["prices_confirmed"] += 1
+            return
+        if cur_row:
+            c.execute("UPDATE registry_pricing_history SET valid_to = %s WHERE price_id = %s", (now, cur_row["price_id"]))
+            stats["prices_closed"] += 1
+        c.execute("""INSERT INTO registry_pricing_history (canonical_key, offering_key, source_id, unit, currency, input_price, output_price, cache_read_price, cache_write_price, price_hash, evidence_id, valid_from)
+                     VALUES (%s,NULL,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                  (canonical_key, N.SOURCE_ID, price.unit, price.currency, price.input_price, price.output_price, price.cache_read_price, price.cache_write_price, price.hash(), evidence_id, now))
+        stats["prices_new"] += 1
+
+    def confirm_listing(self, *args, **kwargs) -> Dict[str, int]:
+        """An unchanged snapshot: no new values, but every listed one was verified again today."""
+        return self.apply_aa(*args, **kwargs)
 
     def set_capabilities(self, canonical_key: str, source_id: str, evidence_id: Optional[int], statuses: Dict[str, str]) -> None:
         now = _now()
@@ -246,6 +279,60 @@ class RegistryStore:
             return c.execute("SELECT source_id, unit, currency, input_price, output_price, cache_read_price, cache_write_price, valid_from, valid_to FROM registry_pricing_history "
                              "WHERE canonical_key=%s ORDER BY valid_from DESC", (canonical_key,)).fetchall()
 
+    def current_prices(self) -> List[Dict[str, Any]]:
+        """Every open model-level price in one read, with its source's URL and attribution."""
+        with self._conn() as c:
+            return c.execute("""SELECT p.canonical_key, p.source_id AS source, p.unit, p.currency, p.input_price, p.output_price, p.valid_from, p.valid_to, e.url, e.attribution,
+                                       e.retrieved_at AS verified_at, e.note
+                                FROM registry_pricing_history p LEFT JOIN registry_evidence e USING (evidence_id)
+                                WHERE p.valid_to IS NULL AND p.offering_key IS NULL ORDER BY p.canonical_key, p.source_id""").fetchall()
+
+    # ── source observations ─────────────────────────────────────────────────
+    def record_observations(self, source_id: str, rows: List[Dict[str, Any]], *, complete: bool) -> Dict[str, Any]:
+        """One transaction. Same values: the row is re-confirmed (and its identity decision refreshed). Changed values: the old row is closed and a new one
+        added. With a COMPLETE response, listings that are gone are closed. Nothing is deleted; a missing table is reported, never raised."""
+        now = _now()
+        stats = {"observations_new": 0, "observations_confirmed": 0, "observations_closed": 0}
+        with self._conn() as c:
+            if c.execute("SELECT to_regclass('public.registry_source_observations') AS t").fetchone()["t"] is None:
+                return {"observations": "table_missing: apply migration 20261202"}
+            current = {r["external_id"]: r for r in c.execute("SELECT observation_id, external_id, content_hash FROM registry_source_observations "
+                                                              "WHERE source_id=%s AND superseded_at IS NULL", (source_id,)).fetchall()}
+            seen: set = set()
+            inserts, confirms, closes = [], [], []
+            for row in rows:
+                if row["external_id"] in seen:
+                    continue
+                seen.add(row["external_id"])
+                old = current.get(row["external_id"])
+                if old and old["content_hash"] == row["content_hash"]:
+                    confirms.append((now, row["canonical_key"], row["match_status"], row["match_basis"], row["name"], row["developer"], old["observation_id"]))
+                    continue
+                if old:
+                    closes.append((now, old["observation_id"]))
+                inserts.append((source_id, row["external_id"], row["canonical_key"], row["match_status"], row["match_basis"], row["name"], row["developer"],
+                                Jsonb(row["observation"]), row["content_hash"], now, now))
+            if complete and seen:
+                closes += [(now, r["observation_id"]) for k, r in current.items() if k not in seen]
+            with c.cursor() as cur:
+                if closes:
+                    cur.executemany("UPDATE registry_source_observations SET superseded_at=%s WHERE observation_id=%s", closes)
+                if confirms:
+                    cur.executemany("UPDATE registry_source_observations SET last_seen_at=%s, canonical_key=%s, match_status=%s, match_basis=%s, name=%s, developer=%s "
+                                    "WHERE observation_id=%s", confirms)
+                if inserts:
+                    cur.executemany("""INSERT INTO registry_source_observations (source_id, external_id, canonical_key, match_status, match_basis, name, developer, observation,
+                                       content_hash, first_seen_at, last_seen_at) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""", inserts)
+        stats.update(observations_new=len(inserts), observations_confirmed=len(confirms), observations_closed=len(closes))
+        return stats
+
+    def current_observations(self) -> List[Dict[str, Any]]:
+        with self._conn() as c:
+            if c.execute("SELECT to_regclass('public.registry_source_observations') AS t").fetchone()["t"] is None:
+                return []
+            return c.execute("""SELECT source_id, external_id, canonical_key, match_status, match_basis, name, developer, observation, first_seen_at, last_seen_at
+                                FROM registry_source_observations WHERE superseded_at IS NULL ORDER BY source_id, name, external_id""").fetchall()
+
     def external_ids(self, status: Optional[str] = None, limit: int = 200, offset: int = 0) -> List[Dict[str, Any]]:
         with self._conn() as c:
             return c.execute("""SELECT system, external_id, external_slug, external_name, canonical_key, match_status, match_basis, last_seen_at FROM registry_external_ids
@@ -298,7 +385,8 @@ class RegistryStore:
         with self._conn() as c:
             return c.execute("""SELECT DISTINCT ON (b.canonical_key, b.metric_key, b.metric_version, b.source_id)
                                        b.canonical_key, b.metric_key, b.metric_version, b.value, b.source_id, b.retrieved_at,
-                                       d.name, d.unit, d.scale_min, d.scale_max, d.higher_is_better, d.task_scopes, e.url, e.attribution
+                                       d.name, d.unit, d.scale_min, d.scale_max, d.higher_is_better, d.task_scopes, e.url, e.attribution,
+                                       COALESCE(e.retrieved_at, b.retrieved_at) AS verified_at
                                 FROM registry_benchmarks b
                                 JOIN registry_metric_definitions d USING (metric_key, metric_version)
                                 LEFT JOIN registry_evidence e ON e.evidence_id = b.evidence_id

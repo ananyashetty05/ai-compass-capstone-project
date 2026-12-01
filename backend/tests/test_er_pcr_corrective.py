@@ -8,6 +8,7 @@ import unittest
 from datetime import date, timedelta
 
 from app.data.evidence_records import RECORDS
+from app.services.routing_engine.policy import POLICY
 from app.services.routing_engine import cells, scoring
 from app.services.routing_engine.evidence import EvidenceRecord, T1, T2, T3
 from tests.engine_helpers import mk, prefs, profile
@@ -123,7 +124,7 @@ class RawCostLatencyRecords(unittest.TestCase):
         m = mk("eco", caps=["coding"], tasks=["coding"]).model_copy(update={"pricing_category": "free_tier_limited"})
         c = cells.objective_cells(m, profile(), ecosystem=True, store={}, today=TODAY)["cost"]
         self.assertEqual((c.value, c.tier), (0.75, T2))
-        self.assertEqual(cells.PRICING_UTILITY, {"completely_free": 1.0, "self_hosted_open_weight": 1.0, "free_tier_limited": 0.75, "pay_as_you_go": 0.5, "paid_subscription": 0.3})
+        self.assertEqual(dict(POLICY.access_class_utility), {"completely_free": 1.0, "self_hosted_open_weight": 1.0, "free_tier_limited": 0.75, "pay_as_you_go": 0.5, "paid_subscription": 0.3})
 
     def test_the_real_evidence_store_is_still_empty(self):
         self.assertEqual(RECORDS, {})

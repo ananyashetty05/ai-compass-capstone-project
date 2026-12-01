@@ -5,7 +5,7 @@ os.environ.setdefault("JWT_SECRET", "unit-test-only-secret-do-not-use-in-product
 import unittest
 
 from app.services.ecosystem_evaluation import CASES
-from app.services.routing_engine.cells import PRICING_UTILITY
+from app.services.routing_engine.policy import POLICY
 from tests.test_approved_ecosystem import route
 
 
@@ -21,7 +21,7 @@ class EcosystemStabilityConsistency(unittest.TestCase):
             self.assertEqual(s.weight_margin is None, s.weight_stability is None, c.id)
 
     def test_access_class_proxy_table_is_unchanged(self):
-        self.assertEqual(PRICING_UTILITY, {"completely_free": 1.0, "self_hosted_open_weight": 1.0, "free_tier_limited": 0.75, "pay_as_you_go": 0.5, "paid_subscription": 0.3})
+        self.assertEqual(dict(POLICY.access_class_utility), {"completely_free": 1.0, "self_hosted_open_weight": 1.0, "free_tier_limited": 0.75, "pay_as_you_go": 0.5, "paid_subscription": 0.3})
 
 
 if __name__ == "__main__":

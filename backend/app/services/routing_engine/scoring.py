@@ -1,7 +1,7 @@
 """ER-PCR scoring and selection. Equations and policy: see ``decision.py`` and ``policy.py``.
 
 Per candidate and objective an evidenced Cell is built (``cells.py``). Only rankable evidence (documented, measured, or an estimate with a named process)
-may rank; hand-set editorial estimates are displayed but never ranked. Ranking objectives are task fit plus the objectives the USER prioritised.
+may rank; a value with no named source or method is displayed but never ranked, and a missing value stays missing. Ranking objectives are task fit plus the objectives the USER prioritised.
 The order is exact and deterministic; if candidates cannot be separated on the evidence, the result says so (decision_status) instead of inventing a winner.
 """
 import math
@@ -49,14 +49,6 @@ def task_fit(model: ModelMetadata, profile: QueryProfileV2) -> Optional[float]:
 ALIGNMENT_WEIGHTS = {"feature_fit": 0.5, "intent_fit": 0.3, "category_fit": 0.2}
 INTENT_CATEGORIES = {"conversational", "coding", "api_models"}      # categories where the detected intent (qa, math, writing, ...) separates products
 SECONDARY_ROLE_FIT = 0.85
-_PRICING_UTILITY = {"completely_free": 1.0, "self_hosted_open_weight": 1.0, "free_tier_limited": 0.75, "pay_as_you_go": 0.5, "paid_subscription": 0.3}
-MARGIN_FULL = 0.10
-
-
-def is_ecosystem(models) -> bool:
-    return bool(models) and all(getattr(m, "ecosystem_approved", False) for m in models)
-
-
 MARGIN_FULL = 0.10
 
 
@@ -148,9 +140,9 @@ def _live_fit(m: ModelMetadata, profile: QueryProfileV2) -> ev_mod.Cell:
 
 
 def _evidence(c: ev_mod.Cell, used: bool) -> MetricEvidence:
-    return MetricEvidence(dimension=c.dimension, raw_value=c.display_value if c.display_value is not None else c.value, unit=c.unit, provenance="editorial_estimate" if c.tier == ev_mod.T1U else _TIER_LABEL[c.tier], confidence=_TIER_CONF[c.tier],
+    return MetricEvidence(dimension=c.dimension, raw_value=c.display_value if c.display_value is not None else c.value, unit=c.unit, provenance=_TIER_LABEL[c.tier], confidence=_TIER_CONF[c.tier],
                           missing=c.tier == ev_mod.T0, note=c.note, tier=_TIER_LABEL[c.tier], used_in_ranking=used and c.rankable, freshness=c.freshness, source=c.source, date=c.date,
-                          sample_size=c.sample_size)
+                          sample_size=c.sample_size, status=c.status, utility=round(c.value, 4) if c.rankable else None, method=c.method, url=c.url, scope=c.scope)
 
 
 def build_rows(models: List[ModelMetadata], profile: QueryProfileV2, prefs: ResolvedPreferences, *, observed: Optional[Dict[str, ObservedStats]] = None,
@@ -183,6 +175,7 @@ def build_rows(models: List[ModelMetadata], profile: QueryProfileV2, prefs: Reso
         sufficiency = math.fsum(w for d, w in pw.items() if cells[d].rankable)
         adjusted = {d: (cells[d].value if cells[d].rankable else 0.0) for d in pw}
         rows.append(CandidateScore(
+            references=list((m.registry or {}).get("references") or []),
             model_id=m.model_id, model_name=m.model_name, provider=m.provider, entry_type=m.entry_type, executable=(not eco) and m.entry_type == "inference_model" and m.adapter_compatible,
             utilities=util, contributions=contrib, evidence=ev, missing_dimensions=[d for d in DIMENSIONS if cells[d].tier == ev_mod.T0], confidence=round(sufficiency, 4),
             utility=round(S, 5), robust_score=round(S, SCORE_DECIMALS), score_upper=round(U, SCORE_DECIMALS), score_exact=S, score_upper_exact=U, evidence_gaps=gaps, estimated_cost_usd=usd,
@@ -192,8 +185,8 @@ def build_rows(models: List[ModelMetadata], profile: QueryProfileV2, prefs: Reso
             ecosystem_category=m.ecosystem_category if eco else None, category_role=role, feature_coverage=cov, matched_features=matched, unmet_features=unmet,
             fit_breakdown={k: round(v, 4) for k, v in breakdown.items()}, external_url=m.external_url if eco else None, strengths=list(m.strengths or []) if eco else [],
             editorial_order=(order or {}).get(m.model_id, m.fallback_priority), pricing_category=m.pricing_category if eco else None, free_tier_available=m.free_tier_available if eco else None))
-    notes = ["Ranking uses task fit plus the objectives you prioritised, each only where documented or measured evidence exists.",
-             "Quality, speed, reliability and risk values that are hand-set estimates are displayed with their status but never used to rank.",
+    notes = ["Ranking uses task fit plus quality, reliability and risk (task success, instruction following, operational success and safety), and any other objective you prioritised, each only where rankable evidence exists (measured, documented, or estimated by a named method).",
+             "A value without a named source or method never ranks, and a missing value is left missing: no objective is filled in with a default.",
              "Credentials and API keys play no part in this comparison."]
     if prioritised:
         notes.append("Prioritised by you: " + ", ".join(_SPEED_NAME.get(d, d) for d in prioritised) + ".")
@@ -201,7 +194,7 @@ def build_rows(models: List[ModelMetadata], profile: QueryProfileV2, prefs: Reso
         notes.append("You stated no priority beyond task fit, so task fit alone ranks the candidates.")
     cost_used, lat_used = "cost" in pw, "latency" in pw
     norm = NormalizationDetails(cost_basis=("access_class" if eco else "fixed_anchor_log_usd_per_request") if cost_used else "not_used",
-                                cost_method=("curated access class" if eco else "log scale, fixed anchors (candidate-independent)") if cost_used else "not used: you did not prioritise cost",
+                                cost_method=("documented access class" if eco else "log scale, fixed anchors (candidate-independent)") if cost_used else "not used: you did not prioritise cost",
                                 latency_basis="fixed_anchor_log_seconds" if lat_used else "not_used", uncertainty_penalty=0.0, missing_policy=cfg.missing_policy, notes=notes,
                                 ranges={"cost_usd": {"best": POLICY.cost_usd_per_request[0], "worst": POLICY.cost_usd_per_request[1]}, "latency_s": {"best": POLICY.latency_seconds[0], "worst": POLICY.latency_seconds[1]}})
     if not eco:
@@ -301,7 +294,7 @@ def select(rows: List[CandidateScore], prefs: ResolvedPreferences, profile: Quer
     s_of = lambda r: r.score_exact if r.score_exact is not None else r.robust_score
     u_of = lambda r: r.score_upper_exact if r.score_upper_exact is not None else (r.score_upper if r.score_upper is not None else s_of(r))
     rival_rows = [(r.model_name, u_of(r), r.evidence_gaps) for r in ordered[1:]]
-    rival_hits = decision.rival_bound_violations(s_of(top), rival_rows)
+    rival_hits = decision.rival_bound_violations(s_of(top), rival_rows) if POLICY.rival_upper_bound_rule else []
     # Identify violators by candidate (model_id), never by display name: distinct models may share a model_name.
     rival_ids = {r.model_id for r, row in zip(ordered[1:], rival_rows) if any(row is h for h in rival_hits)}
     dstatus, dreason = decision.status(n=len(ordered), tied_top=len(fb_tied), strict_leader=len(tied) == 1, gaps_top=top.evidence_gaps, margin=wm, feedback_decided=feedback_decided,

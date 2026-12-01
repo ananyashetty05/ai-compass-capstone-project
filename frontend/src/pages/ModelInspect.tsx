@@ -11,16 +11,18 @@ import { providerName } from '../components/dashboard/DistributionCards';
 import { RegistryDetailBlock } from '../components/registry/LiveRegistry';
 import { GenerationPill, LifecycleBlock, VerificationPill } from '../components/registry/Ecosystem';
 import { CATEGORY_LABEL, KIND_LABEL } from '../components/registry/ModelCard';
-import { ProvenanceTag, TagList } from '../components/ui/Badge';
+import { TagList } from '../components/ui/Badge';
+import { MetricList } from '../components/metrics/MetricList';
+import { DatasetResults } from '../components/registry/DatasetResults';
+import { useRefresh } from '../hooks/useRefresh';
 import { TutorialButton } from '../components/tutorial/TutorialButton';
 import { ButtonLink } from '../components/ui/Button';
-import { Grid, Meter, Page, PropertyList, SectionHeader, Stat, StatusPill, Surface } from '../components/ui/ds';
+import { Grid, Page, PropertyList, SectionHeader, StatusPill, Surface } from '../components/ui/ds';
 import { EmptyState, ErrorState, Notice } from '../components/ui/EmptyState';
-import { Radar } from '../components/ui/Radar';
 import { useAsync } from '../hooks/useAsync';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
-import { getModelDetail, listModels } from '../services/models.service';
-import { formatModelCostPerThousand, hasPublishedPrice, formatInteger, formatNumber, formatPercent, formatSeconds, humanizeToken } from '../utils/format';
+import { getDiscoveredModel, getModelDetail, listModels } from '../services/models.service';
+import { humanizeToken } from '../utils/format';
 import { UNAVAILABLE } from '../types';
 import type { ModelInfo } from '../types';
 
@@ -42,7 +44,6 @@ function Chips({ items }: { items: string[] }) {
 
 function Inspect({ model }: { model: ModelInfo }) {
   const sourceLabel = SOURCE_LABELS[model.source] ?? humanizeToken(model.source);
-  const provenanceKind = model.source === 'measured' ? 'measured' : 'estimated';
   const eligibility = model.eligibility?.eligible;
 
   return (
@@ -75,37 +76,19 @@ function Inspect({ model }: { model: ModelInfo }) {
         </div>
       </Surface>
 
-      <Grid cols={4} className="mi-stats">
-        <Stat label="Quality estimate" value={formatPercent(model.estimated_quality, 0)} hint={sourceLabel} />
-        <Stat label="Cost / 1K tokens" value={formatModelCostPerThousand(model)} hint={hasPublishedPrice(model) ? 'Registry price' : 'No price in the registry'} />
-        <Stat label="Latency estimate" value={formatSeconds(model.avg_latency_seconds)} hint="Registry estimate" />
-        <Stat label="Context window" value={formatInteger(model.context_window)} hint="Tokens" />
-      </Grid>
+      <Surface className="mi-card" aria-labelledby="mi-metrics">
+        <SectionHeader id="mi-metrics" level="h2" kicker="Metrics" title="What is known about this model"
+          description="Each figure shows its source and date. A metric with no verified value says why; nothing is estimated to fill it." />
+        {model.metrics ? (
+          <>
+            <p className="mx-summary"><strong>{model.metrics.available} of 6</strong> metrics have a recorded value.</p>
+            <MetricList metrics={model.metrics} />
+          </>
+        ) : <p className="text-muted">The metric record could not be loaded. Reload the page to try again.</p>}
+      </Surface>
 
       <Grid ratio="2-1" className="mi-body">
         <div className="mi-col">
-          <Surface className="mi-card" aria-labelledby="mi-perf">
-            <SectionHeader id="mi-perf" level="h2" kicker="Performance" title="Scoring inputs"
-              description="Higher is better. These are registry values used by the router, not benchmark results." actions={<ProvenanceTag kind={provenanceKind} label={sourceLabel} />} />
-            <div className="mi-perf-grid">
-            <Radar label="Registry scoring inputs" axes={[
-              { label: 'Quality', value: model.estimated_quality, display: formatPercent(model.estimated_quality, 0) },
-              { label: 'Reliability', value: model.reliability, display: formatPercent(model.reliability, 0) },
-              { label: 'Safety', value: model.risk_level === null ? null : 1 - model.risk_level, display: model.risk_level === null ? UNAVAILABLE : formatPercent(1 - model.risk_level, 0) },
-              { label: 'Cost', value: model.estimated_cost === null ? null : 1 - model.estimated_cost, display: model.estimated_cost === null ? UNAVAILABLE : formatPercent(1 - model.estimated_cost, 0) },
-              { label: 'Speed', value: model.estimated_latency === null ? null : 1 - model.estimated_latency, display: model.estimated_latency === null ? UNAVAILABLE : formatPercent(1 - model.estimated_latency, 0) },
-            ]} />
-            <div className="mi-meters">
-              <Meter label="Estimated quality" value={model.estimated_quality} display={formatPercent(model.estimated_quality, 0)} />
-              <Meter label="Reliability (metadata)" value={model.reliability} display={formatPercent(model.reliability, 0)} />
-              <Meter label="Risk suitability" value={model.risk_level === null ? null : 1 - model.risk_level} display={model.risk_level === null ? UNAVAILABLE : formatPercent(1 - model.risk_level, 0)} />
-              <Meter label="Cost efficiency" value={model.estimated_cost === null ? null : 1 - model.estimated_cost} display={model.estimated_cost === null ? UNAVAILABLE : formatPercent(1 - model.estimated_cost, 0)} />
-              <Meter label="Speed" value={model.estimated_latency === null ? null : 1 - model.estimated_latency} display={model.estimated_latency === null ? UNAVAILABLE : formatPercent(1 - model.estimated_latency, 0)} />
-            </div>
-            </div>
-            <p className="ds-section-desc">Cost efficiency and speed are the inverted configured cost and latency, matching the routing score convention.</p>
-          </Surface>
-
           <Surface className="mi-card" aria-labelledby="mi-compat">
             <SectionHeader id="mi-compat" level="h2" kicker="Routing compatibility" title="What it can be routed for" />
             <div className="mi-tags">
@@ -131,13 +114,11 @@ function Inspect({ model }: { model: ModelInfo }) {
               { label: 'Entry type', value: humanizeToken(model.entry_type) },
               { label: 'Availability', value: model.availability ? humanizeToken(model.availability) : UNAVAILABLE },
               { label: 'Lifecycle', value: model.lifecycle_status ? humanizeToken(model.lifecycle_status) : UNAVAILABLE },
-              { label: 'Fallback priority', value: `#${formatNumber(model.fallback_priority, 0)}`, hint: 'Order tried if the first choice fails' },
-              { label: 'Cost per request', value: model.estimated_cost === null ? UNAVAILABLE : `$${model.estimated_cost.toFixed(6)}` },
               { label: 'Data source', value: sourceLabel },
             ]} />
           </Surface>
           <Notice tone="info" icon={<Gauge />} title="How the router uses this record">
-            Quality, cost and latency are registry estimates used in per-model scoring after analysis. Reliability and risk are registry metadata, not measured provider outcomes. No provider is contacted while this page is open.
+ER-PCR scores each request from task fit plus quality, reliability and risk (and any other objective you prioritise), using only rankable evidence; objectives without it are reported as gaps. This model has no fixed rank or fallback position: both come from each routing decision. No provider is contacted while this page is open.
           </Notice>
         </div>
       </Grid>
@@ -145,11 +126,84 @@ function Inspect({ model }: { model: ModelInfo }) {
   );
 }
 
+/** One registry model found by the external sources: the same metric record, with every provider offering kept separate. */
+function RegistryInspect({ registryKey }: { registryKey: string }) {
+  const found = useAsync((signal) => getDiscoveredModel(registryKey, signal), [registryKey]);
+  useRefresh(found.reload);
+  const m = found.data?.entry ?? null;
+  useDocumentTitle(m ? `${m.name} · Model` : 'Model');
+  return (
+    <Page className="mi-page">
+      <nav aria-label="Breadcrumb" className="mi-crumbs">
+        <Link to="/models"><ArrowLeft aria-hidden="true" /> Model pool</Link>
+        <span aria-hidden="true">/</span>
+        <span>{m?.name ?? 'Model'}</span>
+      </nav>
+      {!m ? (found.error ? <ErrorState title="Model record unavailable" message={found.error.message} hint={found.error.hint} onRetry={found.reload} />
+        : <div className="mi-loading" role="status" aria-busy="true"><Layers aria-hidden="true" /> Loading model record…</div>) : (
+        <>
+          <Surface variant="glass" className="mi-hero" aria-labelledby="mi-title">
+            <div className="mi-hero-main">
+              <p className="ds-kicker">{m.developer}</p>
+              <h1 id="mi-title">{m.name}</h1>
+              <div className="mi-pills">
+                <StatusPill tone={m.publication === 'published' ? 'success' : 'warning'}>{m.publication === 'published' ? 'Published' : m.publication === 'unmatched' ? m.verification : humanizeToken(m.publication)}</StatusPill>
+                {m.publication !== 'unmatched' ? <StatusPill>{m.verification}</StatusPill> : null}
+                <StatusPill tone={m.execution_verified ? 'success' : 'neutral'}>{m.execution_verified ? 'Execution verified' : m.executable ? 'Adapter and key set up, run not verified' : m.adapter_supported ? 'Adapter, no server key' : 'No adapter'}</StatusPill>
+                <StatusPill tone={m.routing_candidate ? 'primary' : 'neutral'}>{m.routing_candidate ? 'Routing candidate' : 'Not a routing candidate'}</StatusPill>
+              </div>
+              {m.description ? <p className="mi-desc">{m.description}</p> : null}
+              <p className="mi-desc">{m.routing_note}</p>
+            </div>
+            <div className="mi-hero-actions"><ButtonLink to="/route" variant="primary" leadingIcon={<Compass />}>Route a query</ButtonLink></div>
+          </Surface>
+          <Surface className="mi-card" aria-labelledby="mi-metrics">
+            <SectionHeader id="mi-metrics" level="h2" kicker="Metrics" title="What is known about this model"
+              description="Each figure shows its source and date. A metric with no verified value says why; nothing is estimated to fill it." />
+            <p className="mx-summary"><strong>{m.metrics.available} of 6</strong> metrics have a recorded value.</p>
+            <MetricList metrics={m.metrics} />
+          </Surface>
+          {m.dataset_results?.length ? (
+            <Surface className="mi-card" aria-labelledby="mi-research">
+              <SectionHeader id="mi-research" level="h2" kicker="Research benchmarks" title="Published results for this model"
+                description="Historical results from research datasets. They are not current prices or live speeds." />
+              <DatasetResults results={m.dataset_results} />
+            </Surface>
+          ) : null}
+          <Surface className="mi-card" aria-labelledby="mi-spec">
+            <SectionHeader id="mi-spec" level="h2" kicker="Specifications" title="Identity and capabilities" />
+            <PropertyList items={[
+              { label: 'Source identifiers', value: m.model_ids.map((i) => `${i.id} (${i.provider})`).join(', ') || UNAVAILABLE },
+              { label: 'Sources', value: m.sources.map(humanizeToken).join(', ') },
+              { label: 'Identity match', value: m.match_basis ?? 'No Artificial Analysis listing is linked' },
+              { label: 'Input modalities', value: m.input_modalities.join(', ') || 'Not recorded' },
+              { label: 'Output modalities', value: m.output_modalities.join(', ') || 'Not recorded' },
+              { label: 'Listed capabilities', value: m.capabilities.map(humanizeToken).join(', ') || 'Not recorded' },
+              { label: 'Availability', value: m.deprecated ? 'Deprecated' : humanizeToken(m.availability) },
+              { label: 'Released', value: m.released_at ? `${m.released_at.slice(0, 10)}${m.released_at_kind && m.released_at_kind !== 'unknown' ? ` (${m.released_at_kind.replace(/_/g, ' ')})` : ''}` : 'Not recorded' },
+              { label: 'Supported parameters', value: m.supported_parameters.join(', ') || 'Not recorded' },
+              { label: 'Last observed', value: m.updated_at ?? 'Not recorded' },
+            ]} />
+            <p className="ds-section-desc">{found.data?.attribution}</p>
+          </Surface>
+        </>
+      )}
+    </Page>
+  );
+}
+
 export function ModelInspect() {
+  const [params] = useSearchParams();
+  const registryKey = params.get('key');
+  return registryKey ? <RegistryInspect registryKey={registryKey} /> : <PoolInspect />;
+}
+
+function PoolInspect() {
   const [params] = useSearchParams();
   const provider = params.get('provider') ?? '';
   const modelId = params.get('model') ?? '';
   const models = useAsync((signal) => listModels(signal), []);
+  useRefresh(models.reload);
   const listed = (models.data ?? []).find((m) => m.model_id === modelId && (!provider || m.provider === provider)) ?? null;
   // A retired (superseded) model is not in the active list but must stay readable for history and earlier decisions.
   const historical = useAsync((signal) => getModelDetail(provider, modelId, signal), [provider, modelId],

@@ -113,33 +113,34 @@ def _approved_offline(req: OfflineEvaluationRequest, user, profile) -> OfflineEv
     rows = res.candidates
     cat = res.profile.category
     results = []
-    est_note = "Quality, reliability and risk are editorial estimates (relative judgements, not measurements); latency in seconds and prices are not available."
-    def _disp(row, dim):
-        """Value to show for a baseline: the rankable utility, else the displayed (editorial, never ranked) value."""
-        v = row.utilities.get(dim)
-        if v is None:
-            e = row.evidence.get(dim)
-            v = e.raw_value if e is not None and isinstance(e.raw_value, (int, float)) else None
-        return v
+    gap_note = "No measured or published quality, reliability, response-time, price or data-handling evidence is recorded for approved products; those columns are unknown."
 
     def _row(name, row, why):
-        u = {d: _disp(row, d) for d in ("quality", "reliability", "risk", "cost")}
+        u = row.utilities                       # rankable values only; an unknown stays null
         return OfflineStrategyResult(
             strategy=name, status="selected", selected_model_id=row.model_id, selected_model=row.model_name, provider=row.provider, selection_rationale=why,
             routing_score=row.robust_score, quality_score=u.get("quality"), reliability_score=u.get("reliability"),
             risk_score=None if u.get("risk") is None else round(1.0 - u["risk"], 4), capabilities=list(row.strengths[:6]), availability="open_at_destination",
-            constraint_satisfied=True, quality_source="editorial_estimate", missing_data=["latency in seconds", "price", est_note], data_sources={"fit": "vendor_published_strengths", "ratings": "editorial_estimate"})
+            constraint_satisfied=True, quality_source=None if u.get("quality") is None else row.evidence["quality"].source,
+            missing_data=[gap_note], data_sources={"fit": "vendor_published_strengths", "cost": "documented_access_class"})
+
+    def _not_run(name, why):
+        return OfflineStrategyResult(strategy=name, status="unavailable", selection_rationale=why, constraint_satisfied=False)
     if rows:
         ordered = sorted(rows, key=lambda r: r.editorial_order)
         results.append(_row("aicompass", rows[0], "Highest fit score inside the resolved category. " + (cat.reason if cat else "")))
-        strongest = max(rows, key=lambda r: ((_disp(r, "quality") or 0.0), -r.editorial_order))
-        results.append(_row("strongest", strongest, "Highest editorial quality estimate in the resolved category, ignoring what the query asks for."))
+        rated = [r for r in rows if r.utilities.get("quality") is not None]
+        if rated:
+            strongest = max(rated, key=lambda r: (r.utilities["quality"], -r.editorial_order))
+            results.append(_row("strongest", strongest, "Highest verified quality value in the resolved category, ignoring what the query asks for."))
+        else:
+            results.append(_not_run("strongest", "Not run: no product in this category has a verified quality value, so none can be called the strongest."))
         priced = [r for r in rows if r.utilities.get("cost") is not None]
         if priced:
             cheapest = max(priced, key=lambda r: (r.utilities["cost"], -r.editorial_order))
             results.append(_row("cheapest", cheapest, "Most open access class (free, free tier, pay-as-you-go, paid) in the resolved category. Classes are documented, not prices."))
         else:
-            results.append(OfflineStrategyResult(strategy="cheapest", status="unavailable", selection_rationale="No product in this category has a documented pricing class.", constraint_satisfied=False))
+            results.append(_not_run("cheapest", "Not run: no product in this category has a documented pricing class."))
         results.append(_row("static", ordered[0], "Baseline: the first product in the approved list that serves the category, ignoring what the query asks for."))
     else:
         results.append(OfflineStrategyResult(strategy="aicompass", status="unavailable", selection_rationale="No product satisfied the constraints.", constraint_satisfied=False))
@@ -149,7 +150,7 @@ def _approved_offline(req: OfflineEvaluationRequest, user, profile) -> OfflineEv
         catalog_coverage=CatalogCoverage(evaluated_models=len(rows), providers=len({r.provider for r in rows}), recommendation_only_models=len(rows), execution_ready_models=0,
                                          recommendation_only_share=1.0 if rows else None, models_with_missing_metadata=sum(1 for r in rows if r.utilities.get("cost") is None), missing_metadata_share=None,
                                          selection_by_strategy=[{"strategy": r.strategy, "selected_model": r.selected_model} for r in results],
-                                         note="Approved pool: every product is recommendation-only. Quality, reliability and risk are editorial estimates; no measured data or prices exist."))
+                                         note="Approved pool: every product is recommendation-only. No measured performance data or prices exist; only documented features and access classes."))
 
 
 @router.get("/evaluate/ecosystem")

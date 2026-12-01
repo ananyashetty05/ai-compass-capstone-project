@@ -4,9 +4,12 @@ A benchmark becomes ranking evidence for the ``quality`` objective only when ALL
   * its metric definition has a verified scale (scale_min < scale_max) - the value is rescaled to 0-1 with that scale, never guessed;
   * its definition names the task scopes it is valid for (``task_scopes``) - a general index is not per-task quality (see report: open decision);
   * the value lies inside the scale and the model maps to a catalogue model with at least one offering id.
+A per-request COST record is created only from token counts MEASURED on at least ``observed.MIN_SAMPLES`` successful requests to that model, priced with a
+reference price when the endpoint publishes none. A price per million tokens is never passed to the scorer, and no token count is invented. Latency is never
+derived from time-to-first-token or output speed, and Artificial Analysis's standard-request time (computed from those two) is display only; only measured
+end-to-end telemetry (already read by the scorer) or a curated evidence record supplies latency.
+
 Provenance is carried in ``source`` (name + URL + attribution) and ``rationale``; tier is T2 (documented by an identifiable third-party source).
-Speed/price metrics are not bridged here: ER-PCR's latency/cost cells use per-request USD and end-to-end seconds, which AA's per-1M-token price and
-TTFT/throughput are not; mapping them would be an algorithm extension and is documented, not enabled.
 Gated by REGISTRY_EVIDENCE_BRIDGE_ENABLED (default off). Any failure falls back to the curated store unchanged.
 """
 from __future__ import annotations
@@ -17,7 +20,9 @@ from typing import Any, Dict, Iterable, List, Optional, Set
 
 from app.core.config import settings
 from app.core.logging import get_logger
-from app.services.routing_engine.evidence import T2, EvidenceRecord
+from app.services.model_intel import apimodels, apimodels_snapshot, epoch, product_evidence, snippet_metrics
+from app.services.routing_engine.evidence import T1, T2, EvidenceRecord
+from app.services.routing_engine.observed import MIN_SAMPLES
 
 logger = get_logger(__name__)
 TTL_SECONDS = 600.0
@@ -54,10 +59,20 @@ def reset_cache() -> None:
         _caps_cache.update(at=0.0, map=None)
 
 
-def merged_store(curated: Dict[str, List[EvidenceRecord]], store=None, now=time.monotonic) -> Dict[str, List[EvidenceRecord]]:
-    """The curated store, plus registry records when the bridge is enabled. Never raises; never mutates ``curated``."""
-    if not settings.REGISTRY_EVIDENCE_BRIDGE_ENABLED:
+def _with_published(curated: Dict[str, List[EvidenceRecord]], live: Dict[str, List[EvidenceRecord]]) -> Dict[str, List[EvidenceRecord]]:
+    """Adds the stored research-benchmark records, except for a task type the registry already covers: scores from two benchmarks are never compared."""
+    if not settings.BENCHMARK_EVIDENCE_ENABLED:
         return curated
+    from app.services import benchmark_evidence
+    covered = {r.scope for rows in live.values() for r in rows if r.metric == "quality"}
+    published = {k: kept for k, rows in benchmark_evidence.records().items() if (kept := [r for r in rows if r.scope not in covered])}
+    return {k: list(curated.get(k, [])) + published.get(k, []) for k in {*curated, *published}} if published else curated
+
+
+def merged_store(curated: Dict[str, List[EvidenceRecord]], store=None, now=time.monotonic) -> Dict[str, List[EvidenceRecord]]:
+    """The curated store, plus research-benchmark and registry records when each is enabled. Never raises; never mutates ``curated``."""
+    if not settings.REGISTRY_EVIDENCE_BRIDGE_ENABLED:
+        return _with_published(curated, {})
     with _lock:
         if _cache["store"] is not None and now() - _cache["at"] < TTL_SECONDS:
             extra = _cache["store"]
@@ -67,13 +82,23 @@ def merged_store(curated: Dict[str, List[EvidenceRecord]], store=None, now=time.
         try:
             from app.services.model_intel.store import RegistryStore
             s = store or RegistryStore()
-            ids = {e.canonical_key: list(e.offering_ids) for e in s.catalog_index()}
-            extra = to_records(s.current_benchmarks(), ids)
+            catalogue = s.catalog_index()
+            ids = {e.canonical_key: list(e.offering_ids) for e in catalogue}
+            names = {e.canonical_key: e.name for e in catalogue}
+            observed = s.current_observations()
+            extra = {}
+            for found in (to_records(s.current_benchmarks(), ids), epoch.to_records(observed, ids), apimodels.to_records(observed),
+                          apimodels_snapshot.to_records(observed, ids, names),
+                          snippet_metrics.model_records(ids, s.current_model_keys() if hasattr(s, "current_model_keys") else None),
+                          product_evidence.records(observed, s.current_model_keys() if hasattr(s, "current_model_keys") else None)):
+                for model_id, rows in found.items():
+                    extra.setdefault(model_id, []).extend(rows)
         except Exception as exc:                              # registry unavailable -> curated evidence only, honestly logged
             logger.warning("registry evidence bridge unavailable: %s", type(exc).__name__)
-            return curated
+            return _with_published(curated, {})
         with _lock:
             _cache.update(at=now(), store=extra)
+    curated = _with_published(curated, extra)
     if not extra:
         return curated
     merged = {k: list(v) for k, v in curated.items()}
@@ -118,3 +143,45 @@ def registry_capabilities(model_id: str, store=None, now=time.monotonic) -> Set[
         with _lock:
             _caps_cache.update(at=now(), map=m)
     return set(m.get(model_id, ()))
+
+
+# ── per-request cost from measured usage ─────────────────────────────────────────────────────────────────────────
+USAGE_COST_METHOD = "measured_usage_cost_v1: (median measured input tokens x input price + median measured output tokens x output price) / 1,000,000"
+
+
+def usage_cost_records(candidates: Iterable[Any], usage: Dict[str, Dict[str, Any]]) -> Dict[str, List[EvidenceRecord]]:
+    """model_id -> one cost record. Only for a candidate whose endpoint has no published unit prices (its own list price is already handled by the scorer),
+    with a usable reference price AND enough measured requests. Cached-token prices are not applied: the log does not say which tokens were cached. Pure."""
+    out: Dict[str, List[EvidenceRecord]] = {}
+    for c in candidates:
+        if c.input_price_per_million is not None and c.output_price_per_million is not None:
+            continue
+        u = usage.get(c.model_id)
+        if not u or u.get("samples", 0) < MIN_SAMPLES or not u.get("input_tokens", 0) > 0 or not u.get("output_tokens", 0) > 0:
+            continue
+        for p in (c.registry or {}).get("prices") or []:
+            i, o = p.get("input_price"), p.get("output_price")
+            if p.get("valid_to") or p.get("unit") != "per_million_tokens" or p.get("currency") != "USD" or i is None or o is None or i < 0 or o < 0 or (i == 0 and o == 0):
+                continue
+            priced_on = str(p.get("verified_at") or p.get("valid_from") or "")[:10]
+            dates = [d for d in (priced_on, str(u.get("last_at") or "")[:10]) if d]
+            out[c.model_id] = [EvidenceRecord(
+                metric="cost", value=(u["input_tokens"] * float(i) + u["output_tokens"] * float(o)) / 1_000_000, unit="USD/request (measured tokens x reference price)",
+                source=str(p.get("attribution") or p.get("source") or "unnamed source"), tier=T1, model_id=c.model_id, date=min(dates) if dates else None, kind="pricing",
+                method=USAGE_COST_METHOD, url=p.get("url"), sample_size=int(u["samples"]),
+                rationale=f"Median of {u['samples']} measured requests ({u['input_tokens']:.0f} input, {u['output_tokens']:.0f} output tokens) in the last {u.get('window_days', 30)} days, "
+                          f"priced at ${float(i):g} input and ${float(o):g} output per million tokens (a reference price, not this endpoint's price list). Not a billed amount."
+                          + (f" Price basis: {p['note']}." if str(p.get("note") or "").startswith("price identical") else ""))]
+            break
+    return out
+
+
+def load_usage(model_ids: List[str], loader=None) -> Dict[str, Dict[str, Any]]:
+    try:
+        if loader is None:
+            from app.services import routing_log_store
+            loader = routing_log_store.observed_usage
+        return loader(model_ids)
+    except Exception as exc:                                  # no usage data -> no cost record; never a guess
+        logger.warning("measured usage unavailable: %s", type(exc).__name__)
+        return {}

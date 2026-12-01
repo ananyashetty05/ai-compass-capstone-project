@@ -128,16 +128,29 @@ export function ConstraintsAndFilters({ result }: { result: RouteResponse }) {
 
 export function FallbackCard({ result }: { result: RouteResponse }) {
   const e = result.escalation_info;
-  const fallback = result.routing_explanation.fallback_model_id ?? e.fallback_model_id;
+  const plan = result.engine?.fallback_plan;
   const reasons = result.routing_explanation.routing_reason ?? [];
   return (
     <Reveal as="section" className="cx-card" delay={3} ariaLabelledBy="fb-title">
       <header className="cx-card-head">
-        <div><p className="cx-kicker">Safety net</p><h2 id="fb-title">Fallback and escalation</h2></div>
+        <div><p className="cx-kicker">For this query only</p><h2 id="fb-title">Fallback and escalation</h2></div>
         <LifeBuoy aria-hidden="true" />
       </header>
+      {plan && plan.items.length ? (
+        <>
+          <ol className="fb-list">
+            {plan.items.map((f) => (
+              <li key={f.model_id}>
+                <span className="fb-pos">{f.tied_with_selected ? 'Tied with selected' : f.tied ? `Tied ${f.position}` : `Fallback ${f.position}`}</span>
+                <strong>{f.model_name}</strong><small>{f.provider}</small>
+                <p>{f.reason}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="cx-note">{plan.note}</p>
+        </>
+      ) : <p className="cx-note">{plan?.note ?? 'This decision records no fallback.'}{plan && !plan.items.length && plan.decision_status !== 'no_eligible_candidates' ? ' Only one candidate was eligible.' : ''}</p>}
       <dl className="cx-kv">
-        <div><dt>Fallback model</dt><dd>{fallback ?? 'None recorded'}</dd></div>
         <div><dt>Escalated</dt><dd>{e.escalated ? 'Yes' : 'No'}</dd></div>
         <div><dt>Attempts</dt><dd>{e.attempts}</dd></div>
         <div><dt>Final status</dt><dd>{humanizeToken(e.final_status)}</dd></div>

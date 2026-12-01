@@ -12,11 +12,11 @@ import type { OfflineStrategyResult } from '../../types';
 
 const GUIDE = [
   { name: 'Routing score', basis: 'Computed', text: 'Weighted blend of the objectives using your profile’s weights. Only AI Compass uses your weights.' },
-  { name: 'Quality', basis: 'Registry estimate', text: 'A catalog estimate unless its source names a benchmark. Not a measured response-quality score.' },
+  { name: 'Quality', basis: 'Verified only', text: 'Shown only when a published benchmark or measurement exists. Blank otherwise. Not a measured response-quality score.' },
   { name: 'Input cost', basis: 'Estimated', text: 'Known input price × estimated input tokens. Output tokens excluded; unknown prices are left out.' },
-  { name: 'Latency', basis: 'Registry estimate', text: 'Average response time from registry metadata, not measured in this run.' },
-  { name: 'Reliability', basis: 'Registry metadata', text: 'A catalog reliability figure; no uptime or error rate was observed here.' },
-  { name: 'Risk', basis: 'Registry metadata', text: 'Lower is better. A catalog risk indicator used by the router.' },
+  { name: 'Latency', basis: 'Verified only', text: 'A recorded measurement, if one exists. Nothing is measured in this run.' },
+  { name: 'Reliability', basis: 'Verified only', text: 'Observed success or uptime evidence only; popularity is never used.' },
+  { name: 'Risk', basis: 'Verified only', text: 'Lower is better. Blank unless data handling is documented; blank does not mean safe or unsafe.' },
 ];
 
 export function MetricGuide() {

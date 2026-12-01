@@ -29,6 +29,7 @@ class SourceResult:
     raw_count: int = 0
     rejected: int = 0
     unregistered: dict = field(default_factory=dict)   # namespace -> count (developers we do not track)
+    unlinked: list = field(default_factory=list)       # those listings as received: for inspection only, never catalogue models
     etag: Optional[str] = None
     cursor: Optional[str] = None
     not_modified: bool = False
@@ -88,6 +89,24 @@ def _iso_str(v: Any) -> Optional[str]:
         return None
 
 
+MAX_UNLINKED = 600
+
+
+def _unlinked(row: dict, namespace: str) -> dict:
+    """A listing whose namespace is not a registered developer: its own values, bounded. A namespace is a claim, not proof of who made the model."""
+    pricing = row.get("pricing") if isinstance(row.get("pricing"), dict) else {}
+    arch = row.get("architecture") if isinstance(row.get("architecture"), dict) else {}
+    exp = _iso_str(row.get("expiration_date")) if isinstance(row.get("expiration_date"), str) else None
+    return {"model_id": row["id"][:200], "name": _text(row.get("name"), 200) or row["id"][:200], "namespace": namespace[:80], "context_length": _int(row.get("context_length")),
+            "input_modalities": [m for m in (arch.get("input_modalities") or []) if isinstance(m, str)][:8],
+            "output_modalities": [m for m in (arch.get("output_modalities") or []) if isinstance(m, str)][:8], "expiration_date": exp,
+            "raw_pricing": {k: str(pricing[k])[:40] for k in ("prompt", "completion", "input_cache_read", "input_cache_write")
+                            if isinstance(pricing.get(k), (str, int, float)) and not isinstance(pricing.get(k), bool)}, "raw_pricing_unit": "USD per token",
+            "normalised_pricing": {"input_per_million": _price_per_million(pricing.get("prompt")), "output_per_million": _price_per_million(pricing.get("completion")),
+                                   "cache_read_per_million": _price_per_million(pricing.get("input_cache_read")),
+                                   "cache_write_per_million": _price_per_million(pricing.get("input_cache_write"))}}
+
+
 # ── OpenRouter: public aggregator catalogue (no key required) ──────────────────
 class OpenRouterSource:
     source_id = "openrouter"
@@ -123,6 +142,8 @@ class OpenRouterSource:
             dev: Optional[DeveloperRecord] = prefix_map.get(prefix)
             if dev is None:
                 out.unregistered[prefix] = out.unregistered.get(prefix, 0) + 1
+                if len(out.unlinked) < MAX_UNLINKED:
+                    out.unlinked.append(_unlinked(row, prefix))
                 continue
             arch = row.get("architecture") if isinstance(row.get("architecture"), dict) else {}
             top = row.get("top_provider") if isinstance(row.get("top_provider"), dict) else {}
@@ -145,7 +166,10 @@ class OpenRouterSource:
                 caps.append("file_input")
             price = {"input_per_million": _price_per_million(pricing.get("prompt")),
                      "output_per_million": _price_per_million(pricing.get("completion")),
-                     "cache_read_per_million": _price_per_million(pricing.get("input_cache_read")), "currency": "USD"}
+                     "cache_read_per_million": _price_per_million(pricing.get("input_cache_read")),
+                     "cache_write_per_million": _price_per_million(pricing.get("input_cache_write")), "currency": "USD"}
+            raw_price = {k: str(pricing[k])[:40] for k in ("prompt", "completion", "input_cache_read", "input_cache_write", "request", "image")
+                         if isinstance(pricing.get(k), (str, int, float)) and not isinstance(pricing.get(k), bool)}
             if price["input_per_million"] is None and price["output_per_million"] is None:
                 price = None
             urls = [{"kind": "provider_catalog", "url": f"https://openrouter.ai/{row['id']}", "label": "View on OpenRouter"}]
@@ -160,6 +184,10 @@ class OpenRouterSource:
                 context_window=_int(row.get("context_length") or top.get("context_length")), max_output_tokens=_int(top.get("max_completion_tokens")),
                 input_modalities=in_m, output_modalities=out_m, capabilities=tuple(caps), pricing=price,
                 open_weights=True if hf else None, urls=tuple(urls), expires_at=exp, benchmarks=_benchmarks(row.get("benchmarks")),
+                facts={"model_id": row["id"], "name": _text(row.get("name"), 200), "raw_pricing": raw_price, "raw_pricing_unit": "USD per token (request and image fields are per unit)",
+                       "supported_parameters": sorted(params)[:60], "input_modalities": list(in_m), "output_modalities": list(out_m),
+                       "context_length": _int(row.get("context_length") or top.get("context_length")), "max_completion_tokens": _int(top.get("max_completion_tokens")),
+                       "expiration_date": exp, "benchmarks": _benchmarks(row.get("benchmarks"))},
                 deprecated=bool(exp and exp < datetime.now(timezone.utc).isoformat())))
         return out
 
@@ -168,12 +196,12 @@ _AA_METRICS = ("intelligence_index", "coding_index", "agentic_index")
 
 
 def _benchmarks(raw: Any) -> Optional[dict]:
-    """OpenRouter relays Artificial Analysis indices (0-100) per model. Kept only when numeric; absent stays absent."""
+    """OpenRouter relays Artificial Analysis indices per model. Kept as received when numeric and within a plausibility bound; no scale is claimed (AA states none)."""
     aa = raw.get("artificial_analysis") if isinstance(raw, dict) else None
     if not isinstance(aa, dict):
         return None
     vals = {k: round(float(aa[k]), 2) for k in _AA_METRICS if isinstance(aa.get(k), (int, float)) and not isinstance(aa.get(k), bool) and 0 <= aa[k] <= 100}
-    return {"source": "artificial_analysis", "via": "openrouter", "scale": "0-100", **vals} if "intelligence_index" in vals else None
+    return {"source": "artificial_analysis", "via": "openrouter", "scale": "not stated by the source", **vals} if "intelligence_index" in vals else None
 
 
 def _split_modality(modality: Any, side: int) -> tuple:

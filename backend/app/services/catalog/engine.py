@@ -171,6 +171,8 @@ def refresh(store, sources: list, *, trigger: str = "scheduled", now: Optional[d
             sst.consecutive_failures, sst.last_error = 0, None
             sst.last_success_at = ts
             sst.etag = res.etag or sst.etag
+            if res.complete and not res.not_modified:
+                sst.unlinked = list(res.unlinked)
             sst.cursor = res.cursor if res.cursor is not None else sst.cursor
             sst.status = "ok" if res.complete or res.not_modified else "partial"
             if res.raw_count and not res.not_modified and (res.complete or not prev_count):

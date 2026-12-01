@@ -42,6 +42,7 @@ def step(name, result=None, calls=None, boom=False, key=None):
 def run(store, plan, now=NOW, **kw):
     return Sch.run(store, None, now=now, plan=plan, **kw)
 
+from app.services.model_intel.normalize import MATCHER_VERSION
 
 def test_one_failing_step_does_not_stop_the_others_and_leaks_nothing():
     calls, store = [], Store()
@@ -101,7 +102,7 @@ def test_an_incomplete_listing_is_not_published(monkeypatch):
 
 def test_a_recent_success_spends_no_requests():
     st = FakeStore()
-    st.state = {"status": "ok", "content_hash": "m2:abc", "last_success_at": datetime.now(timezone.utc).isoformat()}
+    st.state = {"status": "ok", "content_hash": f"{MATCHER_VERSION}:abc", "last_success_at": datetime.now(timezone.utc).isoformat()}
     assert S.sync_artificial_analysis(st, client(lambda r: pytest.fail("no request expected")))["requests"] == 0
 
 

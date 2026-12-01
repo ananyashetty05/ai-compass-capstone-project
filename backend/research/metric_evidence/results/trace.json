@@ -1,0 +1,2088 @@
+{
+ "official_prices": [
+  {
+   "model_id": "gpt-6.2-sol",
+   "provider": "OpenAI",
+   "input_per_million": 2.0,
+   "output_per_million": 10.0,
+   "cache_read_per_million": 0.1,
+   "cache_write_per_million": 2.5,
+   "currency": "USD",
+   "verified_at": "2026-12-01",
+   "url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol.md"
+  },
+  {
+   "model_id": "gpt-6.2-astra",
+   "provider": "OpenAI",
+   "input_per_million": 8.0,
+   "output_per_million": 40.0,
+   "cache_read_per_million": 0.4,
+   "cache_write_per_million": 10.0,
+   "currency": "USD",
+   "verified_at": "2026-12-01",
+   "url": "https://developers.openai.com/api/docs/models/gpt-6.2-astra.md"
+  },
+  {
+   "model_id": "gemini-4-argon",
+   "provider": "Google",
+   "input_per_million": 4.0,
+   "output_per_million": 20.0,
+   "currency": "USD",
+   "verified_at": "2026-12-01",
+   "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt"
+  },
+  {
+   "model_id": "gemini-3.8-flash",
+   "provider": "Google",
+   "input_per_million": 0.75,
+   "output_per_million": 3.75,
+   "currency": "USD",
+   "verified_at": "2026-12-01",
+   "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt"
+  },
+  {
+   "model_id": "claude-opus-5-5",
+   "provider": "Anthropic",
+   "input_per_million": 4.0,
+   "output_per_million": 20.0,
+   "cache_read_per_million": 0.2,
+   "cache_write_per_million": 5.0,
+   "currency": "USD",
+   "verified_at": "2026-12-01",
+   "url": "https://platform.claude.com/docs/en/about-claude/pricing.md"
+  },
+  {
+   "model_id": "claude-sonnet-5-5",
+   "provider": "Anthropic",
+   "input_per_million": 2.0,
+   "output_per_million": 10.0,
+   "cache_read_per_million": 0.1,
+   "cache_write_per_million": 2.5,
+   "currency": "USD",
+   "verified_at": "2026-12-01",
+   "url": "https://platform.claude.com/docs/en/about-claude/pricing.md"
+  }
+ ],
+ "official_price_problems": [],
+ "prices_applied_in_memory": 6,
+ "recommendations": {
+  "coding/no_priority": {
+   "query": "Write a Python function that parses a CSV file",
+   "without_bridge": {
+    "task_type": "coding",
+    "selected": "gemini-3.8-flash",
+    "status": "indistinguishable",
+    "reason": "5 candidates are equally suitable on the evidence that may rank them; they are returned as a set.",
+    "weight_margin": 0.0,
+    "candidates": [
+     {
+      "model_id": "gemini-3.8-flash",
+      "score": 0.7,
+      "best_case": 0.7,
+      "weights": {
+       "preference_alignment": 1.0
+      },
+      "gaps": [],
+      "quality": null,
+      "cost": 0.3843,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "gpt-6.2-sol",
+      "score": 0.7,
+      "best_case": 0.7,
+      "weights": {
+       "preference_alignment": 1.0
+      },
+      "gaps": [],
+      "quality": null,
+      "cost": 0.2778,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "claude-opus-5-5",
+      "score": 0.7,
+      "best_case": 0.7,
+      "weights": {
+       "preference_alignment": 1.0
+      },
+      "gaps": [],
+      "quality": null,
+      "cost": 0.2025,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "gpt-6.2-astra",
+      "score": 0.7,
+      "best_case": 0.7,
+      "weights": {
+       "preference_alignment": 1.0
+      },
+      "gaps": [],
+      "quality": null,
+      "cost": 0.1272,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "sarvam-105b",
+      "score": 0.7,
+      "best_case": 0.7,
+      "weights": {
+       "preference_alignment": 1.0
+      },
+      "gaps": [],
+      "quality": null,
+      "cost": null,
+      "reliability": null,
+      "task_fit": 0.7
+     }
+    ]
+   },
+   "with_bridge": {
+    "task_type": "coding",
+    "selected": "gemini-3.8-flash",
+    "status": "indistinguishable",
+    "reason": "5 candidates are equally suitable on the evidence that may rank them; they are returned as a set.",
+    "weight_margin": 0.0,
+    "candidates": [
+     {
+      "model_id": "gemini-3.8-flash",
+      "score": 0.7,
+      "best_case": 0.7,
+      "weights": {
+       "preference_alignment": 1.0
+      },
+      "gaps": [],
+      "quality": 0.3889,
+      "cost": 0.3843,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "gpt-6.2-sol",
+      "score": 0.7,
+      "best_case": 0.7,
+      "weights": {
+       "preference_alignment": 1.0
+      },
+      "gaps": [],
+      "quality": 0.7,
+      "cost": 0.2778,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "claude-opus-5-5",
+      "score": 0.7,
+      "best_case": 0.7,
+      "weights": {
+       "preference_alignment": 1.0
+      },
+      "gaps": [],
+      "quality": null,
+      "cost": 0.2025,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "gpt-6.2-astra",
+      "score": 0.7,
+      "best_case": 0.7,
+      "weights": {
+       "preference_alignment": 1.0
+      },
+      "gaps": [],
+      "quality": 0.6778,
+      "cost": 0.1272,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "sarvam-105b",
+      "score": 0.7,
+      "best_case": 0.7,
+      "weights": {
+       "preference_alignment": 1.0
+      },
+      "gaps": [],
+      "quality": null,
+      "cost": null,
+      "reliability": null,
+      "task_fit": 0.7
+     }
+    ]
+   }
+  },
+  "coding/quality_first": {
+   "query": "Write a Python function that parses a CSV file",
+   "without_bridge": {
+    "task_type": "coding",
+    "selected": "gemini-3.8-flash",
+    "status": "insufficient_evidence",
+    "reason": "The objectives you prioritised cannot be verified for the top candidate: quality. It is shown as the best-supported option, not as a verified winner. Also, OpenAI: GPT-6.2 Sol (and 3 other candidates) have no verified evidence for: quality; if that evidence were perfect they could score up to 0.835, above the leader's verified 0.385.",
+    "weight_margin": 0.0,
+    "candidates": [
+     {
+      "model_id": "gemini-3.8-flash",
+      "score": 0.385,
+      "best_case": 0.835,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.44999999999999996
+      },
+      "gaps": [
+       "quality"
+      ],
+      "quality": null,
+      "cost": 0.3843,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "gpt-6.2-sol",
+      "score": 0.385,
+      "best_case": 0.835,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.44999999999999996
+      },
+      "gaps": [
+       "quality"
+      ],
+      "quality": null,
+      "cost": 0.2778,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "claude-opus-5-5",
+      "score": 0.385,
+      "best_case": 0.835,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.44999999999999996
+      },
+      "gaps": [
+       "quality"
+      ],
+      "quality": null,
+      "cost": 0.2025,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "gpt-6.2-astra",
+      "score": 0.385,
+      "best_case": 0.835,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.44999999999999996
+      },
+      "gaps": [
+       "quality"
+      ],
+      "quality": null,
+      "cost": 0.1272,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "sarvam-105b",
+      "score": 0.385,
+      "best_case": 0.835,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.44999999999999996
+      },
+      "gaps": [
+       "quality"
+      ],
+      "quality": null,
+      "cost": null,
+      "reliability": null,
+      "task_fit": 0.7
+     }
+    ]
+   },
+   "with_bridge": {
+    "task_type": "coding",
+    "selected": "gpt-6.2-sol",
+    "status": "insufficient_evidence",
+    "reason": "The leader is not verified as best: Claude Opus 5.5 (and 1 other candidate) have no verified evidence for: quality; if that evidence were perfect they could score up to 0.835, above the leader's verified 0.700. It is shown as the best-supported option, not as a verified winner.",
+    "weight_margin": 0.45,
+    "candidates": [
+     {
+      "model_id": "gpt-6.2-sol",
+      "score": 0.7,
+      "best_case": 0.7,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.44999999999999996
+      },
+      "gaps": [],
+      "quality": 0.7,
+      "cost": 0.2778,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "gpt-6.2-astra",
+      "score": 0.6900001,
+      "best_case": 0.6900001,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.44999999999999996
+      },
+      "gaps": [],
+      "quality": 0.6778,
+      "cost": 0.1272,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "gemini-3.8-flash",
+      "score": 0.56000005,
+      "best_case": 0.56000005,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.44999999999999996
+      },
+      "gaps": [],
+      "quality": 0.3889,
+      "cost": 0.3843,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "claude-opus-5-5",
+      "score": 0.385,
+      "best_case": 0.835,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.44999999999999996
+      },
+      "gaps": [
+       "quality"
+      ],
+      "quality": null,
+      "cost": 0.2025,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "sarvam-105b",
+      "score": 0.385,
+      "best_case": 0.835,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.44999999999999996
+      },
+      "gaps": [
+       "quality"
+      ],
+      "quality": null,
+      "cost": null,
+      "reliability": null,
+      "task_fit": 0.7
+     }
+    ]
+   }
+  },
+  "coding/cost_first": {
+   "query": "Write a Python function that parses a CSV file",
+   "without_bridge": {
+    "task_type": "coding",
+    "selected": "gemini-3.8-flash",
+    "status": "insufficient_evidence",
+    "reason": "The leader is not verified as best: Sarvam-105B has no verified evidence for: cost; if that evidence were perfect it could score up to 0.835, above the leader's verified 0.558. It is shown as the best-supported option, not as a verified winner.",
+    "weight_margin": 0.45,
+    "candidates": [
+     {
+      "model_id": "gemini-3.8-flash",
+      "score": 0.55791295,
+      "best_case": 0.55791295,
+      "weights": {
+       "preference_alignment": 0.55,
+       "cost": 0.44999999999999996
+      },
+      "gaps": [],
+      "quality": null,
+      "cost": 0.3843,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "gpt-6.2-sol",
+      "score": 0.50999155,
+      "best_case": 0.50999155,
+      "weights": {
+       "preference_alignment": 0.55,
+       "cost": 0.44999999999999996
+      },
+      "gaps": [],
+      "quality": null,
+      "cost": 0.2778,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "claude-opus-5-5",
+      "score": 0.47612545,
+      "best_case": 0.47612545,
+      "weights": {
+       "preference_alignment": 0.55,
+       "cost": 0.44999999999999996
+      },
+      "gaps": [],
+      "quality": null,
+      "cost": 0.2025,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "gpt-6.2-astra",
+      "score": 0.4422598,
+      "best_case": 0.4422598,
+      "weights": {
+       "preference_alignment": 0.55,
+       "cost": 0.44999999999999996
+      },
+      "gaps": [],
+      "quality": null,
+      "cost": 0.1272,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "sarvam-105b",
+      "score": 0.385,
+      "best_case": 0.835,
+      "weights": {
+       "preference_alignment": 0.55,
+       "cost": 0.44999999999999996
+      },
+      "gaps": [
+       "cost"
+      ],
+      "quality": null,
+      "cost": null,
+      "reliability": null,
+      "task_fit": 0.7
+     }
+    ]
+   },
+   "with_bridge": {
+    "task_type": "coding",
+    "selected": "gemini-3.8-flash",
+    "status": "insufficient_evidence",
+    "reason": "The leader is not verified as best: Sarvam-105B has no verified evidence for: cost; if that evidence were perfect it could score up to 0.835, above the leader's verified 0.558. It is shown as the best-supported option, not as a verified winner.",
+    "weight_margin": 0.45,
+    "candidates": [
+     {
+      "model_id": "gemini-3.8-flash",
+      "score": 0.55791295,
+      "best_case": 0.55791295,
+      "weights": {
+       "preference_alignment": 0.55,
+       "cost": 0.44999999999999996
+      },
+      "gaps": [],
+      "quality": 0.3889,
+      "cost": 0.3843,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "gpt-6.2-sol",
+      "score": 0.50999155,
+      "best_case": 0.50999155,
+      "weights": {
+       "preference_alignment": 0.55,
+       "cost": 0.44999999999999996
+      },
+      "gaps": [],
+      "quality": 0.7,
+      "cost": 0.2778,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "claude-opus-5-5",
+      "score": 0.47612545,
+      "best_case": 0.47612545,
+      "weights": {
+       "preference_alignment": 0.55,
+       "cost": 0.44999999999999996
+      },
+      "gaps": [],
+      "quality": null,
+      "cost": 0.2025,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "gpt-6.2-astra",
+      "score": 0.4422598,
+      "best_case": 0.4422598,
+      "weights": {
+       "preference_alignment": 0.55,
+       "cost": 0.44999999999999996
+      },
+      "gaps": [],
+      "quality": 0.6778,
+      "cost": 0.1272,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "sarvam-105b",
+      "score": 0.385,
+      "best_case": 0.835,
+      "weights": {
+       "preference_alignment": 0.55,
+       "cost": 0.44999999999999996
+      },
+      "gaps": [
+       "cost"
+      ],
+      "quality": null,
+      "cost": null,
+      "reliability": null,
+      "task_fit": 0.7
+     }
+    ]
+   }
+  },
+  "coding/quality_and_cost": {
+   "query": "Write a Python function that parses a CSV file",
+   "without_bridge": {
+    "task_type": "coding",
+    "selected": "gemini-3.8-flash",
+    "status": "insufficient_evidence",
+    "reason": "The objectives you prioritised cannot be verified for the top candidate: quality. It is shown as the best-supported option, not as a verified winner. Also, OpenAI: GPT-6.2 Sol (and 3 other candidates) have no verified evidence for: quality; if that evidence were perfect they could score up to 0.672, above the leader's verified 0.471.",
+    "weight_margin": 0.225,
+    "candidates": [
+     {
+      "model_id": "gemini-3.8-flash",
+      "score": 0.471456475,
+      "best_case": 0.696456475,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.22499999999999998,
+       "cost": 0.22499999999999998
+      },
+      "gaps": [
+       "quality"
+      ],
+      "quality": null,
+      "cost": 0.3843,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "gpt-6.2-sol",
+      "score": 0.447495775,
+      "best_case": 0.672495775,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.22499999999999998,
+       "cost": 0.22499999999999998
+      },
+      "gaps": [
+       "quality"
+      ],
+      "quality": null,
+      "cost": 0.2778,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "claude-opus-5-5",
+      "score": 0.430562725,
+      "best_case": 0.655562725,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.22499999999999998,
+       "cost": 0.22499999999999998
+      },
+      "gaps": [
+       "quality"
+      ],
+      "quality": null,
+      "cost": 0.2025,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "gpt-6.2-astra",
+      "score": 0.4136299,
+      "best_case": 0.6386299,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.22499999999999998,
+       "cost": 0.22499999999999998
+      },
+      "gaps": [
+       "quality"
+      ],
+      "quality": null,
+      "cost": 0.1272,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "sarvam-105b",
+      "score": 0.385,
+      "best_case": 0.835,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.22499999999999998,
+       "cost": 0.22499999999999998
+      },
+      "gaps": [
+       "quality",
+       "cost"
+      ],
+      "quality": null,
+      "cost": null,
+      "reliability": null,
+      "task_fit": 0.7
+     }
+    ]
+   },
+   "with_bridge": {
+    "task_type": "coding",
+    "selected": "gpt-6.2-sol",
+    "status": "insufficient_evidence",
+    "reason": "The leader is not verified as best: Claude Opus 5.5 (and 1 other candidate) have no verified evidence for: quality; if that evidence were perfect they could score up to 0.656, above the leader's verified 0.605. It is shown as the best-supported option, not as a verified winner.",
+    "weight_margin": 0.1102,
+    "candidates": [
+     {
+      "model_id": "gpt-6.2-sol",
+      "score": 0.604995775,
+      "best_case": 0.604995775,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.22499999999999998,
+       "cost": 0.22499999999999998
+      },
+      "gaps": [],
+      "quality": 0.7,
+      "cost": 0.2778,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "gpt-6.2-astra",
+      "score": 0.56612995,
+      "best_case": 0.56612995,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.22499999999999998,
+       "cost": 0.22499999999999998
+      },
+      "gaps": [],
+      "quality": 0.6778,
+      "cost": 0.1272,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "gemini-3.8-flash",
+      "score": 0.5589565,
+      "best_case": 0.5589565,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.22499999999999998,
+       "cost": 0.22499999999999998
+      },
+      "gaps": [],
+      "quality": 0.3889,
+      "cost": 0.3843,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "claude-opus-5-5",
+      "score": 0.430562725,
+      "best_case": 0.655562725,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.22499999999999998,
+       "cost": 0.22499999999999998
+      },
+      "gaps": [
+       "quality"
+      ],
+      "quality": null,
+      "cost": 0.2025,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "sarvam-105b",
+      "score": 0.385,
+      "best_case": 0.835,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.22499999999999998,
+       "cost": 0.22499999999999998
+      },
+      "gaps": [
+       "quality",
+       "cost"
+      ],
+      "quality": null,
+      "cost": null,
+      "reliability": null,
+      "task_fit": 0.7
+     }
+    ]
+   }
+  },
+  "coding/reliability_first": {
+   "query": "Write a Python function that parses a CSV file",
+   "without_bridge": {
+    "task_type": "coding",
+    "selected": "gemini-3.8-flash",
+    "status": "insufficient_evidence",
+    "reason": "The objectives you prioritised cannot be verified for the top candidate: reliability. It is shown as the best-supported option, not as a verified winner. Also, OpenAI: GPT-6.2 Sol (and 3 other candidates) have no verified evidence for: reliability; if that evidence were perfect they could score up to 0.835, above the leader's verified 0.385.",
+    "weight_margin": 0.0,
+    "candidates": [
+     {
+      "model_id": "gemini-3.8-flash",
+      "score": 0.385,
+      "best_case": 0.835,
+      "weights": {
+       "preference_alignment": 0.55,
+       "reliability": 0.44999999999999996
+      },
+      "gaps": [
+       "reliability"
+      ],
+      "quality": null,
+      "cost": 0.3843,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "gpt-6.2-sol",
+      "score": 0.385,
+      "best_case": 0.835,
+      "weights": {
+       "preference_alignment": 0.55,
+       "reliability": 0.44999999999999996
+      },
+      "gaps": [
+       "reliability"
+      ],
+      "quality": null,
+      "cost": 0.2778,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "claude-opus-5-5",
+      "score": 0.385,
+      "best_case": 0.835,
+      "weights": {
+       "preference_alignment": 0.55,
+       "reliability": 0.44999999999999996
+      },
+      "gaps": [
+       "reliability"
+      ],
+      "quality": null,
+      "cost": 0.2025,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "gpt-6.2-astra",
+      "score": 0.385,
+      "best_case": 0.835,
+      "weights": {
+       "preference_alignment": 0.55,
+       "reliability": 0.44999999999999996
+      },
+      "gaps": [
+       "reliability"
+      ],
+      "quality": null,
+      "cost": 0.1272,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "sarvam-105b",
+      "score": 0.385,
+      "best_case": 0.835,
+      "weights": {
+       "preference_alignment": 0.55,
+       "reliability": 0.44999999999999996
+      },
+      "gaps": [
+       "reliability"
+      ],
+      "quality": null,
+      "cost": null,
+      "reliability": null,
+      "task_fit": 0.7
+     }
+    ]
+   },
+   "with_bridge": {
+    "task_type": "coding",
+    "selected": "gemini-3.8-flash",
+    "status": "insufficient_evidence",
+    "reason": "The objectives you prioritised cannot be verified for the top candidate: reliability. It is shown as the best-supported option, not as a verified winner. Also, OpenAI: GPT-6.2 Sol (and 3 other candidates) have no verified evidence for: reliability; if that evidence were perfect they could score up to 0.835, above the leader's verified 0.385.",
+    "weight_margin": 0.0,
+    "candidates": [
+     {
+      "model_id": "gemini-3.8-flash",
+      "score": 0.385,
+      "best_case": 0.835,
+      "weights": {
+       "preference_alignment": 0.55,
+       "reliability": 0.44999999999999996
+      },
+      "gaps": [
+       "reliability"
+      ],
+      "quality": 0.3889,
+      "cost": 0.3843,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "gpt-6.2-sol",
+      "score": 0.385,
+      "best_case": 0.835,
+      "weights": {
+       "preference_alignment": 0.55,
+       "reliability": 0.44999999999999996
+      },
+      "gaps": [
+       "reliability"
+      ],
+      "quality": 0.7,
+      "cost": 0.2778,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "claude-opus-5-5",
+      "score": 0.385,
+      "best_case": 0.835,
+      "weights": {
+       "preference_alignment": 0.55,
+       "reliability": 0.44999999999999996
+      },
+      "gaps": [
+       "reliability"
+      ],
+      "quality": null,
+      "cost": 0.2025,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "gpt-6.2-astra",
+      "score": 0.385,
+      "best_case": 0.835,
+      "weights": {
+       "preference_alignment": 0.55,
+       "reliability": 0.44999999999999996
+      },
+      "gaps": [
+       "reliability"
+      ],
+      "quality": 0.6778,
+      "cost": 0.1272,
+      "reliability": null,
+      "task_fit": 0.7
+     },
+     {
+      "model_id": "sarvam-105b",
+      "score": 0.385,
+      "best_case": 0.835,
+      "weights": {
+       "preference_alignment": 0.55,
+       "reliability": 0.44999999999999996
+      },
+      "gaps": [
+       "reliability"
+      ],
+      "quality": null,
+      "cost": null,
+      "reliability": null,
+      "task_fit": 0.7
+     }
+    ]
+   }
+  },
+  "math/no_priority": {
+   "query": "Prove that the square root of 2 is irrational",
+   "without_bridge": {
+    "task_type": "math",
+    "selected": "gpt-6.2-sol",
+    "status": "indistinguishable",
+    "reason": "5 candidates are equally suitable on the evidence that may rank them; they are returned as a set.",
+    "weight_margin": 0.0,
+    "candidates": [
+     {
+      "model_id": "gpt-6.2-sol",
+      "score": 0.0,
+      "best_case": 0.0,
+      "weights": {
+       "preference_alignment": 1.0
+      },
+      "gaps": [],
+      "quality": null,
+      "cost": 0.3041,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "claude-opus-5-5",
+      "score": 0.0,
+      "best_case": 0.0,
+      "weights": {
+       "preference_alignment": 1.0
+      },
+      "gaps": [],
+      "quality": null,
+      "cost": 0.2289,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "gemini-4-argon",
+      "score": 0.0,
+      "best_case": 0.0,
+      "weights": {
+       "preference_alignment": 1.0
+      },
+      "gaps": [],
+      "quality": null,
+      "cost": 0.2289,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "gpt-6.2-astra",
+      "score": 0.0,
+      "best_case": 0.0,
+      "weights": {
+       "preference_alignment": 1.0
+      },
+      "gaps": [],
+      "quality": null,
+      "cost": 0.1536,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "sarvam-105b",
+      "score": 0.0,
+      "best_case": 0.0,
+      "weights": {
+       "preference_alignment": 1.0
+      },
+      "gaps": [],
+      "quality": null,
+      "cost": null,
+      "reliability": null,
+      "task_fit": 0.0
+     }
+    ]
+   },
+   "with_bridge": {
+    "task_type": "math",
+    "selected": "gpt-6.2-sol",
+    "status": "indistinguishable",
+    "reason": "5 candidates are equally suitable on the evidence that may rank them; they are returned as a set.",
+    "weight_margin": 0.0,
+    "candidates": [
+     {
+      "model_id": "gpt-6.2-sol",
+      "score": 0.0,
+      "best_case": 0.0,
+      "weights": {
+       "preference_alignment": 1.0
+      },
+      "gaps": [],
+      "quality": 1.0,
+      "cost": 0.3041,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "claude-opus-5-5",
+      "score": 0.0,
+      "best_case": 0.0,
+      "weights": {
+       "preference_alignment": 1.0
+      },
+      "gaps": [],
+      "quality": 1.0,
+      "cost": 0.2289,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "gemini-4-argon",
+      "score": 0.0,
+      "best_case": 0.0,
+      "weights": {
+       "preference_alignment": 1.0
+      },
+      "gaps": [],
+      "quality": 1.0,
+      "cost": 0.2289,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "gpt-6.2-astra",
+      "score": 0.0,
+      "best_case": 0.0,
+      "weights": {
+       "preference_alignment": 1.0
+      },
+      "gaps": [],
+      "quality": 1.0,
+      "cost": 0.1536,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "sarvam-105b",
+      "score": 0.0,
+      "best_case": 0.0,
+      "weights": {
+       "preference_alignment": 1.0
+      },
+      "gaps": [],
+      "quality": null,
+      "cost": null,
+      "reliability": null,
+      "task_fit": 0.0
+     }
+    ]
+   }
+  },
+  "math/quality_first": {
+   "query": "Prove that the square root of 2 is irrational",
+   "without_bridge": {
+    "task_type": "math",
+    "selected": "gpt-6.2-sol",
+    "status": "insufficient_evidence",
+    "reason": "The objectives you prioritised cannot be verified for the top candidate: quality. It is shown as the best-supported option, not as a verified winner. Also, Claude Opus 5.5 (and 3 other candidates) have no verified evidence for: quality; if that evidence were perfect they could score up to 0.450, above the leader's verified 0.000.",
+    "weight_margin": 0.0,
+    "candidates": [
+     {
+      "model_id": "gpt-6.2-sol",
+      "score": 0.0,
+      "best_case": 0.45,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.44999999999999996
+      },
+      "gaps": [
+       "quality"
+      ],
+      "quality": null,
+      "cost": 0.3041,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "claude-opus-5-5",
+      "score": 0.0,
+      "best_case": 0.45,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.44999999999999996
+      },
+      "gaps": [
+       "quality"
+      ],
+      "quality": null,
+      "cost": 0.2289,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "gemini-4-argon",
+      "score": 0.0,
+      "best_case": 0.45,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.44999999999999996
+      },
+      "gaps": [
+       "quality"
+      ],
+      "quality": null,
+      "cost": 0.2289,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "gpt-6.2-astra",
+      "score": 0.0,
+      "best_case": 0.45,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.44999999999999996
+      },
+      "gaps": [
+       "quality"
+      ],
+      "quality": null,
+      "cost": 0.1536,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "sarvam-105b",
+      "score": 0.0,
+      "best_case": 0.45,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.44999999999999996
+      },
+      "gaps": [
+       "quality"
+      ],
+      "quality": null,
+      "cost": null,
+      "reliability": null,
+      "task_fit": 0.0
+     }
+    ]
+   },
+   "with_bridge": {
+    "task_type": "math",
+    "selected": "gpt-6.2-sol",
+    "status": "indistinguishable",
+    "reason": "4 candidates are equally suitable on the evidence that may rank them; they are returned as a set.",
+    "weight_margin": 0.0,
+    "candidates": [
+     {
+      "model_id": "gpt-6.2-sol",
+      "score": 0.45,
+      "best_case": 0.45,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.44999999999999996
+      },
+      "gaps": [],
+      "quality": 1.0,
+      "cost": 0.3041,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "claude-opus-5-5",
+      "score": 0.45,
+      "best_case": 0.45,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.44999999999999996
+      },
+      "gaps": [],
+      "quality": 1.0,
+      "cost": 0.2289,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "gemini-4-argon",
+      "score": 0.45,
+      "best_case": 0.45,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.44999999999999996
+      },
+      "gaps": [],
+      "quality": 1.0,
+      "cost": 0.2289,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "gpt-6.2-astra",
+      "score": 0.45,
+      "best_case": 0.45,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.44999999999999996
+      },
+      "gaps": [],
+      "quality": 1.0,
+      "cost": 0.1536,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "sarvam-105b",
+      "score": 0.0,
+      "best_case": 0.45,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.44999999999999996
+      },
+      "gaps": [
+       "quality"
+      ],
+      "quality": null,
+      "cost": null,
+      "reliability": null,
+      "task_fit": 0.0
+     }
+    ]
+   }
+  },
+  "math/cost_first": {
+   "query": "Prove that the square root of 2 is irrational",
+   "without_bridge": {
+    "task_type": "math",
+    "selected": "gpt-6.2-sol",
+    "status": "insufficient_evidence",
+    "reason": "The leader is not verified as best: Sarvam-105B has no verified evidence for: cost; if that evidence were perfect it could score up to 0.450, above the leader's verified 0.137. It is shown as the best-supported option, not as a verified winner.",
+    "weight_margin": 0.45,
+    "candidates": [
+     {
+      "model_id": "gpt-6.2-sol",
+      "score": 0.13685895,
+      "best_case": 0.13685895,
+      "weights": {
+       "preference_alignment": 0.55,
+       "cost": 0.44999999999999996
+      },
+      "gaps": [],
+      "quality": null,
+      "cost": 0.3041,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "claude-opus-5-5",
+      "score": 0.1029933,
+      "best_case": 0.1029933,
+      "weights": {
+       "preference_alignment": 0.55,
+       "cost": 0.44999999999999996
+      },
+      "gaps": [],
+      "quality": null,
+      "cost": 0.2289,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "gemini-4-argon",
+      "score": 0.1029933,
+      "best_case": 0.1029933,
+      "weights": {
+       "preference_alignment": 0.55,
+       "cost": 0.44999999999999996
+      },
+      "gaps": [],
+      "quality": null,
+      "cost": 0.2289,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "gpt-6.2-astra",
+      "score": 0.0691272,
+      "best_case": 0.0691272,
+      "weights": {
+       "preference_alignment": 0.55,
+       "cost": 0.44999999999999996
+      },
+      "gaps": [],
+      "quality": null,
+      "cost": 0.1536,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "sarvam-105b",
+      "score": 0.0,
+      "best_case": 0.45,
+      "weights": {
+       "preference_alignment": 0.55,
+       "cost": 0.44999999999999996
+      },
+      "gaps": [
+       "cost"
+      ],
+      "quality": null,
+      "cost": null,
+      "reliability": null,
+      "task_fit": 0.0
+     }
+    ]
+   },
+   "with_bridge": {
+    "task_type": "math",
+    "selected": "gpt-6.2-sol",
+    "status": "insufficient_evidence",
+    "reason": "The leader is not verified as best: Sarvam-105B has no verified evidence for: cost; if that evidence were perfect it could score up to 0.450, above the leader's verified 0.137. It is shown as the best-supported option, not as a verified winner.",
+    "weight_margin": 0.45,
+    "candidates": [
+     {
+      "model_id": "gpt-6.2-sol",
+      "score": 0.13685895,
+      "best_case": 0.13685895,
+      "weights": {
+       "preference_alignment": 0.55,
+       "cost": 0.44999999999999996
+      },
+      "gaps": [],
+      "quality": 1.0,
+      "cost": 0.3041,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "claude-opus-5-5",
+      "score": 0.1029933,
+      "best_case": 0.1029933,
+      "weights": {
+       "preference_alignment": 0.55,
+       "cost": 0.44999999999999996
+      },
+      "gaps": [],
+      "quality": 1.0,
+      "cost": 0.2289,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "gemini-4-argon",
+      "score": 0.1029933,
+      "best_case": 0.1029933,
+      "weights": {
+       "preference_alignment": 0.55,
+       "cost": 0.44999999999999996
+      },
+      "gaps": [],
+      "quality": 1.0,
+      "cost": 0.2289,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "gpt-6.2-astra",
+      "score": 0.0691272,
+      "best_case": 0.0691272,
+      "weights": {
+       "preference_alignment": 0.55,
+       "cost": 0.44999999999999996
+      },
+      "gaps": [],
+      "quality": 1.0,
+      "cost": 0.1536,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "sarvam-105b",
+      "score": 0.0,
+      "best_case": 0.45,
+      "weights": {
+       "preference_alignment": 0.55,
+       "cost": 0.44999999999999996
+      },
+      "gaps": [
+       "cost"
+      ],
+      "quality": null,
+      "cost": null,
+      "reliability": null,
+      "task_fit": 0.0
+     }
+    ]
+   }
+  },
+  "math/quality_and_cost": {
+   "query": "Prove that the square root of 2 is irrational",
+   "without_bridge": {
+    "task_type": "math",
+    "selected": "gpt-6.2-sol",
+    "status": "insufficient_evidence",
+    "reason": "The objectives you prioritised cannot be verified for the top candidate: quality. It is shown as the best-supported option, not as a verified winner. Also, Claude Opus 5.5 (and 3 other candidates) have no verified evidence for: quality; if that evidence were perfect they could score up to 0.276, above the leader's verified 0.068.",
+    "weight_margin": 0.225,
+    "candidates": [
+     {
+      "model_id": "gpt-6.2-sol",
+      "score": 0.068429475,
+      "best_case": 0.293429475,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.22499999999999998,
+       "cost": 0.22499999999999998
+      },
+      "gaps": [
+       "quality"
+      ],
+      "quality": null,
+      "cost": 0.3041,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "claude-opus-5-5",
+      "score": 0.05149665,
+      "best_case": 0.27649665,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.22499999999999998,
+       "cost": 0.22499999999999998
+      },
+      "gaps": [
+       "quality"
+      ],
+      "quality": null,
+      "cost": 0.2289,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "gemini-4-argon",
+      "score": 0.05149665,
+      "best_case": 0.27649665,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.22499999999999998,
+       "cost": 0.22499999999999998
+      },
+      "gaps": [
+       "quality"
+      ],
+      "quality": null,
+      "cost": 0.2289,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "gpt-6.2-astra",
+      "score": 0.0345636,
+      "best_case": 0.2595636,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.22499999999999998,
+       "cost": 0.22499999999999998
+      },
+      "gaps": [
+       "quality"
+      ],
+      "quality": null,
+      "cost": 0.1536,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "sarvam-105b",
+      "score": 0.0,
+      "best_case": 0.45,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.22499999999999998,
+       "cost": 0.22499999999999998
+      },
+      "gaps": [
+       "quality",
+       "cost"
+      ],
+      "quality": null,
+      "cost": null,
+      "reliability": null,
+      "task_fit": 0.0
+     }
+    ]
+   },
+   "with_bridge": {
+    "task_type": "math",
+    "selected": "gpt-6.2-sol",
+    "status": "insufficient_evidence",
+    "reason": "The leader is not verified as best: Sarvam-105B has no verified evidence for: quality, cost; if that evidence were perfect it could score up to 0.450, above the leader's verified 0.293. It is shown as the best-supported option, not as a verified winner.",
+    "weight_margin": 0.225,
+    "candidates": [
+     {
+      "model_id": "gpt-6.2-sol",
+      "score": 0.293429475,
+      "best_case": 0.293429475,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.22499999999999998,
+       "cost": 0.22499999999999998
+      },
+      "gaps": [],
+      "quality": 1.0,
+      "cost": 0.3041,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "claude-opus-5-5",
+      "score": 0.27649665,
+      "best_case": 0.27649665,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.22499999999999998,
+       "cost": 0.22499999999999998
+      },
+      "gaps": [],
+      "quality": 1.0,
+      "cost": 0.2289,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "gemini-4-argon",
+      "score": 0.27649665,
+      "best_case": 0.27649665,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.22499999999999998,
+       "cost": 0.22499999999999998
+      },
+      "gaps": [],
+      "quality": 1.0,
+      "cost": 0.2289,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "gpt-6.2-astra",
+      "score": 0.2595636,
+      "best_case": 0.2595636,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.22499999999999998,
+       "cost": 0.22499999999999998
+      },
+      "gaps": [],
+      "quality": 1.0,
+      "cost": 0.1536,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "sarvam-105b",
+      "score": 0.0,
+      "best_case": 0.45,
+      "weights": {
+       "preference_alignment": 0.55,
+       "quality": 0.22499999999999998,
+       "cost": 0.22499999999999998
+      },
+      "gaps": [
+       "quality",
+       "cost"
+      ],
+      "quality": null,
+      "cost": null,
+      "reliability": null,
+      "task_fit": 0.0
+     }
+    ]
+   }
+  },
+  "math/reliability_first": {
+   "query": "Prove that the square root of 2 is irrational",
+   "without_bridge": {
+    "task_type": "math",
+    "selected": "gpt-6.2-sol",
+    "status": "insufficient_evidence",
+    "reason": "The objectives you prioritised cannot be verified for the top candidate: reliability. It is shown as the best-supported option, not as a verified winner. Also, Claude Opus 5.5 (and 3 other candidates) have no verified evidence for: reliability; if that evidence were perfect they could score up to 0.450, above the leader's verified 0.000.",
+    "weight_margin": 0.0,
+    "candidates": [
+     {
+      "model_id": "gpt-6.2-sol",
+      "score": 0.0,
+      "best_case": 0.45,
+      "weights": {
+       "preference_alignment": 0.55,
+       "reliability": 0.44999999999999996
+      },
+      "gaps": [
+       "reliability"
+      ],
+      "quality": null,
+      "cost": 0.3041,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "claude-opus-5-5",
+      "score": 0.0,
+      "best_case": 0.45,
+      "weights": {
+       "preference_alignment": 0.55,
+       "reliability": 0.44999999999999996
+      },
+      "gaps": [
+       "reliability"
+      ],
+      "quality": null,
+      "cost": 0.2289,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "gemini-4-argon",
+      "score": 0.0,
+      "best_case": 0.45,
+      "weights": {
+       "preference_alignment": 0.55,
+       "reliability": 0.44999999999999996
+      },
+      "gaps": [
+       "reliability"
+      ],
+      "quality": null,
+      "cost": 0.2289,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "gpt-6.2-astra",
+      "score": 0.0,
+      "best_case": 0.45,
+      "weights": {
+       "preference_alignment": 0.55,
+       "reliability": 0.44999999999999996
+      },
+      "gaps": [
+       "reliability"
+      ],
+      "quality": null,
+      "cost": 0.1536,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "sarvam-105b",
+      "score": 0.0,
+      "best_case": 0.45,
+      "weights": {
+       "preference_alignment": 0.55,
+       "reliability": 0.44999999999999996
+      },
+      "gaps": [
+       "reliability"
+      ],
+      "quality": null,
+      "cost": null,
+      "reliability": null,
+      "task_fit": 0.0
+     }
+    ]
+   },
+   "with_bridge": {
+    "task_type": "math",
+    "selected": "gpt-6.2-sol",
+    "status": "insufficient_evidence",
+    "reason": "The objectives you prioritised cannot be verified for the top candidate: reliability. It is shown as the best-supported option, not as a verified winner. Also, Claude Opus 5.5 (and 3 other candidates) have no verified evidence for: reliability; if that evidence were perfect they could score up to 0.450, above the leader's verified 0.000.",
+    "weight_margin": 0.0,
+    "candidates": [
+     {
+      "model_id": "gpt-6.2-sol",
+      "score": 0.0,
+      "best_case": 0.45,
+      "weights": {
+       "preference_alignment": 0.55,
+       "reliability": 0.44999999999999996
+      },
+      "gaps": [
+       "reliability"
+      ],
+      "quality": 1.0,
+      "cost": 0.3041,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "claude-opus-5-5",
+      "score": 0.0,
+      "best_case": 0.45,
+      "weights": {
+       "preference_alignment": 0.55,
+       "reliability": 0.44999999999999996
+      },
+      "gaps": [
+       "reliability"
+      ],
+      "quality": 1.0,
+      "cost": 0.2289,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "gemini-4-argon",
+      "score": 0.0,
+      "best_case": 0.45,
+      "weights": {
+       "preference_alignment": 0.55,
+       "reliability": 0.44999999999999996
+      },
+      "gaps": [
+       "reliability"
+      ],
+      "quality": 1.0,
+      "cost": 0.2289,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "gpt-6.2-astra",
+      "score": 0.0,
+      "best_case": 0.45,
+      "weights": {
+       "preference_alignment": 0.55,
+       "reliability": 0.44999999999999996
+      },
+      "gaps": [
+       "reliability"
+      ],
+      "quality": 1.0,
+      "cost": 0.1536,
+      "reliability": null,
+      "task_fit": 0.0
+     },
+     {
+      "model_id": "sarvam-105b",
+      "score": 0.0,
+      "best_case": 0.45,
+      "weights": {
+       "preference_alignment": 0.55,
+       "reliability": 0.44999999999999996
+      },
+      "gaps": [
+       "reliability"
+      ],
+      "quality": null,
+      "cost": null,
+      "reliability": null,
+      "task_fit": 0.0
+     }
+    ]
+   }
+  }
+ },
+ "traces": [
+  {
+   "1_source_response": {
+    "benchmark": "MirrorCode",
+    "model_version": "gpt-6.2-sol_max",
+    "run_id": "AysxiyQVs8SxyfUpr6ASfJ",
+    "score_column": "Best score (across scorers)",
+    "score": 0.7,
+    "scale": 1.0,
+    "stderr": 0.11055415967851333,
+    "evaluated_at": "2026-11-27T21:08:11.000Z",
+    "organization": "OpenAI"
+   },
+   "2_registry_observation": {
+    "source_id": "epoch_ai",
+    "external_id": "mirrorcode.csv|AysxiyQVs8SxyfUpr6ASfJ",
+    "canonical_key": "openai:gpt-6.2-sol",
+    "match_status": "matched",
+    "match_basis": "provider model id equal, and the developer agrees"
+   },
+   "3_evidence_record": {
+    "metric": "quality",
+    "value": 0.7,
+    "unit": "0-1 benchmark success rate",
+    "tier": 3,
+    "model_id": "gpt-6.2-sol",
+    "date": "2026-11-27",
+    "scope": "coding",
+    "plan": "max",
+    "sample_size": 30,
+    "method": "epoch_ai_single_configuration_v1: Best score (across scorers) x published scale 1",
+    "source": "MirrorCode (Epoch AI, Capabilities & benchmarking (https://epoch.ai/benchmarks), CC BY 4.0)",
+    "url": "https://epoch.ai/benchmarks/mirrorcode"
+   },
+   "4_model_pool_shows": {
+    "scope": "coding",
+    "value": 0.7,
+    "use": "rankable",
+    "verified_at": "2026-11-27",
+    "setting": "max",
+    "source": "MirrorCode (Epoch AI, Capabilities & benchmarking (https://epoch.ai/benchmarks), CC BY 4.0)"
+   },
+   "5_er_pcr_cell": {
+    "utility": 0.7,
+    "raw_value": 0.7,
+    "tier": "documented",
+    "status": "documented",
+    "used_in_ranking": true
+   },
+   "6_score": {
+    "weights": {
+     "preference_alignment": 0.55,
+     "quality": 0.44999999999999996
+    },
+    "task_fit": 0.7,
+    "quality": 0.7,
+    "score": 0.7,
+    "recomputed": 0.7
+   },
+   "7_recommendation": {
+    "selected": "gpt-6.2-sol",
+    "status": "insufficient_evidence",
+    "rank_of_this_model": 1
+   },
+   "same_value_everywhere": true
+  },
+  {
+   "1_source_response": {
+    "benchmark": "MirrorCode",
+    "model_version": "gpt-6.2-astra_max",
+    "run_id": "R7MHmgZqxmYVVTvzpjvc5k",
+    "score_column": "Best score (across scorers)",
+    "score": 0.6777777777777778,
+    "scale": 1.0,
+    "stderr": 0.11668556158405784,
+    "evaluated_at": "2026-10-27T22:34:15.000Z",
+    "organization": "OpenAI"
+   },
+   "2_registry_observation": {
+    "source_id": "epoch_ai",
+    "external_id": "mirrorcode.csv|R7MHmgZqxmYVVTvzpjvc5k",
+    "canonical_key": "openai:gpt-6.2-astra",
+    "match_status": "matched",
+    "match_basis": "provider model id equal, and the developer agrees"
+   },
+   "3_evidence_record": {
+    "metric": "quality",
+    "value": 0.677778,
+    "unit": "0-1 benchmark success rate",
+    "tier": 3,
+    "model_id": "gpt-6.2-astra",
+    "date": "2026-10-27",
+    "scope": "coding",
+    "plan": "max",
+    "sample_size": 30,
+    "method": "epoch_ai_single_configuration_v1: Best score (across scorers) x published scale 1",
+    "source": "MirrorCode (Epoch AI, Capabilities & benchmarking (https://epoch.ai/benchmarks), CC BY 4.0)",
+    "url": "https://epoch.ai/benchmarks/mirrorcode"
+   },
+   "4_model_pool_shows": {
+    "scope": "coding",
+    "value": 0.677778,
+    "use": "rankable",
+    "verified_at": "2026-10-27",
+    "setting": "max",
+    "source": "MirrorCode (Epoch AI, Capabilities & benchmarking (https://epoch.ai/benchmarks), CC BY 4.0)"
+   },
+   "5_er_pcr_cell": {
+    "utility": 0.6778,
+    "raw_value": 0.677778,
+    "tier": "documented",
+    "status": "documented",
+    "used_in_ranking": true
+   },
+   "6_score": {
+    "weights": {
+     "preference_alignment": 0.55,
+     "quality": 0.44999999999999996
+    },
+    "task_fit": 0.7,
+    "quality": 0.6778,
+    "score": 0.6900001,
+    "recomputed": 0.69001
+   },
+   "7_recommendation": {
+    "selected": "gpt-6.2-sol",
+    "status": "insufficient_evidence",
+    "rank_of_this_model": 2
+   },
+   "same_value_everywhere": true
+  },
+  {
+   "1_source_response": {
+    "benchmark": "MirrorCode",
+    "model_version": "gemini-3.8-flash_high",
+    "run_id": "Fi32v8c7rD82qhgYVcsz7g",
+    "score_column": "Best score (across scorers)",
+    "score": 0.3888888888888889,
+    "scale": 1.0,
+    "stderr": 0.11915339216404011,
+    "evaluated_at": "2026-09-02T17:23:38.000Z",
+    "organization": "Google DeepMind"
+   },
+   "2_registry_observation": {
+    "source_id": "epoch_ai",
+    "external_id": "mirrorcode.csv|Fi32v8c7rD82qhgYVcsz7g",
+    "canonical_key": "google:gemini-3.8-flash",
+    "match_status": "matched",
+    "match_basis": "provider model id equal, and the developer agrees"
+   },
+   "3_evidence_record": {
+    "metric": "quality",
+    "value": 0.388889,
+    "unit": "0-1 benchmark success rate",
+    "tier": 3,
+    "model_id": "gemini-3.8-flash",
+    "date": "2026-09-02",
+    "scope": "coding",
+    "plan": "high",
+    "sample_size": 30,
+    "method": "epoch_ai_single_configuration_v1: Best score (across scorers) x published scale 1",
+    "source": "MirrorCode (Epoch AI, Capabilities & benchmarking (https://epoch.ai/benchmarks), CC BY 4.0)",
+    "url": "https://epoch.ai/benchmarks/mirrorcode"
+   },
+   "4_model_pool_shows": {
+    "scope": "coding",
+    "value": 0.388889,
+    "use": "rankable",
+    "verified_at": "2026-09-02",
+    "setting": "high",
+    "source": "MirrorCode (Epoch AI, Capabilities & benchmarking (https://epoch.ai/benchmarks), CC BY 4.0)"
+   },
+   "5_er_pcr_cell": {
+    "utility": 0.3889,
+    "raw_value": 0.388889,
+    "tier": "documented",
+    "status": "documented",
+    "used_in_ranking": true
+   },
+   "6_score": {
+    "weights": {
+     "preference_alignment": 0.55,
+     "quality": 0.44999999999999996
+    },
+    "task_fit": 0.7,
+    "quality": 0.3889,
+    "score": 0.56000005,
+    "recomputed": 0.560005
+   },
+   "7_recommendation": {
+    "selected": "gpt-6.2-sol",
+    "status": "insufficient_evidence",
+    "rank_of_this_model": 3
+   },
+   "same_value_everywhere": true
+  }
+ ],
+ "controlled_change": {
+  "set to 0.1": {
+   "model": "gpt-6.2-sol",
+   "quality_before": 0.7,
+   "quality_after": 0.1,
+   "weight": 0.44999999999999996,
+   "score_before": 0.7,
+   "score_after": 0.43,
+   "expected_change": -0.26999999999999996,
+   "actual_change": -0.26999999999999996,
+   "other_scores_unchanged": true,
+   "selected_before": "gpt-6.2-sol",
+   "selected_after": "gpt-6.2-astra"
+  },
+  "set to 0.99": {
+   "model": "gpt-6.2-sol",
+   "quality_before": 0.7,
+   "quality_after": 0.99,
+   "weight": 0.44999999999999996,
+   "score_before": 0.7,
+   "score_after": 0.8305,
+   "expected_change": 0.1305,
+   "actual_change": 0.13050000000000006,
+   "other_scores_unchanged": true,
+   "selected_before": "gpt-6.2-sol",
+   "selected_after": "gpt-6.2-sol"
+  }
+ },
+ "coverage": {
+  "discovered_active_models": 722,
+  "retired_models": 177,
+  "executable": 134,
+  "routing_candidates": 22,
+  "pricing": {
+   "free": 9,
+   "paid": 137,
+   "unknown": 583
+  },
+  "epoch": {
+   "results": 720,
+   "identity": {
+    "matched": 299,
+    "unmatched": 398,
+    "ambiguous": 23
+   },
+   "models_matched": 87,
+   "not_evidence_because": {
+    "its identity is not established with a catalogue model": 421,
+    "several results": 132
+   },
+   "eligible_results": 167,
+   "evidence_records_by_exact_id": 183,
+   "unmatched_models_listed": 176
+  },
+  "active_models_by_use": {
+   "task_success": {
+    "rankable": 35,
+    "unavailable": 677,
+    "display_only": 3,
+    "stale": 7
+   },
+   "operational_success": {
+    "unavailable": 722
+   },
+   "price_input": {
+    "rankable": 129,
+    "unavailable": 587,
+    "stale": 2,
+    "display_only": 4
+   },
+   "price_output": {
+    "rankable": 129,
+    "unavailable": 587,
+    "stale": 2,
+    "display_only": 4
+   },
+   "price_cached": {
+    "display_only": 94,
+    "unavailable": 628
+   },
+   "price_cache_write": {
+    "display_only": 25,
+    "unavailable": 697
+   },
+   "request_cost": {
+    "unavailable": 722
+   },
+   "access": {
+    "display_only": 722
+   },
+   "context_window": {
+    "eligibility": 4,
+    "display_only": 137,
+    "unavailable": 581
+   },
+   "capabilities": {
+    "eligibility": 22,
+    "display_only": 700
+   },
+   "instruction_following": {
+    "unavailable": 722
+   },
+   "safety": {
+    "unavailable": 722
+   }
+  }
+ }
+}

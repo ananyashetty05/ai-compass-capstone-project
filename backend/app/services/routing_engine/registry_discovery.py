@@ -23,6 +23,7 @@ from app.core.logging import get_logger
 from app.schemas.model import ModelMetadata
 from app.services.model_intel import capability_registry as CR
 from app.services.model_intel import languages as L
+from app.services.routing_engine import registry_metrics
 from app.services.routing_engine.types import CapabilityRequirement
 
 logger = get_logger(__name__)
@@ -41,6 +42,7 @@ class Snapshot:
     benchmarks: Dict[str, List[Dict[str, Any]]] = field(default_factory=dict)
     version: Optional[int] = None
     evaluations: Dict[str, List[Dict[str, Any]]] = field(default_factory=dict)
+    prices: Dict[str, List[Dict[str, Any]]] = field(default_factory=dict)      # current model-level reference prices
 
 
 class RegistryDown(Exception):
@@ -67,7 +69,7 @@ def build_snapshot(store, models: List[ModelMetadata], version: Optional[int] = 
         bench.setdefault(b["canonical_key"], []).append({
             "metric": b["metric_key"], "version": b.get("metric_version") or None, "name": b.get("name"), "value": b.get("value"), "unit": b.get("unit"),
             "scale_min": b.get("scale_min"), "scale_max": b.get("scale_max"), "task_scopes": list(b.get("task_scopes") or []), "source": b.get("source_id"),
-            "retrieved_at": str(b.get("retrieved_at")), "url": b.get("url"), "attribution": b.get("attribution"),
+            "retrieved_at": str(b.get("verified_at") or b.get("retrieved_at")), "url": b.get("url"), "attribution": b.get("attribution"),
             "used_in_ranking": False, "why_not_ranked": "no verified scale and task relevance for this metric"})
     evals: Dict[str, List[Dict[str, Any]]] = {}
     try:
@@ -75,7 +77,13 @@ def build_snapshot(store, models: List[ModelMetadata], version: Optional[int] = 
             evals.setdefault(r["canonical_key"], []).append(r)
     except Exception as exc:                                  # evaluations are optional evidence; their absence never disables the registry
         logger.warning("evaluation records unavailable: %s", type(exc).__name__)
-    return Snapshot(caps, {m.catalog["canonical_key"]: m for m in models if m.catalog}, bench, version, evals)
+    prices: Dict[str, List[Dict[str, Any]]] = {}
+    try:
+        for p in getattr(store, "current_prices", lambda: [])():          # one query for the whole snapshot, never one per model
+            prices.setdefault(p["canonical_key"], []).append(dict(p))
+    except Exception as exc:
+        logger.warning("reference prices unavailable: %s", type(exc).__name__)
+    return Snapshot(caps, {m.catalog["canonical_key"]: m for m in models if m.catalog}, bench, version, evals, prices)
 
 
 def _load() -> Snapshot:
@@ -165,7 +173,7 @@ def gate_basis(requirement: CapabilityRequirement, caps: Dict[str, Dict[str, Any
     return None
 
 
-def _candidate(view: ModelMetadata, caps: Dict[str, Dict[str, Any]], matched: Dict[str, Any], req: CapabilityRequirement, benchmarks: list) -> ModelMetadata:
+def _candidate(view: ModelMetadata, caps: Dict[str, Dict[str, Any]], matched: Dict[str, Any], req: CapabilityRequirement, benchmarks: list, prices: Optional[list] = None) -> ModelMetadata:
     cat = view.catalog or {}
     verified = {c: r for c, r in caps.items() if r["status"] == "supported" and r["verification"] in CR.VERIFIED}
     offerings = [o for o in cat.get("offerings", []) if o.get("listed", True)]
@@ -178,6 +186,10 @@ def _candidate(view: ModelMetadata, caps: Dict[str, Dict[str, Any]], matched: Di
         m.model_id, m.provider = endpoint["model_id"], endpoint["provider"]
         m.input_price_per_million, m.output_price_per_million = endpoint.get("input_per_million"), endpoint.get("output_per_million")   # this endpoint's price only
         m.cost_per_1k_tokens = None if m.input_price_per_million is None else m.input_price_per_million / 1000
+        # Name the provenance and verification date of THIS endpoint's price (they may differ from the catalogue view's primary offering).
+        m.metric_provenance = {**(m.metric_provenance or {}), "pricing": "unavailable" if m.input_price_per_million is None else
+                               ("provider_published" if endpoint.get("authority") in ("official_documentation", "developer_repository") else "aggregator_reported")}
+        m.metric_dates = {k: v for k, v in {**(m.metric_dates or {}), "pricing": endpoint.get("price_verified_at")}.items() if v}
     tags = set(verified)
     for c in verified:
         tags |= set(IMPLIED_CAPABILITY_TAGS.get(c, ()))
@@ -201,6 +213,9 @@ def _candidate(view: ModelMetadata, caps: Dict[str, Dict[str, Any]], matched: Di
                                      "languages": {d: {t: v for t, v in r["languages"][d].items() if L.primary(t) in set(getattr(req, f"{d}_languages"))} for d in ("input", "output")}}
                                  for c, r in matched.items()},
         "benchmarks": benchmarks,
+        "prices": list(prices or []),
+        "references": registry_metrics.references(benchmarks) + registry_metrics.reference_price_references(list(prices or [])) + ([] if m.input_price_per_million is not None else
+                                                                 registry_metrics.route_price_references(offerings, m.model_id, m.provider)),
     }
     return m
 
@@ -221,7 +236,7 @@ def ranking_basis(rows, evidence_attached: int, bridge_enabled: bool) -> Dict[st
     why = []
     if len(rows) > 1 and len(scores) == 1:
         if objectives == ["preference_alignment"]:
-            why.append("Only task fit ranked: no other objective was prioritised in this request.")
+            why.append("Only task fit ranked in this request.")
         if len(fit) > 1:
             why.append("Task fit differs between candidates but the weighted scores are equal.")
         elif fit[0] == 0:
@@ -279,7 +294,7 @@ def discover(requirement: CapabilityRequirement, loader=None) -> Discovery:
             for u in res["unmet"]:
                 d.unmet_summary[u] = d.unmet_summary.get(u, 0) + 1
             continue
-        cand = _candidate(view, snap.capabilities[key], res["matched"], requirement, snap.benchmarks.get(key, []))
+        cand = _candidate(view, snap.capabilities[key], res["matched"], requirement, snap.benchmarks.get(key, []), snap.prices.get(key, []))
         cand.registry["evaluations"] = [{k: (str(r[k]) if k == "started_at" else r.get(k)) for k in ("task", "status", "reason", "metrics", "n_cases", "n_scored", "dataset_id", "dataset_version", "executor", "endpoint_model_id", "started_at")}
                                         for r in _latest_per_task(snap.evaluations.get(key, []))]
         if cand.provider.lower() in disabled or (cand.model_id, cand.provider) in seen:

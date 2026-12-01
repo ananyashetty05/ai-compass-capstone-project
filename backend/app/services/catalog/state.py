@@ -59,6 +59,7 @@ class Observation:
     curated: Optional[dict] = None             # curated routing estimates + taxonomy (seed only)
     benchmarks: Optional[dict] = None          # independent benchmark evidence {source, scale, <metric>: value}; never invented
     taxonomy: Optional[dict] = None
+    facts: Optional[dict] = None               # the source's own values as received (identifiers, raw prices with their unit, parameters, modalities)
 
 
 @dataclass
@@ -89,6 +90,7 @@ class OfferingRecord:
     max_output_tokens: Optional[int] = None
     expires_at: Optional[str] = None
     deprecated: bool = False
+    facts: Optional[dict] = None
     listed: bool = True
     consecutive_missing: int = 0
     first_seen_at: Optional[str] = None
@@ -175,6 +177,7 @@ class SourceState:
     consecutive_failures: int = 0
     last_count: int = 0
     last_error: Optional[str] = None            # safe classified text only
+    unlinked: Optional[list] = None             # listings from unregistered developer namespaces (last complete response), for inspection only
     etag: Optional[str] = None
     cursor: Optional[str] = None
 

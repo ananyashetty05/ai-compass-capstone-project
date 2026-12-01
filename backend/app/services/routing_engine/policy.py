@@ -16,6 +16,10 @@ ALL_OBJECTIVES: Tuple[str, ...] = (FIT, *OBJECTIVES)
 class ErPcrPolicy:
     # Weight of documented task fit when the user has also prioritised other objectives. With no stated priority, fit alone orders candidates.
     fit_share: float = 0.55
+    # Objectives that always rank, besides fit, even when the user states no priority: quality (task success and instruction following), reliability
+    # (operational success) and risk (safety). Amended 2026-12-02 on the project owner's instruction so that every approved metric counts in the score. Cost and
+    # latency rank only when the user prioritises them. An empty tuple restores "fit alone unless prioritised".
+    default_primary: Tuple[str, ...] = ("quality", "reliability", "risk")
     # Fixed normalization anchors (candidate-independent). Utility 1 at/below the best anchor, 0 at/above the worst, log-linear between, saturating outside.
     cost_usd_per_request: Tuple[float, float] = (1e-5, 1e-1)      # best, worst
     latency_seconds: Tuple[float, float] = (0.2, 60.0)            # best, worst
@@ -29,6 +33,15 @@ class ErPcrPolicy:
     # Rival optimistic-bound rule: a leader is not verified when some other eligible candidate's best case U_j exceeds the leader's credited score
     # S by more than this. A numerical tolerance, deliberately separate from near_tie_margin (which is display-only).
     rival_upper_epsilon: float = 1e-12
+    # The rival rule above uses U only to QUALIFY a decision (it never changes the order). The research paper describes U as a display and gap-finding
+    # quantity and does not state this rule, so it is switchable: False gives the narrower reading of Section 3.5.3.
+    rival_upper_bound_rule: bool = True
+    # Ordinal utility of a documented consumer-product access class (approved ecosystem only). It is a policy ordering of access terms, not a price, and
+    # is never compared with per-request USD costs: the two pools are never ranked together.
+    access_class_utility: Tuple[Tuple[str, float], ...] = (("completely_free", 1.0), ("self_hosted_open_weight", 1.0), ("free_tier_limited", 0.75),
+                                                           ("pay_as_you_go", 0.5), ("paid_subscription", 0.3))
+    # Two equally strong, equally recent records for one metric whose utilities differ by more than this are conflicting: shown, never ranked.
+    evidence_conflict_tolerance: float = 0.02
     # Largest absolute personal-feedback adjustment (same value as feedback_store.MAX_LEARNING_BONUS). Feedback only separates exactly equal scores.
     feedback_cap: float = 0.12
 

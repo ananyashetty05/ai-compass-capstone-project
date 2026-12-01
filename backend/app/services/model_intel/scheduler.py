@@ -32,7 +32,7 @@ def state_id(step: str) -> str:
 
 
 def intervals() -> Dict[str, int]:
-    return {"artificial_analysis": max(settings.AA_CACHE_SECONDS, DAY), "official_docs": DAY, "catalog_metadata": DAY, **{f"provider_{c.developer_slug}": DAY // 2 for c in ALL_ADAPTERS}}
+    return {"artificial_analysis": max(settings.AA_CACHE_SECONDS, DAY), "official_docs": DAY, "catalog_metadata": DAY, "openrouter_observations": DAY // 2, "epoch_ai": DAY, "apimodels": DAY, **{f"provider_{c.developer_slug}": DAY // 2 for c in ALL_ADAPTERS}}
 
 
 def wait_seconds(state: Optional[Dict[str, Any]], interval: int) -> float:
@@ -56,7 +56,10 @@ def steps(registry_store, catalog_store) -> List[Tuple[str, Callable[[], Dict[st
     """(name, run, name of the key setting it needs or None)."""
     out: List[Tuple[str, Callable, Optional[str]]] = [("artificial_analysis", lambda: S.sync_artificial_analysis(registry_store), "ARTIFICIAL_ANALYSIS_API_KEY")]
     out += [(f"provider_{c.developer_slug}", (lambda cls: lambda: S.sync_provider(registry_store, cls()))(c), c.key_setting) for c in ALL_ADAPTERS]
-    out += [("official_docs", lambda: CR.ingest_official_docs(catalog_store, registry_store), None),
+    out += [("openrouter_observations", lambda: S.sync_openrouter_observations(catalog_store, registry_store), None),
+            ("epoch_ai", lambda: S.sync_epoch(registry_store), None),
+            ("apimodels", lambda: S.sync_apimodels(registry_store), "APIMODELS_PERMISSION_CONFIRMED"),
+            ("official_docs", lambda: CR.ingest_official_docs(catalog_store, registry_store), None),
             ("catalog_metadata", lambda: CR.ingest_catalog_metadata(catalog_store, registry_store), None)]
     return out
 
@@ -117,7 +120,7 @@ def health(source_rows: List[Dict[str, Any]], now: Optional[datetime] = None) ->
     by_id = {r["source_id"]: r for r in source_rows}
     out = []
     for name, interval in intervals().items():
-        key = "ARTIFICIAL_ANALYSIS_API_KEY" if name == "artificial_analysis" else next((c.key_setting for c in ALL_ADAPTERS if name == f"provider_{c.developer_slug}"), None)
+        key = "ARTIFICIAL_ANALYSIS_API_KEY" if name == "artificial_analysis" else "APIMODELS_PERMISSION_CONFIRMED" if name == "apimodels" else next((c.key_setting for c in ALL_ADAPTERS if name == f"provider_{c.developer_slug}"), None)
         st = by_id.get(state_id(name))
         if key and not getattr(settings, key, ""):
             out.append({"step": name, "state": "not_configured", "needs": key})

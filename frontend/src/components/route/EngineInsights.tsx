@@ -4,6 +4,7 @@
  * Every value shown here comes from `RouteResponse.engine`. Nothing is estimated in the browser, and stages
  * that did not run are shown as skipped with the server's reason. Metrics keep their provenance label.
  */
+import { positionText } from '../../utils/metrics';
 import { AlertTriangle, Ban, CheckCircle2, CircleDashed, Gauge, ListChecks, Network, ScanSearch, Scale, Siren, XCircle } from 'lucide-react';
 import { Reveal } from '../ui/Reveal';
 import { RoutingJourney } from './RoutingJourney';
@@ -19,7 +20,7 @@ const pct = (v: number | null | undefined) => (v === null || v === undefined ? '
 const w = (v: number | null | undefined) => `${Math.max(0, Math.min(100, Math.round((v ?? 0) * 100)))}%`;
 const DIMS = ['quality', 'cost', 'latency', 'reliability', 'risk', 'preference_alignment'] as const;
 const DIM_LABEL: Record<string, string> = {
-  quality: 'Quality', cost: 'Cost', latency: 'Latency', reliability: 'Reliability', risk: 'Safety', preference_alignment: 'Task fit',
+  quality: 'Quality', cost: 'Cost', latency: 'Latency', reliability: 'Reliability', risk: 'Risk / privacy', preference_alignment: 'Task fit',
 };
 
 function StageIcon({ status }: { status: EngineStage['status'] }) {
@@ -155,11 +156,11 @@ function AccessTag({ c }: { c: EngineCandidate }) {
   );
 }
 
-function CandidateRow({ c, top }: { c: EngineCandidate; top: boolean }) {
+function CandidateRow({ c, top, place }: { c: EngineCandidate; top: boolean; place: string }) {
   return (
     <tr className={top ? 'cmp-row cmp-row--top' : 'cmp-row'}>
       <th scope="row" className="cmp-model">
-        <span className="cmp-rank" aria-label={`Rank ${c.rank}`}>{c.rank}</span>
+        <span className="cmp-rank" aria-label={place.startsWith('=') ? `Tied at position ${place.slice(1)}` : `Position ${place.slice(1)}`}>{place}</span>
         <span className="cmp-name">
           <strong>{c.model_name}</strong>
           <small>{c.provider}{c.pareto_optimal
@@ -168,7 +169,7 @@ function CandidateRow({ c, top }: { c: EngineCandidate; top: boolean }) {
           {c.model_category ? <small className="cmp-sub" title="Recommendation group and verified pricing; neither affects the score">{GROUP_TEXT[c.model_category] ?? c.model_category} · {PRICE_TEXT[c.pricing_category ?? 'unknown']}</small> : null}
         </span>
       </th>
-      <td className="cmp-score" title="Robust score: weighted utility with a penalty for low-confidence inputs">
+      <td className="cmp-score" title="Evidence-supported score: only rankable evidence on ranking objectives is counted">
         <span className="cmp-score-val">{c.robust_score.toFixed(3)}</span>
         <span className="cmp-score-bar" aria-hidden="true"><span style={{ width: `${Math.max(0, Math.min(1, c.robust_score)) * 100}%` }} /></span>
       </td>
@@ -178,7 +179,7 @@ function CandidateRow({ c, top }: { c: EngineCandidate; top: boolean }) {
         const missing = v === null || v === undefined;
         return (
           <td key={d} className={`cmp-num${missing ? ' cmp-na' : ''}`}
-            title={ev ? `${humanizeToken(ev.provenance)} · confidence ${pct(ev.confidence)}${ev.note ? ` · ${ev.note}` : ''}` : undefined}>
+            title={ev ? `${ev.basis ? `${ev.basis.label} · ` : ''}${humanizeToken(ev.provenance)} · confidence ${pct(ev.confidence)}${ev.note ? ` · ${ev.note}` : ''}` : undefined}>
             {missing ? '–' : pct(v)}
           </td>
         );
@@ -209,11 +210,11 @@ export function CandidateComparison({ engine }: { engine: EngineResult }) {
           <thead>
             <tr><th scope="col">Model</th><th scope="col">Score</th>{DIMS.map((d) => <th key={d} scope="col" className="cmp-h-num">{DIM_LABEL[d]}</th>)}<th scope="col" className="cmp-h-num">Confidence</th><th scope="col" className="cmp-h-num">$ / req</th><th scope="col">Access</th></tr>
           </thead>
-          <tbody>{rows.map((c, i) => <CandidateRow key={c.model_id} c={c} top={i === 0} />)}</tbody>
+          <tbody>{rows.map((c, i) => <CandidateRow key={c.model_id} c={c} top={i === 0} place={positionText(engine.positions, c.model_id, c.rank)} />)}</tbody>
         </table>
       </div>
       <p className="cx-note">
-        Access shows whether a model can be run with the current configuration; it never affects rank. “n/a” means the registry has no value; it is never treated as zero or as best, and it lowers confidence. Hover a cell for its provenance.
+        Access shows whether a model can be run with the current configuration; it never affects rank. A dash means there is no rankable evidence; it earns no credit, is never treated as zero or best, and lowers evidence coverage. Hover a cell for its provenance.
         {n ? ` Cost: ${humanizeToken(n.cost_basis)}; latency: ${humanizeToken(n.latency_basis)}.` : ''}
       </p>
     </Reveal>
@@ -359,7 +360,6 @@ export function EngineDetails({ engine }: { engine: EngineResult }) {
           <div><dt>Catalogue snapshot</dt><dd>{engine.provenance.catalogue.candidates} models · {humanizeToken(engine.provenance.catalogue.origin)}{engine.provenance.catalogue.version !== null ? ` · v${engine.provenance.catalogue.version}` : ''} · <code>{engine.provenance.catalogue.content_sha256.slice(0, 10)}</code></dd></div>
         </>}
         {n && <><div><dt>Missing-data policy</dt><dd>{humanizeToken(n.missing_policy)}</dd></div>
-          <div><dt>Uncertainty penalty</dt><dd>{n.uncertainty_penalty}</dd></div>
           <div><dt>Cost normalisation</dt><dd>{n.cost_method}</dd></div></>}
       </dl>
       {n && n.notes.length > 0 && <ul className="cx-notes">{n.notes.map((x, i) => <li key={i}>{x}</li>)}</ul>}

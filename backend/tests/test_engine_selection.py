@@ -212,12 +212,14 @@ class ScoringTests(unittest.TestCase):
         _, rows, _, _ = rank([mk("a")], learning={"a": 5.0})
         self.assertLessEqual(abs(rows[0].learning_adjustment), 0.2 + 1e-9)
 
-    def test_sensitive_query_penalises_unverified_data_handling(self):
-        p = profile("My password = hunter2hunter2 login fails, what dosage of ibuprofen?")
-        pr = prefs(p)
-        rows, _ = scoring.score_candidates([mk("unk", privacy="unknown", risk=0.1), mk("restricted", privacy="restricted", risk=0.1)], p, pr)
-        by = {r.model_id: r for r in rows}
-        self.assertLessEqual(by["unk"].utilities["risk"], by["restricted"].utilities["risk"])
+    def test_query_sensitivity_is_never_turned_into_a_model_risk_score(self):
+        for text in ("My password = hunter2hunter2 login fails, what dosage of ibuprofen?", "What is the capital of France?"):
+            p = profile(text)
+            rows, _ = scoring.score_candidates([mk("unk", privacy="unknown", risk=0.1), mk("restricted", privacy="provider_documented_restricted", risk=0.1)], p, prefs(p))
+            by = {r.model_id: r for r in rows}
+            self.assertIsNone(by["unk"].utilities["risk"])
+            self.assertEqual((by["unk"].evidence["risk"].status, by["unk"].evidence["risk"].raw_value), ("unknown", None))
+            self.assertEqual(by["restricted"].utilities["risk"], 1.0)
 
     def test_scoring_config_exposed(self):
         cfg = ScoringConfig()

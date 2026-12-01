@@ -9,11 +9,12 @@ from pydantic import BaseModel, Field
 class ModelScore(BaseModel):
     model_id: str
     quality_score: Optional[float] = None
-    cost_score: float
-    latency_score: float
-    reliability_score: float
-    risk_score: float
-    preference_alignment: float
+    # null = no rankable evidence. An unknown is never sent as 0 (which would read as a measured bad score) or filled with any other default.
+    cost_score: Optional[float] = None
+    latency_score: Optional[float] = None
+    reliability_score: Optional[float] = None
+    risk_score: Optional[float] = Field(default=None, description="Data-handling suitability: higher = safer. null = not evaluated")
+    preference_alignment: Optional[float] = None
     overall_score: float
     score_breakdown: Dict[str, Optional[float]] = {}
 

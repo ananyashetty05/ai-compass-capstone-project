@@ -35,6 +35,8 @@ class EvidenceRecord:
     plan: Optional[str] = None
     rationale: Optional[str] = None
     uncertainty: Optional[tuple] = None   # (low, high) only when the source itself supplies it
+    kind: Optional[str] = None            # freshness window: pricing | benchmark | telemetry | capability | privacy (None = the metric's default)
+    url: Optional[str] = None
 
 
 @dataclass
@@ -50,6 +52,21 @@ class Cell:
     freshness: str = "undated"         # fresh | stale | undated | n/a
     note: str = ""
     sample_size: Optional[int] = None
+    method: Optional[str] = None            # named derivation, when the value was computed rather than published
+    url: Optional[str] = None
+    scope: Optional[str] = None
+    problem: Optional[str] = None           # "invalid" | "conflicting"
+
+    @property
+    def status(self) -> str:
+        """One word for the state of this evidence. A problem or staleness is named first, otherwise the tier."""
+        if self.problem:
+            return self.problem
+        if self.tier == T0:
+            return "unknown"
+        if self.freshness == "stale":
+            return "stale"
+        return {T3: "measured", T2: "documented", T1: "estimated", T1U: "unverified"}[self.tier]
 
     @property
     def rankable(self) -> bool:

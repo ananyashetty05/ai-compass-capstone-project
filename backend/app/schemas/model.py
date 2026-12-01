@@ -60,6 +60,8 @@ class ModelMetadata(BaseModel):
     inference_access_status: str = Field(default="unverified", description="unverified | validated | unavailable | not_applicable")
     routing_eligible: bool = Field(default=False, description="Whether this entry may enter the routing candidate pool")
     privacy_notes: Optional[str] = None
+    reference_pricing: Optional[dict] = Field(default=None, description="Current model-level reference unit prices with source and verification date (display; not this route's price list)")
+    metric_dates: Dict[str, str] = Field(default_factory=dict, description="Date each kind of evidence (pricing, benchmark, telemetry, privacy) was verified")
     data_handling_status: str = Field(
         default="unknown",
         description="unknown | provider_documented_restricted | customer_controlled",
@@ -128,3 +130,4 @@ class RegistryEntry(ModelMetadata):
     verification: Optional[dict] = Field(default=None, description="Latest inference verification: {status, error_code, verified_at}")
     catalog_last_confirmed_at: Optional[str] = Field(default=None, description="Last successful provider refresh time for this provider")
     catalog_stale: bool = False
+    metrics: Optional[dict] = Field(default=None, description="The shared metric record every screen shows (services/model_metrics.py)")

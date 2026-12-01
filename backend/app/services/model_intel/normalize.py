@@ -22,6 +22,12 @@ PERF_V3_METRICS = {
     "mean_time_to_first_token_seconds": ("aa_time_to_first_token", "seconds", False),
     "mean_time_to_first_answer_token_seconds": ("aa_time_to_first_answer_token", "seconds", False),
 }
+# AA's end-to-end response time lives only in the older ``performance`` block (deprecated: AA documents it as null from 2026-12-10). It is AA's own figure for a
+# standard request (10,000 input and 500 answer tokens, median across the providers serving the model).
+END_TO_END_SOURCE_KEY = "median_end_to_end_response_time_seconds"
+END_TO_END_METRIC = "aa_end_to_end_response_time"
+END_TO_END_CONDITIONS = ("Published by Artificial Analysis for a standard request of 10,000 input and 500 answer tokens, as a median across the providers serving the model. "
+                         "Its values match time to first answer token + 500 / output speed, so it is the source's estimate, not a timing of your request, provider or region.")
 PRICE_FIELDS = {"price_1m_input_tokens": "input_price", "price_1m_output_tokens": "output_price",
                 "price_1m_cache_hit_tokens": "cache_read_price", "price_1m_cache_write_tokens": "cache_write_price"}
 
@@ -106,7 +112,7 @@ def extract(row: Dict[str, Any], index_version: Any = None) -> AAModelFacts:
             v = _num(val)
             if v is None or not (key.startswith(EVAL_PREFIX) and key.endswith("_index")):
                 continue                                         # only headline indices are interpreted; per-benchmark detail is not on the Free shape
-            facts.benchmarks.append(BenchmarkFact(MetricDef(key, ver, _metric_name(key[len(EVAL_PREFIX):]), higher_is_better=True,
+            facts.benchmarks.append(BenchmarkFact(MetricDef(key, ver, _metric_name(key[len(EVAL_PREFIX):]), higher_is_better=None,    # AA's pages state no direction
                                                             description="Artificial Analysis headline index; scale and per-task relevance not yet verified"), v))
     p3 = row.get("performance_v3")
     if isinstance(p3, dict):
@@ -115,6 +121,12 @@ def extract(row: Dict[str, Any], index_version: Any = None) -> AAModelFacts:
             if v is not None:
                 facts.benchmarks.append(BenchmarkFact(MetricDef(mkey, "", _metric_name(mkey), unit=unit, higher_is_better=hib,
                                                                 description="Artificial Analysis Performance v3 mean (500 answer tokens)"), v))
+    old = row.get("performance")
+    if isinstance(old, dict):
+        v = _num(old.get(END_TO_END_SOURCE_KEY))
+        if v is not None and v > 0:                              # zero or negative is not a response time
+            facts.benchmarks.append(BenchmarkFact(MetricDef(END_TO_END_METRIC, "", "Aa End To End Response Time", unit="seconds", higher_is_better=False,
+                                                            description=END_TO_END_CONDITIONS), v))
     pr = row.get("pricing")
     if isinstance(pr, dict):
         vals = {dst: _nonneg(pr.get(src)) for src, dst in PRICE_FIELDS.items()}
@@ -143,7 +155,7 @@ def norm_name(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "", s.lower().replace("+", "plus"))      # '+' names a different model (Command A+ is not Command A)
 
 
-MATCHER_VERSION = "m2"              # bump when matching rules change, so unchanged source data is re-matched on the next sync
+MATCHER_VERSION = "m4"              # bump when matching rules change, so unchanged source data is re-matched on the next sync
 
 # Creator names Artificial Analysis uses that the catalogue's developer aliases do not list. Identity of an organisation only; a model still has to match.
 CREATOR_ALIASES = {"zai": "zhipu", "kimi": "moonshot", "spacexai": "xai"}
@@ -192,6 +204,65 @@ def match(facts: AAModelFacts, catalog: Iterable[CatalogEntry], creator_to_slug:
     if hit:
         return Match("candidate", basis=f"suggested: {hit} (same words, different order or punctuation)")
     return Match("candidate")
+
+
+# ── family prices ───────────────────────────────────────────────────────────────
+# Settings of one model, as Artificial Analysis writes them in parentheses. They change how hard a model works, not which model it is. Anything else in
+# parentheses (a date, a context size, a base model, a quantisation) may name a different release, so a family containing it is never joined.
+EFFORT_QUALIFIERS = frozenset({"minimal", "low", "medium", "high", "xhigh", "max", "reasoning", "non-reasoning", "default fallback"})
+FAMILY_PRICE_BASIS = "price identical on every listed reasoning setting of this model"
+
+
+@dataclass(frozen=True)
+class FamilyPrice:
+    price: PriceFact
+    variants: tuple                     # the source's variant names that all carry exactly this price
+
+
+def _base_name(name: str) -> str:
+    return re.sub(r"\s*\([^)]*\)", "", name).strip()
+
+
+def _effort_only(name: str) -> bool:
+    return all(part.strip().lower() in EFFORT_QUALIFIERS for group in re.findall(r"\(([^)]*)\)", name) for part in group.split(",")) and name.count("(") == name.count(")")
+
+
+def family_prices(facts: Iterable[AAModelFacts], catalog: Iterable[CatalogEntry], creator_to_slug: Dict[str, str], matches: Dict[str, Match]) -> Dict[str, FamilyPrice]:
+    """PRICE ONLY, for a model the source lists once per reasoning setting. A price is attached to a catalogue model when
+      * the base name equals exactly one catalogue record of the same developer (two records with that name = ambiguous, nothing is attached),
+      * every row of that base name carries only reasoning-setting qualifiers,
+      * every row has both unit prices, they are identical across rows, and they are not both zero,
+      * no row is already matched to that record (its own price is used then).
+    No variant is chosen, so nothing is guessed. Benchmarks and speed differ between settings and are never joined this way."""
+    entries = list(catalog)
+    groups: Dict[tuple, List[AAModelFacts]] = {}
+    for f in facts:
+        creator = norm_name(f.creator_name or "")
+        slug = creator_to_slug.get(creator) or CREATOR_ALIASES.get(creator)
+        if slug:
+            groups.setdefault((slug, norm_name(_base_name(f.name))), []).append(f)
+    already = {m.canonical_key for m in matches.values() if m.canonical_key}
+    out: Dict[str, FamilyPrice] = {}
+    claimed: Dict[str, int] = {}
+    for (slug, base), rows in sorted(groups.items()):
+        if not any("(" in r.name for r in rows) or not all(_effort_only(r.name) for r in rows):
+            continue
+        keys = {e.canonical_key for e in entries if e.developer_slug == slug and norm_name(_bare_name(e.name)) == base}
+        if len(keys) != 1:
+            continue
+        key = next(iter(keys))
+        if key in already or any(r.price is None or r.price.input_price is None or r.price.output_price is None for r in rows):
+            continue
+        pairs = {(r.price.currency, r.price.unit, r.price.input_price, r.price.output_price) for r in rows}
+        if len(pairs) != 1:
+            continue
+        currency, unit, inp, outp = next(iter(pairs))
+        if inp == 0 and outp == 0:
+            continue
+        same = lambda attr: (lambda values: next(iter(values)) if len(values) == 1 else None)({getattr(r.price, attr) for r in rows})
+        claimed[key] = claimed.get(key, 0) + 1
+        out[key] = FamilyPrice(PriceFact(currency, inp, outp, same("cache_read_price"), same("cache_write_price"), unit), tuple(sorted(r.name for r in rows)))
+    return {k: v for k, v in out.items() if claimed[k] == 1}
 
 
 def match_all(facts: Iterable[AAModelFacts], catalog: Iterable[CatalogEntry], creator_to_slug: Dict[str, str]) -> Dict[str, Match]:

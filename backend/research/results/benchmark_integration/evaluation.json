@@ -1,0 +1,1373 @@
+{
+ "evaluated_as_of": "2026-12-01",
+ "code_commit": "78576ac690c0f38d02ea8fb94f46a8c849cc0200",
+ "working_tree": "uncommitted changes present at the time of writing; see the report",
+ "split_seed": "aicompass-benchmarks-v1",
+ "evaluation_seed": 20261201,
+ "dataset_revisions": {
+  "llmrouterbench": "b95870f9e60c589e82f7972c91ffa8de9ca89f85",
+  "routerbench": "784021482c3f320c6619ed4b3bb3b41a21424fcb",
+  "xroutebench": "ea4b6e1b29d9a734f55f0a637baf326bad6aa681"
+ },
+ "evidence_version": "benchmark_evidence_v1",
+ "python": "3.13.2",
+ "profiles": {
+  "default": null,
+  "quality_first": {
+   "quality": 10
+  },
+  "cost_first": {
+   "cost": 10
+  },
+  "quality_and_cost": {
+   "quality": 5,
+   "cost": 5
+  },
+  "all_objectives": {
+   "quality": 5,
+   "cost": 5,
+   "latency": 5,
+   "reliability": 5,
+   "risk": 5
+  }
+ },
+ "not_run": {
+  "E1": "the earlier scorer needs editorial ratings these candidates do not have",
+  "E2-E5, E9": "need metadata or per-token features this evidence set does not add; not re-implemented here",
+  "E6": "needs calibration labels",
+  "E7": "needs feedback; only simulated users exist",
+  "E10a": "draft algorithm, superseded"
+ },
+ "scopes": {
+  "coding": {
+   "source": {
+    "benchmark": "livecodebench",
+    "config": "bench-release",
+    "dataset": "llmrouterbench"
+   },
+   "candidates": [
+    "deepseek/deepseek-v3.1-terminus",
+    "google/gemini-2.5-flash",
+    "google/gemini-2.5-pro",
+    "moonshotai/kimi-k2-0905",
+    "openai/gpt-5",
+    "qwen/qwen3-235b-a22b-2507",
+    "qwen/qwen3-235b-a22b-thinking-2507",
+    "z-ai/glm-4.6"
+   ],
+   "evidence_values": {
+    "deepseek/deepseek-v3.1-terminus": 0.701923,
+    "google/gemini-2.5-flash": 0.628846,
+    "google/gemini-2.5-pro": 0.811538,
+    "z-ai/glm-4.6": 0.646154,
+    "openai/gpt-5": 0.863462,
+    "moonshotai/kimi-k2-0905": 0.705769,
+    "qwen/qwen3-235b-a22b-2507": 0.667308,
+    "qwen/qwen3-235b-a22b-thinking-2507": 0.8
+   },
+   "heldout_queries": 535,
+   "leakage": {
+    "removed_for_leakage": 0,
+    "remaining_overlap_with_evidence": {
+     "strict": 0,
+     "loose": 0
+    }
+   },
+   "classifier_task_types": {
+    "math": 353,
+    "creative": 75,
+    "qa": 66,
+    "analysis": 34,
+    "coding": 4,
+    "reasoning": 3
+   },
+   "filter_stage": {
+    "queries_by_number_of_candidates_passing": {
+     "0": 534,
+     "8": 1
+    },
+    "exclusion_codes": {
+     "developer_only_model": 4272
+    }
+   },
+   "share_of_heldout_queries_where_this_evidence_applies": 0.0075,
+   "baselines": {
+    "R0_random_expected": {
+     "mean_success": 0.6871,
+     "ci95": [
+      0.6577,
+      0.7166
+     ],
+     "mean_regret_to_per_query_oracle": 0.2269,
+     "note": "exact expectation of a uniform random choice"
+    },
+    "R1_strongest_on_evidence": {
+     "answered": 535,
+     "mean_success": 0.8654,
+     "ci95": [
+      0.8355,
+      0.8953
+     ],
+     "mean_regret_to_per_query_oracle": 0.0486,
+     "most_chosen": {
+      "openai/gpt-5": 535
+     },
+     "note": "highest evidence value; uses the same information as ER-PCR"
+    },
+    "R2_cheapest_current_list_price": {
+     "answered": 535,
+     "mean_success": 0.6168,
+     "ci95": [
+      0.5776,
+      0.6579
+     ],
+     "mean_regret_to_per_query_oracle": 0.2972,
+     "most_chosen": {
+      "qwen/qwen3-235b-a22b-2507": 535
+     }
+    },
+    "R3_static_first_by_id": {
+     "answered": 535,
+     "mean_success": 0.6449,
+     "ci95": [
+      0.6037,
+      0.6841
+     ],
+     "mean_regret_to_per_query_oracle": 0.2692,
+     "most_chosen": {
+      "deepseek/deepseek-v3.1-terminus": 535
+     }
+    },
+    "per_query_oracle": {
+     "mean_success": 0.914,
+     "note": "uses each held-out answer's own result; not achievable"
+    },
+    "best_single_model_in_hindsight": {
+     "model": "openai/gpt-5",
+     "mean_success": 0.8654
+    }
+   },
+   "er_pcr": {
+    "default": {
+     "answered": 535,
+     "mean_success": 0.6262,
+     "ci95": [
+      0.585,
+      0.6692
+     ],
+     "mean_regret_to_per_query_oracle": 0.2879,
+     "most_chosen": {
+      "qwen/qwen3-235b-a22b-2507": 524,
+      "openai/gpt-5": 11
+     },
+     "decision_status": {
+      "indistinguishable": 504,
+      "insufficient_evidence": 29,
+      "recommended": 2
+     },
+     "rankable_cells_by_objective": {
+      "quality": 2150,
+      "cost": 4280,
+      "preference_alignment": 4280
+     },
+     "evidence_cells_total": 25680,
+     "quality_evidence_status": {
+      "stale": 2150,
+      "unknown": 2130
+     },
+     "mean_ranking_evidence_coverage_of_choice": 0.9845,
+     "mean_current_list_price_estimate_usd": 0.000699,
+     "weight_margin": {
+      "defined_for": 535,
+      "min": 0.0,
+      "median": 0.0
+     }
+    },
+    "quality_first": {
+     "answered": 535,
+     "mean_success": 0.8131,
+     "ci95": [
+      0.7813,
+      0.8467
+     ],
+     "mean_regret_to_per_query_oracle": 0.1009,
+     "most_chosen": {
+      "openai/gpt-5": 357,
+      "qwen/qwen3-235b-a22b-2507": 178
+     },
+     "decision_status": {
+      "insufficient_evidence": 531,
+      "recommended": 4
+     },
+     "rankable_cells_by_objective": {
+      "quality": 2150,
+      "cost": 4280,
+      "preference_alignment": 4280
+     },
+     "evidence_cells_total": 25680,
+     "quality_evidence_status": {
+      "stale": 2150,
+      "unknown": 2130
+     },
+     "mean_ranking_evidence_coverage_of_choice": 0.8503,
+     "mean_current_list_price_estimate_usd": 0.004785,
+     "weight_margin": {
+      "defined_for": 535,
+      "min": 0.0,
+      "median": 0.45
+     }
+    },
+    "cost_first": {
+     "answered": 535,
+     "mean_success": 0.6168,
+     "ci95": [
+      0.5738,
+      0.6579
+     ],
+     "mean_regret_to_per_query_oracle": 0.2972,
+     "most_chosen": {
+      "qwen/qwen3-235b-a22b-2507": 535
+     },
+     "decision_status": {
+      "recommended": 535
+     },
+     "rankable_cells_by_objective": {
+      "quality": 2150,
+      "cost": 4280,
+      "preference_alignment": 4280
+     },
+     "evidence_cells_total": 25680,
+     "quality_evidence_status": {
+      "stale": 2150,
+      "unknown": 2130
+     },
+     "mean_ranking_evidence_coverage_of_choice": 1.0,
+     "mean_current_list_price_estimate_usd": 0.00056,
+     "weight_margin": {
+      "defined_for": 535,
+      "min": 0.45,
+      "median": 0.45
+     }
+    },
+    "quality_and_cost": {
+     "answered": 535,
+     "mean_success": 0.6168,
+     "ci95": [
+      0.5776,
+      0.6579
+     ],
+     "mean_regret_to_per_query_oracle": 0.2972,
+     "most_chosen": {
+      "qwen/qwen3-235b-a22b-2507": 531,
+      "deepseek/deepseek-v3.1-terminus": 4
+     },
+     "decision_status": {
+      "insufficient_evidence": 531,
+      "qualified": 4
+     },
+     "rankable_cells_by_objective": {
+      "quality": 2150,
+      "cost": 4280,
+      "preference_alignment": 4280
+     },
+     "evidence_cells_total": 25680,
+     "quality_evidence_status": {
+      "stale": 2150,
+      "unknown": 2130
+     },
+     "mean_ranking_evidence_coverage_of_choice": 0.9246,
+     "mean_current_list_price_estimate_usd": 0.000562,
+     "weight_margin": {
+      "defined_for": 535,
+      "min": 0.01,
+      "median": 0.1487
+     }
+    },
+    "all_objectives": {
+     "answered": 535,
+     "mean_success": 0.6168,
+     "ci95": [
+      0.5757,
+      0.6579
+     ],
+     "mean_regret_to_per_query_oracle": 0.2972,
+     "most_chosen": {
+      "qwen/qwen3-235b-a22b-2507": 535
+     },
+     "decision_status": {
+      "insufficient_evidence": 535
+     },
+     "rankable_cells_by_objective": {
+      "quality": 2150,
+      "cost": 4280,
+      "preference_alignment": 4280
+     },
+     "evidence_cells_total": 25680,
+     "quality_evidence_status": {
+      "stale": 2150,
+      "unknown": 2130
+     },
+     "mean_ranking_evidence_coverage_of_choice": 0.698,
+     "mean_current_list_price_estimate_usd": 0.00056,
+     "weight_margin": {
+      "defined_for": 535,
+      "min": 0.1084,
+      "median": 0.15
+     }
+    }
+   },
+   "on_queries_classified_as_scope": {
+    "queries": 4,
+    "default": {
+     "answered": 4,
+     "mean_success": 0.75,
+     "ci95": [
+      0.25,
+      1.0
+     ]
+    },
+    "quality_first": {
+     "answered": 4,
+     "mean_success": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "cost_first": {
+     "answered": 4,
+     "mean_success": 0.75,
+     "ci95": [
+      0.25,
+      1.0
+     ]
+    },
+    "quality_and_cost": {
+     "answered": 4,
+     "mean_success": 0.75,
+     "ci95": [
+      0.25,
+      1.0
+     ]
+    },
+    "all_objectives": {
+     "answered": 4,
+     "mean_success": 0.75,
+     "ci95": [
+      0.25,
+      1.0
+     ]
+    },
+    "R1_strongest_on_evidence": {
+     "mean_success": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "R2_cheapest_current_list_price": {
+     "mean_success": 0.75,
+     "ci95": [
+      0.25,
+      1.0
+     ]
+    },
+    "R3_static_first_by_id": {
+     "mean_success": 0.75,
+     "ci95": [
+      0.25,
+      1.0
+     ]
+    },
+    "R0_random_expected": {
+     "mean_success": 0.7812
+    }
+   },
+   "ranking_agreement": {
+    "evidence_vs_heldout_same_benchmark": {
+     "tau_b": 0.909,
+     "models": 8,
+     "pairs": 28
+    },
+    "transfer_arenahard_coding": {
+     "tau_b": 0.786,
+     "models": 8,
+     "pairs": 28,
+     "queries": 253,
+     "note": "different benchmark; answers are judged by a model"
+    },
+    "transfer_swe-bench": {
+     "tau_b": 0.071,
+     "models": 8,
+     "pairs": 28,
+     "queries": 500,
+     "note": "different benchmark; multi-step repository repair"
+    }
+   },
+   "properties": {
+    "request_task_type": "coding",
+    "preference_responsiveness": {
+     "default": {
+      "selected": "qwen/qwen3-235b-a22b-2507",
+      "status": "indistinguishable",
+      "weight_margin": 0.0
+     },
+     "quality_first": {
+      "selected": "openai/gpt-5",
+      "status": "recommended",
+      "weight_margin": 0.45
+     },
+     "cost_first": {
+      "selected": "qwen/qwen3-235b-a22b-2507",
+      "status": "recommended",
+      "weight_margin": 0.45
+     },
+     "quality_and_cost": {
+      "selected": "deepseek/deepseek-v3.1-terminus",
+      "status": "qualified",
+      "weight_margin": 0.0247
+     },
+     "all_objectives": {
+      "selected": "qwen/qwen3-235b-a22b-2507",
+      "status": "insufficient_evidence",
+      "weight_margin": 0.15
+     }
+    },
+    "same_evidence_while_fresh": {
+     "default": {
+      "selected": "qwen/qwen3-235b-a22b-2507"
+     },
+     "quality_first": {
+      "selected": "openai/gpt-5"
+     },
+     "cost_first": {
+      "selected": "qwen/qwen3-235b-a22b-2507"
+     },
+     "quality_and_cost": {
+      "selected": "deepseek/deepseek-v3.1-terminus"
+     },
+     "all_objectives": {
+      "selected": "qwen/qwen3-235b-a22b-2507"
+     }
+    },
+    "without_benchmark_evidence": {
+     "default": {
+      "selected": "qwen/qwen3-235b-a22b-2507",
+      "status": "indistinguishable"
+     },
+     "quality_first": {
+      "selected": "qwen/qwen3-235b-a22b-2507",
+      "status": "insufficient_evidence"
+     },
+     "cost_first": {
+      "selected": "qwen/qwen3-235b-a22b-2507",
+      "status": "recommended"
+     },
+     "quality_and_cost": {
+      "selected": "qwen/qwen3-235b-a22b-2507",
+      "status": "insufficient_evidence"
+     },
+     "all_objectives": {
+      "selected": "qwen/qwen3-235b-a22b-2507",
+      "status": "insufficient_evidence"
+     }
+    },
+    "hard_constraints": {
+     "request": "I am building an app. Write a Python function that parses a CSV file",
+     "request_task_type": "coding",
+     "unconstrained_choice": {
+      "default": "qwen/qwen3-235b-a22b-2507",
+      "quality_first": "openai/gpt-5",
+      "cost_first": "qwen/qwen3-235b-a22b-2507",
+      "quality_and_cost": "deepseek/deepseek-v3.1-terminus",
+      "all_objectives": "qwen/qwen3-235b-a22b-2507"
+     },
+     "checks": 20,
+     "satisfied": 20,
+     "detail": [
+      {
+       "constraint": "exclude the usual choice",
+       "profile": "default",
+       "selected": "qwen/qwen3-235b-a22b-2507",
+       "excluded": 1,
+       "satisfied": true
+      },
+      {
+       "constraint": "exclude the usual choice",
+       "profile": "quality_first",
+       "selected": "google/gemini-2.5-pro",
+       "excluded": 1,
+       "satisfied": true
+      },
+      {
+       "constraint": "exclude the usual choice",
+       "profile": "cost_first",
+       "selected": "qwen/qwen3-235b-a22b-2507",
+       "excluded": 1,
+       "satisfied": true
+      },
+      {
+       "constraint": "exclude the usual choice",
+       "profile": "quality_and_cost",
+       "selected": "deepseek/deepseek-v3.1-terminus",
+       "excluded": 1,
+       "satisfied": true
+      },
+      {
+       "constraint": "exclude the usual choice",
+       "profile": "all_objectives",
+       "selected": "qwen/qwen3-235b-a22b-2507",
+       "excluded": 1,
+       "satisfied": true
+      },
+      {
+       "constraint": "input price at most $0.50 per million",
+       "profile": "default",
+       "selected": "qwen/qwen3-235b-a22b-2507",
+       "excluded": 3,
+       "satisfied": true
+      },
+      {
+       "constraint": "input price at most $0.50 per million",
+       "profile": "quality_first",
+       "selected": "qwen/qwen3-235b-a22b-thinking-2507",
+       "excluded": 3,
+       "satisfied": true
+      },
+      {
+       "constraint": "input price at most $0.50 per million",
+       "profile": "cost_first",
+       "selected": "qwen/qwen3-235b-a22b-2507",
+       "excluded": 3,
+       "satisfied": true
+      },
+      {
+       "constraint": "input price at most $0.50 per million",
+       "profile": "quality_and_cost",
+       "selected": "deepseek/deepseek-v3.1-terminus",
+       "excluded": 3,
+       "satisfied": true
+      },
+      {
+       "constraint": "input price at most $0.50 per million",
+       "profile": "all_objectives",
+       "selected": "qwen/qwen3-235b-a22b-2507",
+       "excluded": 3,
+       "satisfied": true
+      },
+      {
+       "constraint": "response within 1 second (no latency evidence exists)",
+       "profile": "default",
+       "selected": null,
+       "excluded": 8,
+       "satisfied": true
+      },
+      {
+       "constraint": "response within 1 second (no latency evidence exists)",
+       "profile": "quality_first",
+       "selected": null,
+       "excluded": 8,
+       "satisfied": true
+      },
+      {
+       "constraint": "response within 1 second (no latency evidence exists)",
+       "profile": "cost_first",
+       "selected": null,
+       "excluded": 8,
+       "satisfied": true
+      },
+      {
+       "constraint": "response within 1 second (no latency evidence exists)",
+       "profile": "quality_and_cost",
+       "selected": null,
+       "excluded": 8,
+       "satisfied": true
+      },
+      {
+       "constraint": "response within 1 second (no latency evidence exists)",
+       "profile": "all_objectives",
+       "selected": null,
+       "excluded": 8,
+       "satisfied": true
+      },
+      {
+       "constraint": "strict privacy (no privacy evidence exists)",
+       "profile": "default",
+       "selected": null,
+       "excluded": 8,
+       "satisfied": true
+      },
+      {
+       "constraint": "strict privacy (no privacy evidence exists)",
+       "profile": "quality_first",
+       "selected": null,
+       "excluded": 8,
+       "satisfied": true
+      },
+      {
+       "constraint": "strict privacy (no privacy evidence exists)",
+       "profile": "cost_first",
+       "selected": null,
+       "excluded": 8,
+       "satisfied": true
+      },
+      {
+       "constraint": "strict privacy (no privacy evidence exists)",
+       "profile": "quality_and_cost",
+       "selected": null,
+       "excluded": 8,
+       "satisfied": true
+      },
+      {
+       "constraint": "strict privacy (no privacy evidence exists)",
+       "profile": "all_objectives",
+       "selected": null,
+       "excluded": 8,
+       "satisfied": true
+      }
+     ]
+    },
+    "noisy_evidence": {
+     "method": "200 bootstrap resamples of the evidence questions",
+     "same_choice_share": {
+      "default": 1.0,
+      "quality_first": 1.0,
+      "cost_first": 1.0,
+      "quality_and_cost": 0.605,
+      "all_objectives": 1.0
+     },
+     "choices": {
+      "default": {
+       "qwen/qwen3-235b-a22b-2507": 200
+      },
+      "quality_first": {
+       "openai/gpt-5": 200
+      },
+      "cost_first": {
+       "qwen/qwen3-235b-a22b-2507": 200
+      },
+      "quality_and_cost": {
+       "deepseek/deepseek-v3.1-terminus": 121,
+       "qwen/qwen3-235b-a22b-2507": 78,
+       "qwen/qwen3-235b-a22b-thinking-2507": 1
+      },
+      "all_objectives": {
+       "qwen/qwen3-235b-a22b-2507": 200
+      }
+     }
+    },
+    "missing_evidence": {
+     "leave_one_record_out_same_choice": {
+      "default": "8/8",
+      "quality_first": "7/8",
+      "cost_first": "8/8",
+      "quality_and_cost": "7/8",
+      "all_objectives": "8/8"
+     },
+     "random_drop_same_choice": {
+      "default": {
+       "0.25": 1.0,
+       "0.5": 1.0
+      },
+      "quality_first": {
+       "0.25": 0.765,
+       "0.5": 0.495
+      },
+      "cost_first": {
+       "0.25": 1.0,
+       "0.5": 1.0
+      },
+      "quality_and_cost": {
+       "0.25": 0.785,
+       "0.5": 0.52
+      },
+      "all_objectives": {
+       "0.25": 1.0,
+       "0.5": 1.0
+      }
+     }
+    },
+    "deterministic": true,
+    "runtime_ms": {
+     "candidates": 8,
+     "median": 0.51,
+     "p95": 0.89,
+     "note": "this machine; filter, score and select"
+    }
+   },
+   "E8_pareto": {
+    "frontier": [
+     "deepseek/deepseek-v3.1-terminus",
+     "moonshotai/kimi-k2-0905",
+     "openai/gpt-5",
+     "qwen/qwen3-235b-a22b-2507",
+     "qwen/qwen3-235b-a22b-thinking-2507"
+    ],
+    "size": 5,
+    "candidates": 8,
+    "best_heldout_model_on_frontier": true,
+    "note": "a set, not a choice; reported as a set"
+   }
+  },
+  "math": {
+   "source": {
+    "benchmark": "livemathbench",
+    "config": "bench-release",
+    "dataset": "llmrouterbench"
+   },
+   "candidates": [
+    "deepseek/deepseek-v3.1-terminus",
+    "google/gemini-2.5-flash",
+    "google/gemini-2.5-pro",
+    "moonshotai/kimi-k2-0905",
+    "openai/gpt-5",
+    "qwen/qwen3-235b-a22b-2507"
+   ],
+   "evidence_values": {
+    "deepseek/deepseek-v3.1-terminus": 0.75,
+    "google/gemini-2.5-flash": 0.736111,
+    "google/gemini-2.5-pro": 0.527778,
+    "openai/gpt-5": 0.819444,
+    "moonshotai/kimi-k2-0905": 0.736111,
+    "qwen/qwen3-235b-a22b-2507": 0.763889
+   },
+   "heldout_queries": 48,
+   "leakage": {
+    "removed_for_leakage": 1,
+    "remaining_overlap_with_evidence": {
+     "strict": 0,
+     "loose": 0
+    }
+   },
+   "classifier_task_types": {
+    "math": 23,
+    "qa": 20,
+    "coding": 4,
+    "analysis": 1
+   },
+   "filter_stage": {
+    "queries_by_number_of_candidates_passing": {
+     "0": 48
+    },
+    "exclusion_codes": {
+     "developer_only_model": 288
+    }
+   },
+   "share_of_heldout_queries_where_this_evidence_applies": 0.4792,
+   "baselines": {
+    "R0_random_expected": {
+     "mean_success": 0.6979,
+     "ci95": [
+      0.5938,
+      0.7986
+     ],
+     "mean_regret_to_per_query_oracle": 0.1354,
+     "note": "exact expectation of a uniform random choice"
+    },
+    "R1_strongest_on_evidence": {
+     "answered": 48,
+     "mean_success": 0.75,
+     "ci95": [
+      0.625,
+      0.8542
+     ],
+     "mean_regret_to_per_query_oracle": 0.0833,
+     "most_chosen": {
+      "openai/gpt-5": 48
+     },
+     "note": "highest evidence value; uses the same information as ER-PCR"
+    },
+    "R2_cheapest_current_list_price": {
+     "answered": 48,
+     "mean_success": 0.7708,
+     "ci95": [
+      0.6458,
+      0.875
+     ],
+     "mean_regret_to_per_query_oracle": 0.0625,
+     "most_chosen": {
+      "qwen/qwen3-235b-a22b-2507": 48
+     }
+    },
+    "R3_static_first_by_id": {
+     "answered": 48,
+     "mean_success": 0.7292,
+     "ci95": [
+      0.5833,
+      0.8542
+     ],
+     "mean_regret_to_per_query_oracle": 0.1042,
+     "most_chosen": {
+      "deepseek/deepseek-v3.1-terminus": 48
+     }
+    },
+    "per_query_oracle": {
+     "mean_success": 0.8333,
+     "note": "uses each held-out answer's own result; not achievable"
+    },
+    "best_single_model_in_hindsight": {
+     "model": "qwen/qwen3-235b-a22b-2507",
+     "mean_success": 0.7708
+    }
+   },
+   "er_pcr": {
+    "default": {
+     "answered": 48,
+     "mean_success": 0.7708,
+     "ci95": [
+      0.6458,
+      0.875
+     ],
+     "mean_regret_to_per_query_oracle": 0.0625,
+     "most_chosen": {
+      "qwen/qwen3-235b-a22b-2507": 48
+     },
+     "decision_status": {
+      "indistinguishable": 48
+     },
+     "rankable_cells_by_objective": {
+      "quality": 162,
+      "cost": 288,
+      "preference_alignment": 288
+     },
+     "evidence_cells_total": 1728,
+     "quality_evidence_status": {
+      "stale": 162,
+      "unknown": 126
+     },
+     "mean_ranking_evidence_coverage_of_choice": 1.0,
+     "mean_current_list_price_estimate_usd": 0.000376,
+     "weight_margin": {
+      "defined_for": 48,
+      "min": 0.0,
+      "median": 0.0
+     }
+    },
+    "quality_first": {
+     "answered": 48,
+     "mean_success": 0.7708,
+     "ci95": [
+      0.6458,
+      0.875
+     ],
+     "mean_regret_to_per_query_oracle": 0.0625,
+     "most_chosen": {
+      "openai/gpt-5": 27,
+      "qwen/qwen3-235b-a22b-2507": 21
+     },
+     "decision_status": {
+      "recommended": 27,
+      "insufficient_evidence": 21
+     },
+     "rankable_cells_by_objective": {
+      "quality": 162,
+      "cost": 288,
+      "preference_alignment": 288
+     },
+     "evidence_cells_total": 1728,
+     "quality_evidence_status": {
+      "stale": 162,
+      "unknown": 126
+     },
+     "mean_ranking_evidence_coverage_of_choice": 0.8031,
+     "mean_current_list_price_estimate_usd": 0.003538,
+     "weight_margin": {
+      "defined_for": 48,
+      "min": 0.0,
+      "median": 0.45
+     }
+    },
+    "cost_first": {
+     "answered": 48,
+     "mean_success": 0.7708,
+     "ci95": [
+      0.6458,
+      0.875
+     ],
+     "mean_regret_to_per_query_oracle": 0.0625,
+     "most_chosen": {
+      "qwen/qwen3-235b-a22b-2507": 48
+     },
+     "decision_status": {
+      "recommended": 48
+     },
+     "rankable_cells_by_objective": {
+      "quality": 162,
+      "cost": 288,
+      "preference_alignment": 288
+     },
+     "evidence_cells_total": 1728,
+     "quality_evidence_status": {
+      "stale": 162,
+      "unknown": 126
+     },
+     "mean_ranking_evidence_coverage_of_choice": 1.0,
+     "mean_current_list_price_estimate_usd": 0.000376,
+     "weight_margin": {
+      "defined_for": 48,
+      "min": 0.45,
+      "median": 0.45
+     }
+    },
+    "quality_and_cost": {
+     "answered": 48,
+     "mean_success": 0.75,
+     "ci95": [
+      0.625,
+      0.8542
+     ],
+     "mean_regret_to_per_query_oracle": 0.0833,
+     "most_chosen": {
+      "qwen/qwen3-235b-a22b-2507": 44,
+      "deepseek/deepseek-v3.1-terminus": 4
+     },
+     "decision_status": {
+      "recommended": 23,
+      "insufficient_evidence": 21,
+      "qualified": 4
+     },
+     "rankable_cells_by_objective": {
+      "quality": 162,
+      "cost": 288,
+      "preference_alignment": 288
+     },
+     "evidence_cells_total": 1728,
+     "quality_evidence_status": {
+      "stale": 162,
+      "unknown": 126
+     },
+     "mean_ranking_evidence_coverage_of_choice": 0.9016,
+     "mean_current_list_price_estimate_usd": 0.00039,
+     "weight_margin": {
+      "defined_for": 48,
+      "min": 0.0354,
+      "median": 0.1491
+     }
+    },
+    "all_objectives": {
+     "answered": 48,
+     "mean_success": 0.7708,
+     "ci95": [
+      0.6458,
+      0.875
+     ],
+     "mean_regret_to_per_query_oracle": 0.0625,
+     "most_chosen": {
+      "qwen/qwen3-235b-a22b-2507": 48
+     },
+     "decision_status": {
+      "insufficient_evidence": 48
+     },
+     "rankable_cells_by_objective": {
+      "quality": 162,
+      "cost": 288,
+      "preference_alignment": 288
+     },
+     "evidence_cells_total": 1728,
+     "quality_evidence_status": {
+      "stale": 162,
+      "unknown": 126
+     },
+     "mean_ranking_evidence_coverage_of_choice": 0.7,
+     "mean_current_list_price_estimate_usd": 0.000376,
+     "weight_margin": {
+      "defined_for": 48,
+      "min": 0.15,
+      "median": 0.15
+     }
+    }
+   },
+   "on_queries_classified_as_scope": {
+    "queries": 23,
+    "default": {
+     "answered": 23,
+     "mean_success": 0.7826,
+     "ci95": [
+      0.6087,
+      0.913
+     ]
+    },
+    "quality_first": {
+     "answered": 23,
+     "mean_success": 0.7826,
+     "ci95": [
+      0.6087,
+      0.913
+     ]
+    },
+    "cost_first": {
+     "answered": 23,
+     "mean_success": 0.7826,
+     "ci95": [
+      0.6087,
+      0.913
+     ]
+    },
+    "quality_and_cost": {
+     "answered": 23,
+     "mean_success": 0.7826,
+     "ci95": [
+      0.6087,
+      0.913
+     ]
+    },
+    "all_objectives": {
+     "answered": 23,
+     "mean_success": 0.7826,
+     "ci95": [
+      0.6087,
+      0.913
+     ]
+    },
+    "R1_strongest_on_evidence": {
+     "mean_success": 0.7826,
+     "ci95": [
+      0.6087,
+      0.913
+     ]
+    },
+    "R2_cheapest_current_list_price": {
+     "mean_success": 0.7826,
+     "ci95": [
+      0.6087,
+      0.913
+     ]
+    },
+    "R3_static_first_by_id": {
+     "mean_success": 0.7826,
+     "ci95": [
+      0.6087,
+      0.9565
+     ]
+    },
+    "R0_random_expected": {
+     "mean_success": 0.7101
+    }
+   },
+   "ranking_agreement": {
+    "evidence_vs_heldout_same_benchmark": {
+     "tau_b": 0.643,
+     "models": 6,
+     "pairs": 15
+    },
+    "transfer_aime": {
+     "tau_b": 0.138,
+     "models": 6,
+     "pairs": 15,
+     "queries": 60,
+     "note": "different maths benchmark with few questions"
+    },
+    "transfer_arenahard_math": {
+     "tau_b": -0.138,
+     "models": 6,
+     "pairs": 15,
+     "queries": 247,
+     "note": "different benchmark; answers are judged by a model"
+    }
+   },
+   "properties": {
+    "request_task_type": "math",
+    "preference_responsiveness": {
+     "default": {
+      "selected": "qwen/qwen3-235b-a22b-2507",
+      "status": "indistinguishable",
+      "weight_margin": 0.0
+     },
+     "quality_first": {
+      "selected": "openai/gpt-5",
+      "status": "recommended",
+      "weight_margin": 0.45
+     },
+     "cost_first": {
+      "selected": "qwen/qwen3-235b-a22b-2507",
+      "status": "recommended",
+      "weight_margin": 0.45
+     },
+     "quality_and_cost": {
+      "selected": "qwen/qwen3-235b-a22b-2507",
+      "status": "recommended",
+      "weight_margin": 0.149
+     },
+     "all_objectives": {
+      "selected": "qwen/qwen3-235b-a22b-2507",
+      "status": "insufficient_evidence",
+      "weight_margin": 0.15
+     }
+    },
+    "same_evidence_while_fresh": {
+     "default": {
+      "selected": "qwen/qwen3-235b-a22b-2507"
+     },
+     "quality_first": {
+      "selected": "openai/gpt-5"
+     },
+     "cost_first": {
+      "selected": "qwen/qwen3-235b-a22b-2507"
+     },
+     "quality_and_cost": {
+      "selected": "qwen/qwen3-235b-a22b-2507"
+     },
+     "all_objectives": {
+      "selected": "qwen/qwen3-235b-a22b-2507"
+     }
+    },
+    "without_benchmark_evidence": {
+     "default": {
+      "selected": "qwen/qwen3-235b-a22b-2507",
+      "status": "indistinguishable"
+     },
+     "quality_first": {
+      "selected": "qwen/qwen3-235b-a22b-2507",
+      "status": "insufficient_evidence"
+     },
+     "cost_first": {
+      "selected": "qwen/qwen3-235b-a22b-2507",
+      "status": "recommended"
+     },
+     "quality_and_cost": {
+      "selected": "qwen/qwen3-235b-a22b-2507",
+      "status": "insufficient_evidence"
+     },
+     "all_objectives": {
+      "selected": "qwen/qwen3-235b-a22b-2507",
+      "status": "insufficient_evidence"
+     }
+    },
+    "hard_constraints": {
+     "request": "I am building an app. Solve the equation 3x + 5 = 20 for x",
+     "request_task_type": "math",
+     "unconstrained_choice": {
+      "default": "qwen/qwen3-235b-a22b-2507",
+      "quality_first": "openai/gpt-5",
+      "cost_first": "qwen/qwen3-235b-a22b-2507",
+      "quality_and_cost": "qwen/qwen3-235b-a22b-2507",
+      "all_objectives": "qwen/qwen3-235b-a22b-2507"
+     },
+     "checks": 20,
+     "satisfied": 20,
+     "detail": [
+      {
+       "constraint": "exclude the usual choice",
+       "profile": "default",
+       "selected": "qwen/qwen3-235b-a22b-2507",
+       "excluded": 1,
+       "satisfied": true
+      },
+      {
+       "constraint": "exclude the usual choice",
+       "profile": "quality_first",
+       "selected": "qwen/qwen3-235b-a22b-2507",
+       "excluded": 1,
+       "satisfied": true
+      },
+      {
+       "constraint": "exclude the usual choice",
+       "profile": "cost_first",
+       "selected": "qwen/qwen3-235b-a22b-2507",
+       "excluded": 1,
+       "satisfied": true
+      },
+      {
+       "constraint": "exclude the usual choice",
+       "profile": "quality_and_cost",
+       "selected": "qwen/qwen3-235b-a22b-2507",
+       "excluded": 1,
+       "satisfied": true
+      },
+      {
+       "constraint": "exclude the usual choice",
+       "profile": "all_objectives",
+       "selected": "qwen/qwen3-235b-a22b-2507",
+       "excluded": 1,
+       "satisfied": true
+      },
+      {
+       "constraint": "input price at most $0.50 per million",
+       "profile": "default",
+       "selected": "qwen/qwen3-235b-a22b-2507",
+       "excluded": 3,
+       "satisfied": true
+      },
+      {
+       "constraint": "input price at most $0.50 per million",
+       "profile": "quality_first",
+       "selected": "qwen/qwen3-235b-a22b-2507",
+       "excluded": 3,
+       "satisfied": true
+      },
+      {
+       "constraint": "input price at most $0.50 per million",
+       "profile": "cost_first",
+       "selected": "qwen/qwen3-235b-a22b-2507",
+       "excluded": 3,
+       "satisfied": true
+      },
+      {
+       "constraint": "input price at most $0.50 per million",
+       "profile": "quality_and_cost",
+       "selected": "qwen/qwen3-235b-a22b-2507",
+       "excluded": 3,
+       "satisfied": true
+      },
+      {
+       "constraint": "input price at most $0.50 per million",
+       "profile": "all_objectives",
+       "selected": "qwen/qwen3-235b-a22b-2507",
+       "excluded": 3,
+       "satisfied": true
+      },
+      {
+       "constraint": "response within 1 second (no latency evidence exists)",
+       "profile": "default",
+       "selected": null,
+       "excluded": 6,
+       "satisfied": true
+      },
+      {
+       "constraint": "response within 1 second (no latency evidence exists)",
+       "profile": "quality_first",
+       "selected": null,
+       "excluded": 6,
+       "satisfied": true
+      },
+      {
+       "constraint": "response within 1 second (no latency evidence exists)",
+       "profile": "cost_first",
+       "selected": null,
+       "excluded": 6,
+       "satisfied": true
+      },
+      {
+       "constraint": "response within 1 second (no latency evidence exists)",
+       "profile": "quality_and_cost",
+       "selected": null,
+       "excluded": 6,
+       "satisfied": true
+      },
+      {
+       "constraint": "response within 1 second (no latency evidence exists)",
+       "profile": "all_objectives",
+       "selected": null,
+       "excluded": 6,
+       "satisfied": true
+      },
+      {
+       "constraint": "strict privacy (no privacy evidence exists)",
+       "profile": "default",
+       "selected": null,
+       "excluded": 6,
+       "satisfied": true
+      },
+      {
+       "constraint": "strict privacy (no privacy evidence exists)",
+       "profile": "quality_first",
+       "selected": null,
+       "excluded": 6,
+       "satisfied": true
+      },
+      {
+       "constraint": "strict privacy (no privacy evidence exists)",
+       "profile": "cost_first",
+       "selected": null,
+       "excluded": 6,
+       "satisfied": true
+      },
+      {
+       "constraint": "strict privacy (no privacy evidence exists)",
+       "profile": "quality_and_cost",
+       "selected": null,
+       "excluded": 6,
+       "satisfied": true
+      },
+      {
+       "constraint": "strict privacy (no privacy evidence exists)",
+       "profile": "all_objectives",
+       "selected": null,
+       "excluded": 6,
+       "satisfied": true
+      }
+     ]
+    },
+    "noisy_evidence": {
+     "method": "200 bootstrap resamples of the evidence questions",
+     "same_choice_share": {
+      "default": 1.0,
+      "quality_first": 0.905,
+      "cost_first": 1.0,
+      "quality_and_cost": 0.835,
+      "all_objectives": 1.0
+     },
+     "choices": {
+      "default": {
+       "qwen/qwen3-235b-a22b-2507": 200
+      },
+      "quality_first": {
+       "openai/gpt-5": 181,
+       "deepseek/deepseek-v3.1-terminus": 12,
+       "qwen/qwen3-235b-a22b-2507": 5,
+       "google/gemini-2.5-flash": 2
+      },
+      "cost_first": {
+       "qwen/qwen3-235b-a22b-2507": 200
+      },
+      "quality_and_cost": {
+       "qwen/qwen3-235b-a22b-2507": 167,
+       "deepseek/deepseek-v3.1-terminus": 33
+      },
+      "all_objectives": {
+       "qwen/qwen3-235b-a22b-2507": 200
+      }
+     }
+    },
+    "missing_evidence": {
+     "leave_one_record_out_same_choice": {
+      "default": "6/6",
+      "quality_first": "5/6",
+      "cost_first": "6/6",
+      "quality_and_cost": "5/6",
+      "all_objectives": "6/6"
+     },
+     "random_drop_same_choice": {
+      "default": {
+       "0.25": 1.0,
+       "0.5": 1.0
+      },
+      "quality_first": {
+       "0.25": 0.71,
+       "0.5": 0.55
+      },
+      "cost_first": {
+       "0.25": 1.0,
+       "0.5": 1.0
+      },
+      "quality_and_cost": {
+       "0.25": 0.7,
+       "0.5": 0.505
+      },
+      "all_objectives": {
+       "0.25": 1.0,
+       "0.5": 1.0
+      }
+     }
+    },
+    "deterministic": true,
+    "runtime_ms": {
+     "candidates": 6,
+     "median": 0.37,
+     "p95": 0.73,
+     "note": "this machine; filter, score and select"
+    }
+   },
+   "E8_pareto": {
+    "frontier": [
+     "openai/gpt-5",
+     "qwen/qwen3-235b-a22b-2507"
+    ],
+    "size": 2,
+    "candidates": 6,
+    "best_heldout_model_on_frontier": true,
+    "note": "a set, not a choice; reported as a set"
+   }
+  }
+ }
+}

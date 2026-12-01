@@ -132,6 +132,21 @@ def observed_stats(model_ids: List[str], window_days: int = 30) -> Dict[str, Obs
                                          latency_p50_seconds=(float(r["p50_ms"]) / 1000.0 if r["p50_ms"] is not None else None), window_days=window_days) for r in rows}
 
 
+def observed_usage(model_ids: List[str], window_days: int = 30) -> Dict[str, Dict[str, Any]]:
+    """Token counts MEASURED on successful requests, per model: how many requests reported both counts, their medians and the latest one."""
+    if not model_ids or not table_available():
+        return {}
+    since = datetime.now(timezone.utc) - timedelta(days=window_days)
+    with _conn() as c:
+        rows = c.execute(
+            """SELECT model_id, COUNT(*) AS samples, percentile_cont(0.5) WITHIN GROUP (ORDER BY input_tokens) AS input_tokens,
+                      percentile_cont(0.5) WITHIN GROUP (ORDER BY output_tokens) AS output_tokens, max(created_at) AS last_at
+               FROM routing_execution_log WHERE model_id = ANY(%s) AND created_at >= %s AND outcome = 'success' AND input_tokens > 0 AND output_tokens > 0
+               GROUP BY model_id""", (list(model_ids), since)).fetchall()
+    return {r["model_id"]: {"samples": int(r["samples"]), "input_tokens": float(r["input_tokens"]), "output_tokens": float(r["output_tokens"]),
+                            "last_at": str(r["last_at"])[:10], "window_days": window_days} for r in rows}
+
+
 def history(user_id: str, limit: int = 50) -> List[Dict[str, Any]]:
     with _conn() as c:
         rows = c.execute("SELECT * FROM routing_decision_log WHERE user_id = %s ORDER BY created_at DESC LIMIT %s", (user_id, limit)).fetchall()

@@ -157,7 +157,7 @@ def _entry(model: ModelMetadata, origin: str, state: LiveState, evaluate: bool =
 def build_registry(include_live: bool = True, include_retired: bool = False) -> list[RegistryEntry]:
     if model_registry.approved_pool_enabled():
         # Approved ecosystem: the Model Pool lists exactly these entries. Live snapshots and retired generations are not mixed in.
-        return [_approved_entry(m) for m in model_registry.approved_models()]
+        return _with_metrics([_approved_entry(m) for m in model_registry.approved_models()])
     state = live_state()
     entries: list[RegistryEntry] = []
     known = set()
@@ -179,6 +179,32 @@ def build_registry(include_live: bool = True, include_retired: bool = False) -> 
         for key, snap in state.snapshots.items():
             if key not in known:
                 entries.append(_entry(snap, "live", state))
+    from app.services.model_intel import reference_prices
+    return _with_metrics(reference_prices.attach(entries))
+
+
+def _with_metrics(entries: list[RegistryEntry]) -> list[RegistryEntry]:
+    """Attach the one metric record: from the discovery view for catalogue models (all sources kept apart), otherwise as a product. A failure leaves it empty."""
+    from app.services import model_metrics
+    from app.services.model_intel import discovery_view, product_evidence
+    shared = model_metrics.inputs([e.model_id for e in entries])
+    catalogue: dict = {}
+    if any(e.catalog for e in entries):
+        try:
+            catalogue = {x["key"]: x for x in discovery_view.load()}
+        except discovery_view.Unavailable:
+            catalogue = {}
+    for e in entries:
+        found = catalogue.get((e.catalog or {}).get("canonical_key"))
+        e.metrics = found["metrics"] if found else model_metrics.for_product(e, **shared) if not e.catalog else model_metrics.for_api_model(discovery_view.entry_from_model(e), **shared)
+        if not e.catalog and not found and (e.model_id in product_evidence.EXPLICIT or e.model_id in product_evidence.DEVELOPER) and e.metrics:
+            if not catalogue:
+                try:
+                    catalogue = {x["key"]: x for x in discovery_view.load()}
+                except discovery_view.Unavailable:
+                    pass
+            listed = [x for k, x in catalogue.items() if product_evidence.in_family(e.model_id, k) and x.get("publication") in ("published", "unpublished")]
+            model_metrics.product_context(e.metrics["metrics"], listed)
     return entries
 
 

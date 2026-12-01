@@ -4,10 +4,14 @@ Python 3.9 compatibility: pydantic evaluates annotations at runtime, so these
 models use ``typing.Optional/List/Dict`` rather than ``X | None``.
 """
 from typing import Any, Dict, List, Optional
+from dataclasses import asdict
+
 from pydantic import BaseModel, Field
 
-ENGINE_VERSION = "2.0.0"
-SCORING_VERSION = "3.0.0"
+from app.services.routing_engine.policy import POLICY
+
+ENGINE_VERSION = "2.1.0"
+SCORING_VERSION = "3.1.0"
 
 
 # ── Query understanding ──────────────────────────────────────────────────────
@@ -255,6 +259,11 @@ class MetricEvidence(BaseModel):
     source: Optional[str] = None
     date: Optional[str] = None
     sample_size: Optional[int] = None
+    status: str = Field(default="unknown", description="measured | documented | estimated | unverified | unknown | stale | conflicting | invalid")
+    utility: Optional[float] = Field(default=None, description="Normalised utility (0-1, higher is better). Null unless the evidence is rankable; never filled in")
+    method: Optional[str] = None
+    url: Optional[str] = None
+    scope: Optional[str] = None
 
 
 class CandidateScore(BaseModel):
@@ -265,6 +274,7 @@ class CandidateScore(BaseModel):
     executable: bool
     eligible: bool = True
     utilities: Dict[str, Optional[float]] = {}
+    references: List[Dict[str, Any]] = Field(default_factory=list, description="Real published figures about this model that do not rank it, each with its source and the reason")
     contributions: Dict[str, float] = {}
     evidence: Dict[str, MetricEvidence] = {}
     missing_dimensions: List[str] = []
@@ -323,7 +333,8 @@ class ScoringConfig(BaseModel):
     uncertainty_penalty: float = 0.0     # no penalty exists: an unverified value is not ranked at all, an unknown one is not credited
     missing_policy: str = "credit_evidenced_only"
     near_tie_margin: float = 0.005      # DISPLAY ONLY: score gaps below this are reported as comparable; the order itself is always exact
-    safe_weight_shift: float = 0.10     # weight stability = share of this total-variation re-weighting the winner survives (exact, worst direction)
+    safe_weight_shift: float = 0.10
+    policy: Dict[str, Any] = Field(default_factory=lambda: asdict(POLICY), description="The exact policy configuration this decision used")     # weight stability = share of this total-variation re-weighting the winner survives (exact, worst direction)
 
 
 class Selection(BaseModel):

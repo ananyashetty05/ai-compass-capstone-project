@@ -93,6 +93,9 @@ class MultiObjectiveRouterTests(unittest.TestCase):
         score = decision.model_scores[0]
         for dimension, value in score.score_breakdown.items():
             with self.subTest(dimension=dimension):
+                if value is None:                    # no rankable evidence: stays unknown, never zero-filled
+                    self.assertNotIn(dimension, ("utility", "robust_score", "preference_alignment"))
+                    continue
                 self.assertGreaterEqual(value, 0.0)
                 self.assertLessEqual(value, 1.0)
         self.assertGreaterEqual(score.overall_score, 0.0)

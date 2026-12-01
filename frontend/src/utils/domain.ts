@@ -54,7 +54,7 @@ export const OBJECTIVES: ObjectiveMeta[] = [
     key: 'reliability',
     label: 'Reliability',
     shortLabel: 'Reliability',
-    description: 'The provider-backed reliability metadata for the model.',
+    description: 'Measured success or uptime evidence for the model, where it exists.',
     higherIsBetter: true,
     scoreField: 'reliability_score',
   },

@@ -5,10 +5,11 @@ It was supplied by the project owner (7 categories, hard cap of 50 entries) and 
 
 * ``category``   one primary category; ``secondary`` lists other approved categories the same product is
                  documented to serve. A product is stored once and is compared inside every category it serves.
+* ``pricing``    the curated access class. Where ``product_facts.json`` holds a quoted, dated official statement, that value is used instead.
 * ``strengths``  feature tags taken from each vendor's published positioning. They are matched against features
                  the query asks for. They are NOT benchmark results and carry no numeric quality claim.
-* Nothing here is generated from a provider name. Quality, speed, reliability and risk are hand-set EDITORIAL ESTIMATES
-  (``RATINGS``): relative judgements, not measurements, labelled as such everywhere they are shown.
+* No product carries a quality, speed, reliability or risk number: none has been measured or published, so ER-PCR leaves them unknown. Add dated,
+  sourced values as ``EvidenceRecord`` entries (``app/data/evidence_records.py``).
 
 Entries describe where a product can be reached; AI Compass recommends and never calls them.
 """
@@ -16,6 +17,7 @@ from __future__ import annotations
 
 from typing import Dict, List, NamedTuple, Optional, Tuple
 
+from app.data import product_facts
 from app.schemas.model import ModelMetadata
 
 MAX_POOL_SIZE = 50
@@ -178,25 +180,6 @@ POOL: Tuple[_E, ...] = (
        ("agent", "terminal", "codebase-aware", "multi-file-edit", "refactor", "debugging", "ide"), caps=("coding",), pricing="paid_subscription"),
 )
 
-# Editorial estimates (0-1) of how each product is generally regarded on four objectives: (quality, speed, reliability, risk).
-# Risk is "lower is better" (data-handling / content / maturity exposure). These are the project's qualitative judgements from
-# public positioning and general reputation. They are NOT benchmarks or measurements, are labelled "editorial estimate" wherever
-# shown, carry low confidence, and are meant to be reviewed or replaced when measured data is available.
-RATINGS: Dict[str, Tuple[float, float, float, float]] = {
-    "claude": (.92, .75, .90, .15), "chatgpt": (.92, .80, .92, .18), "gemini": (.90, .82, .90, .18), "perplexity": (.82, .80, .85, .22),
-    "deepseek": (.86, .78, .75, .35), "grok": (.80, .80, .78, .30),
-    "nano-banana": (.88, .85, .85, .20), "firefly": (.82, .80, .92, .10), "gpt-image-1": (.90, .65, .88, .20),
-    "midjourney": (.92, .70, .85, .25), "dall-e-3": (.80, .75, .88, .20), "flux": (.88, .80, .78, .28),
-    "sora": (.90, .45, .80, .25), "runway-gen-3": (.86, .60, .85, .22), "kling": (.86, .55, .78, .30),
-    "gemini-omni": (.90, .55, .85, .20), "higgsfield": (.78, .60, .72, .30),
-    "suno": (.88, .70, .82, .30), "elevenlabs": (.92, .85, .92, .25), "lyria": (.82, .75, .85, .20), "mureka": (.75, .70, .72, .30),
-    "sarvam": (.80, .80, .80, .22), "cartesia": (.84, .95, .85, .20), "gpt-live": (.85, .90, .85, .20),
-    "gamma": (.82, .80, .85, .15), "lovable": (.80, .70, .78, .22), "figma": (.88, .85, .92, .12), "canva": (.85, .88, .92, .12),
-    "huggingface": (.80, .70, .85, .20), "ai21": (.78, .75, .82, .18), "openrouter": (.82, .80, .85, .22), "groq": (.84, .97, .88, .18),
-    "github-copilot": (.86, .88, .92, .15), "cursor": (.90, .85, .85, .20), "amazon-q": (.78, .80, .88, .15),
-    "codex": (.88, .65, .85, .20), "claude-code": (.92, .65, .88, .18),
-}
-
 _ID_PREFIX = "eco/"
 
 # Products the provider has retired. The entry is KEPT (history, logs, evaluations) but is permanently excluded from new
@@ -208,26 +191,50 @@ RETIRED: Dict[str, Tuple[str, str, str]] = {
     "sora": ("2026-04-26", "Sora app and web (the API was retired 2026-09-24)", "https://help.openai.com/en/articles/20001152"),
 }
 
+# Products the provider has closed to new users and is winding down. Treated exactly like a retired entry for routing: kept for history, never recommended.
+# slug -> (closed_on, what closed, official source).
+CLOSED: Dict[str, Tuple[str, str, str]] = {
+    "amazon-q": ("2026-05-15", "new sign-ups closed; editor plugins and paid subscriptions end 2027-04-30", "https://aws.amazon.com/blogs/devops/amazon-q-developer-end-of-support-announcement/"),
+}
+REMOVED = {*RETIRED, *CLOSED}
+
+
+# Where the official pages state no app context window, the owner-supplied API-variant figure is used (DeepSeek, Grok). Claude, ChatGPT and Gemini keep the
+# officially stated, plan-dependent windows and are not filtered on a single number.
+_SNIPPET_CONTEXT = {"deepseek", "grok"}
+
+
+def _snippet_context(slug: str) -> int:
+    if slug not in _SNIPPET_CONTEXT:
+        return 0
+    from app.services.model_intel import snippet_metrics
+    return int(snippet_metrics.display(_ID_PREFIX + slug).get("context_window", {}).get("value") or 0)
+
 
 def _build(e: _E) -> ModelMetadata:
     modalities = sorted({"text", _CATEGORY_MODALITY[e.category]} | ({"image"} if "multimodal" in e.caps else set()) | ({"presentation"} if "presentation" in e.caps else set())
                         | ({"image"} if "image-generation" in e.caps else set()))
+    verified = product_facts.router_inputs(e.slug)
+    pricing = verified.get("pricing_category", e.pricing)
     return ModelMetadata(
         model_id=_ID_PREFIX + e.slug, model_name=e.name, provider=e.provider, developer=e.provider, model_family=e.name,
         capabilities=list(e.caps), supported_tasks=sorted({*e.caps, *e.strengths}), supported_domains=["general"],
         modality=_CATEGORY_MODALITY[e.category], modalities=modalities, entry_type=_KIND_TO_ENTRY_TYPE[e.kind],
         requires_key=False, authentication_requirement="account", availability="open_at_destination", active=True,
         source="approved_ecosystem", data_provenance="project_owner_approved_list", metadata_status="curated",
-        lifecycle_status="retired" if e.slug in RETIRED else "active", routing_eligible=e.slug not in RETIRED, comparison_eligible=e.slug not in RETIRED, execution_available=False,
-        lifecycle_reason=(f"Retired by the provider on {RETIRED[e.slug][0]} ({RETIRED[e.slug][1]}). Source: {RETIRED[e.slug][2]}" if e.slug in RETIRED else None),
-        retires_at=RETIRED[e.slug][0] if e.slug in RETIRED else None,
+        lifecycle_status="retired" if e.slug in REMOVED else "active", routing_eligible=e.slug not in REMOVED, comparison_eligible=e.slug not in REMOVED, execution_available=False,
+        lifecycle_reason=(f"Retired by the provider on {RETIRED[e.slug][0]} ({RETIRED[e.slug][1]}). Source: {RETIRED[e.slug][2]}" if e.slug in RETIRED else
+                          f"Closed to new users by the provider on {CLOSED[e.slug][0]} ({CLOSED[e.slug][1]}). Source: {CLOSED[e.slug][2]}" if e.slug in CLOSED else None),
+        retires_at=(RETIRED.get(e.slug) or CLOSED.get(e.slug) or (None,))[0],
         inference_access_status="not_applicable", external_url=e.url, description=e.description,
-        context_window=0, fallback_priority=50, weights_status=e.weights, api_available=e.api,
-        pricing_category=e.pricing, free_tier_available=True if e.pricing in {"completely_free", "free_tier_limited"} else None,
+        context_window=_snippet_context(e.slug), fallback_priority=50, weights_status=e.weights, api_available=e.api,
+        pricing_category=pricing, free_tier_available=True if pricing in {"completely_free", "free_tier_limited"} else None,
+        metric_dates=verified["dates"], provider_source=verified.get("source_url"), data_handling_status=verified.get("data_handling_status", "unknown"),
         taxonomy_status="curated", classification_basis="curated", classification_reason="Approved ecosystem list (project owner); features from vendor positioning",
-        estimated_quality=RATINGS[e.slug][0], estimated_latency=RATINGS[e.slug][1], reliability=RATINGS[e.slug][2], risk_level=RATINGS[e.slug][3],
-        metric_provenance={"capabilities": "vendor_published", "quality": "editorial_estimate", "cost": "curated_pricing_category" if e.pricing != "unknown" else "unavailable",
-                           "latency": "editorial_estimate", "reliability": "editorial_estimate", "risk": "editorial_estimate"},
+        # No performance numbers: none has been measured or published for these products, so quality, latency, reliability and risk stay unknown.
+        estimated_quality=None, estimated_latency=None, estimated_cost=None, reliability=None, risk_level=None,
+        metric_provenance={"capabilities": "vendor_published", "quality": "unavailable", "cost": "curated_pricing_category" if pricing != "unknown" else "unavailable",
+                           "latency": "unavailable", "reliability": "unavailable", "risk": "unavailable"},
         ecosystem_category=e.category, secondary_categories=list(e.secondary), product_kind=e.kind, strengths=list(e.strengths), ecosystem_approved=True,
         use_categories=[], primary_category="application" if _KIND_TO_ENTRY_TYPE[e.kind] != "inference_model" else "developer",
     )

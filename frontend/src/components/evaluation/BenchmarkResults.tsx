@@ -4,6 +4,7 @@
  * One head-to-head matrix replaces the repeated cards, leader tiles and table. Every figure is registry
  * metadata returned by the offline evaluation; a missing value stays "—" and is never drawn as zero.
  */
+import { PickMetrics } from './PickMetrics';
 import { useMemo, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Equal, Info, Layers, ShieldAlert, ShieldCheck } from 'lucide-react';
@@ -19,11 +20,11 @@ interface Metric { key: Key; label: string; note: string; best: 'max' | 'min' | 
 const pct = (v: number) => formatPercent(v);
 export const METRICS: Metric[] = [
   { key: 'routing_score', label: 'Routing score', note: 'Computed with your weights', best: null, ratio: true, fmt: pct },
-  { key: 'quality_score', label: 'Quality', note: 'Registry estimate', best: 'max', ratio: true, fmt: pct },
-  { key: 'reliability_score', label: 'Reliability', note: 'Registry metadata', best: 'max', ratio: true, fmt: pct },
-  { key: 'latency_seconds', label: 'Latency', note: 'Registry estimate', best: 'min', ratio: false, fmt: (v) => formatDuration(v * 1000) },
-  { key: 'estimated_cost_usd', label: 'Input cost', note: 'Estimated, input tokens only', best: 'min', ratio: false, fmt: (v) => formatUsd(v, 6) },
-  { key: 'risk_score', label: 'Risk', note: 'Registry metadata, lower is better', best: 'min', ratio: true, fmt: pct },
+  { key: 'quality_score', label: 'Quality', note: 'Verified evidence only', best: 'max', ratio: true, fmt: pct },
+  { key: 'reliability_score', label: 'Reliability', note: 'Verified evidence only', best: 'max', ratio: true, fmt: pct },
+  { key: 'latency_seconds', label: 'Latency', note: 'Recorded measurements only', best: 'min', ratio: false, fmt: (v) => formatDuration(v * 1000) },
+  { key: 'estimated_cost_usd', label: 'Input cost', note: 'Estimated from published prices, input tokens only', best: 'min', ratio: false, fmt: (v) => formatUsd(v, 6) },
+  { key: 'risk_score', label: 'Risk', note: 'Documented exposure, lower is better', best: 'min', ratio: true, fmt: pct },
 ];
 const CHART_METRICS = METRICS.filter((m) => ['quality_score', 'estimated_cost_usd', 'latency_seconds', 'reliability_score'].includes(m.key));
 const COLOR: Record<string, string> = { aicompass: 'var(--color-primary)', strongest: 'var(--ev-c-strong)', cheapest: 'var(--ev-c-cheap)', static: 'var(--ev-c-static)' };
@@ -40,7 +41,7 @@ function bestSet(rows: OfflineStrategyResult[], m: Metric): Set<string> {
 
 export function BenchmarkResults({ evaluation }: { evaluation: OfflineEvaluationResponse }) {
   const motion = useChartMotion();
-  const [metricKey, setMetricKey] = useState<Key>('quality_score');
+  const [metricKey, setMetricKey] = useState<Key>(() => CHART_METRICS.find((m) => evaluation.strategy_results.some((r) => num(r[m.key]) !== null))?.key ?? 'quality_score');
   const byKey = useMemo(() => new Map(evaluation.strategy_results.map((r) => [r.strategy, r])), [evaluation]);
   const ordered = STRATEGIES.flatMap(({ key }) => { const r = byKey.get(key); return r ? [r] : []; });
   const picked = ordered.filter((r) => r.status === 'selected');
@@ -65,7 +66,7 @@ export function BenchmarkResults({ evaluation }: { evaluation: OfflineEvaluation
 
       <section className="xc" aria-labelledby="xb-matrix-title">
         <header className="xc-head">
-          <div><h3 id="xb-matrix-title">Head to head</h3><p>Each strategy picks from the same filtered pool. The best value in a row is marked; “—” means the registry has no figure.</p></div>
+          <div><h3 id="xb-matrix-title">Head to head</h3><p>Each strategy picks from the same filtered pool. The best value in a row is marked; “—” means there is no verified figure.</p></div>
         </header>
         <div className="xai-table-wrap xb-wrap">
           <table className="xb-matrix">
@@ -106,7 +107,7 @@ export function BenchmarkResults({ evaluation }: { evaluation: OfflineEvaluation
                     const isBest = best.get(m.key)?.has(r.strategy);
                     return (
                       <td key={r.strategy} data-strategy={r.strategy} data-best={isBest || undefined} data-missing={v === null || undefined}>
-                        {v === null ? <span className="xb-na" title={m.key === 'routing_score' ? 'Only AI Compass scores with your weights' : 'Not in registry'}>—</span> : (
+                        {v === null ? <span className="xb-na" title={m.key === 'routing_score' ? 'Only AI Compass scores with your weights' : 'No verified figure'}>—</span> : (
                           <>
                             <span className="xb-val">{m.fmt(v)}{isBest ? <i className="xb-best">Best</i> : null}</span>
                             {m.ratio ? <span className="xb-bar" aria-hidden="true"><i style={{ width: `${Math.max(0, Math.min(1, v)) * 100}%` }} /></span> : null}
@@ -157,6 +158,8 @@ export function BenchmarkResults({ evaluation }: { evaluation: OfflineEvaluation
         </div>
       </section>
 
+      <PickMetrics results={ordered} />
+
       <section className="xc" aria-labelledby="xb-chart-title">
         <header className="xc-head">
           <div><h3 id="xb-chart-title">Visual comparison</h3><p>{metric.label} · {metric.note.toLowerCase()}. Missing values are left out, not shown as zero.</p></div>
@@ -175,7 +178,7 @@ export function BenchmarkResults({ evaluation }: { evaluation: OfflineEvaluation
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
-          ) : <p className="xai-muted">No strategy’s model has a {metric.label.toLowerCase()} value in the registry.</p>}
+          ) : <p className="xai-muted">No strategy’s model has a verified {metric.label.toLowerCase()} value.</p>}
         </div>
       </section>
 
@@ -198,7 +201,7 @@ export function BenchmarkResults({ evaluation }: { evaluation: OfflineEvaluation
                 {' '}Escalation rate, response quality, latency and spend are not measured here.
               </p>
             ) : null}
-            <p>All four strategies use the same analysed query, registry catalog and hard-constraint-filtered pool. AI Compass uses the signed-in profile’s routing weights. Quality is a registry estimate unless its source names a benchmark; it is not a measured response-quality score. Input cost uses the estimated input-token count and known input pricing only, excluding output tokens. Latency, reliability, risk, capability, context-window and availability fields are registry metadata, not measurements from this run.</p>
+            <p>All four strategies use the same analysed query, registry catalog and hard-constraint-filtered pool. AI Compass uses the signed-in profile’s routing weights. A metric with no verified evidence is left blank, and a baseline that needs it is reported as not run. No figure here is a measured response-quality score. Input cost uses the estimated input-token count and known input pricing only, excluding output tokens. Capability, context-window and availability fields are registry metadata; nothing was measured in this run.</p>
           </div>
         </details>
       </div>

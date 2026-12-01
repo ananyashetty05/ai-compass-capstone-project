@@ -11,7 +11,7 @@ Languages are recorded per capability and direction and are never inherited from
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
 from app.services.catalog.state import AUTH_OFFICIAL, CatalogState, Event, Observation, iso
@@ -183,16 +183,39 @@ def register_documented_models(state: CatalogState, models: List[O.DocModel], no
     return keys, events, created
 
 
+PRICE_RECHECK_DAYS = 7
+
+
+def apply_documented_prices(state: CatalogState, models: List[O.DocModel], keys: Dict[str, str], now: datetime) -> List[Event]:
+    """Each official price goes on that provider's own offering and nowhere else. Written when it changed, or to renew its date about once a week."""
+    events: List[Event] = []
+    for dm in models:
+        off = state.offerings.get(f"{keys.get(f'{dm.developer}/{dm.model_id}')}|{dm.provider}|{dm.model_id}")
+        if off is None or dm.price is None or off.source_id != O.SOURCE_ID:
+            continue
+        value = lambda p: {k: v for k, v in (p or {}).items() if k != "verified_at"}
+        old = off.pricing or {}
+        age = (now.date() - date.fromisoformat(old["verified_at"])).days if old.get("verified_at") else None
+        if value(old) == value(dm.price) and age is not None and age < PRICE_RECHECK_DAYS:
+            continue
+        money = lambda p: f"{p['input_per_million']:g}/{p['output_per_million']:g} USD per 1M" if p.get("input_per_million") is not None else None
+        events.append(Event("offering_changed", "offering", off.offering_key, iso(now), money(old), money(dm.price), "list price read from official documentation"))
+        off.pricing = dict(dm.price)
+    return events
+
+
 def ingest_official_docs(catalog_store, registry_store, *, fetch=O.fetch_page, manifest=None, now: Optional[datetime] = None) -> Dict[str, Any]:
     from app.services.catalog.engine import RefreshReport
     import uuid
     now = now or datetime.now(timezone.utc)
-    models, pages, problems = O.collect(manifest, fetch)
+    models, pages, problems = O.collect(manifest, fetch, now.date())
     if not models:
         return {"source": O.SOURCE_ID, "status": "failed", "problems": problems}
     state = catalog_store.load()
     version = state.version
     keys, events, created = register_documented_models(state, models, now)
+    priced = apply_documented_prices(state, models, keys, now)
+    events += priced
     if events:
         run_id = uuid.uuid4().hex[:16]
         for e in events:
@@ -226,8 +249,8 @@ def ingest_official_docs(catalog_store, registry_store, *, fetch=O.fetch_page, m
     written = registry_store.upsert_capabilities(caps)
     lang_written = registry_store.upsert_capability_languages(langs)
     failed_pages = {p["page"] for p in problems if "page" in p}
-    retracted = 0 if failed_pages or problems else registry_store.retract_unasserted(reasserted)
-    return {"source": O.SOURCE_ID, "status": "ok" if not problems else "partial", "documented_models": len(models), "new_catalogue_models": len(created),
+    retracted = 0 if failed_pages or [p for p in problems if "price" not in p] else registry_store.retract_unasserted(reasserted)
+    return {"source": O.SOURCE_ID, "status": "ok" if not problems else "partial", "documented_models": len(models), "new_catalogue_models": len(created), "prices_read": sum(m.price is not None for m in models), "prices_written": len(priced),
             "capability_claims": len(caps), "capability_rows_changed": written, "language_claims": len(langs), "language_rows_changed": lang_written,
             "capabilities_retracted_to_unknown": retracted, "problems": problems}
 

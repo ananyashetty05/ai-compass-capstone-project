@@ -10,7 +10,7 @@ from app.data.evidence_records import RECORDS
 from app.services.ecosystem_evaluation import CASES
 from tests.test_approved_ecosystem import route
 
-RETIRED_IDS = {"eco/dall-e-3", "eco/gpt-image-1", "eco/sora"}
+RETIRED_IDS = {"eco/dall-e-3", "eco/gpt-image-1", "eco/sora", "eco/amazon-q"}      # amazon-q: closed to new users 2026-05-15, removed by the project owner
 SCENARIOS = {
     "no stated priority": None,
     "cost first": {"cost": 10, "quality": .5, "latency": .5, "reliability": .5, "risk": .5},
@@ -44,6 +44,7 @@ class RetiredProductsAreKeptButNeverRecommended(unittest.TestCase):
                 self.assertFalse(RETIRED_IDS & set(sel.alternative_ids), where)
                 codes = {(e.model_id, e.code) for e in res.exclusions}
                 for mid in RETIRED_IDS:
+                    self.assertIn(mid, {m for m, _ in codes}, where)                                    # always excluded
                     self.assertIn((mid, "lifecycle_excluded"), codes, where)                            # excluded for the stated reason
 
     def test_a_retired_product_cannot_trigger_the_rival_bound(self):

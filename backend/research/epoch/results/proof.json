@@ -1,0 +1,1443 @@
+{
+ "import": {
+  "first": {
+   "source": "epoch_ai",
+   "status": "ok",
+   "listed": 7684,
+   "matched": 3041,
+   "data_up_to": "2026-11-30",
+   "model_table": {
+    "listed": 3731,
+    "matched": 207,
+    "observations_new": 3731,
+    "observations_confirmed": 0,
+    "observations_closed": 0
+   },
+   "observations_new": 7684,
+   "observations_confirmed": 0,
+   "observations_closed": 0
+  },
+  "second": {
+   "source": "epoch_ai",
+   "status": "ok",
+   "listed": 7684,
+   "matched": 3041,
+   "data_up_to": "2026-11-30",
+   "model_table": {
+    "listed": 3731,
+    "matched": 207,
+    "observations_new": 0,
+    "observations_confirmed": 3731,
+    "observations_closed": 0
+   },
+   "observations_new": 0,
+   "observations_confirmed": 7684,
+   "observations_closed": 0
+  },
+  "rows_after_first": 11415,
+  "rows_after_second": 11415,
+  "history_rows": 0
+ },
+ "traces": [
+  {
+   "scope": "coding",
+   "query": "Write a Python function that parses a CSV file",
+   "model_id": "gpt-6.2-sol",
+   "1_source_file_row": {
+    "Model version": "gpt-6.2-sol_max",
+    "mean_score": "0.7",
+    "Best score (across scorers)": "0.7",
+    "Release date": "2026-11-17",
+    "Organization": "OpenAI",
+    "stderr": "0.11055415967851333",
+    "Logs": "https://epoch-benchmarks-production-public.s3.us-east-2.amazonaws.com/inspect_ai_logs/AysxiyQVs8SxyfUpr6ASfJ.eval",
+    "Started at": "2026-11-27T21:08:11.000Z",
+    "id": "AysxiyQVs8SxyfUpr6ASfJ",
+    "file": "mirrorcode.csv"
+   },
+   "2_parsed": {
+    "benchmark": "MirrorCode",
+    "model_version": "gpt-6.2-sol_max",
+    "model": "gpt-6.2-sol",
+    "setting": "max",
+    "score": 0.7,
+    "score_column": "Best score (across scorers)",
+    "scale": 1.0,
+    "stderr": 0.11055415967851333,
+    "evaluated_at": "2026-11-27T21:08:11.000Z",
+    "run_by": "Epoch AI",
+    "log_url": "https://logs.epoch.ai/inspect-viewer/36231d6d/viewer.html?log_file=https%3A%2F%2Flogs.epoch.ai%2Finspect_ai_logs%2FAysxiyQVs8SxyfUpr6ASfJ.eval",
+    "random_baseline": 0.0,
+    "score_ceiling": 1.0,
+    "higher_is_better": true,
+    "dataset_version": "2026-11-30"
+   },
+   "3_registry_row": {
+    "source_id": "epoch_ai",
+    "external_id": "mirrorcode.csv|AysxiyQVs8SxyfUpr6ASfJ",
+    "canonical_key": "openai:gpt-6.2-sol",
+    "match_status": "matched",
+    "match_basis": "provider model id equal, and the developer agrees"
+   },
+   "4_evidence_record": {
+    "metric": "quality",
+    "value": 0.7,
+    "unit": "0-1 benchmark success rate",
+    "tier": 3,
+    "model_id": "gpt-6.2-sol",
+    "date": "2026-11-27",
+    "scope": "coding",
+    "plan": "max",
+    "sample_size": 30,
+    "method": "epoch_ai_single_configuration_v1: Best score (across scorers) x published scale 1",
+    "url": "https://epoch.ai/benchmarks/mirrorcode"
+   },
+   "5_er_pcr_cell": {
+    "utility": 0.7,
+    "raw_value": 0.7,
+    "tier": "documented",
+    "status": "documented",
+    "used_in_ranking": true
+   },
+   "6_score": {
+    "weights": {
+     "preference_alignment": 0.55,
+     "quality": 0.44999999999999996
+    },
+    "score": 0.7,
+    "rank": 1
+   },
+   "7_recommendation": {
+    "selected": "gpt-6.2-sol",
+    "status": "insufficient_evidence"
+   }
+  },
+  {
+   "scope": "coding",
+   "query": "Write a Python function that parses a CSV file",
+   "model_id": "gpt-6.2-astra",
+   "1_source_file_row": {
+    "Model version": "gpt-6.2-astra_max",
+    "mean_score": "0.6777777777777778",
+    "Best score (across scorers)": "0.6777777777777778",
+    "Release date": "2026-11-17",
+    "Organization": "OpenAI",
+    "stderr": "0.11668556158405784",
+    "Started at": "2026-10-27T22:34:15.000Z",
+    "id": "R7MHmgZqxmYVVTvzpjvc5k",
+    "file": "mirrorcode.csv"
+   },
+   "2_parsed": {
+    "benchmark": "MirrorCode",
+    "model_version": "gpt-6.2-astra_max",
+    "model": "gpt-6.2-astra",
+    "setting": "max",
+    "score": 0.6777777777777778,
+    "score_column": "Best score (across scorers)",
+    "scale": 1.0,
+    "stderr": 0.11668556158405784,
+    "evaluated_at": "2026-10-27T22:34:15.000Z",
+    "run_by": "Epoch AI",
+    "log_url": null,
+    "random_baseline": 0.0,
+    "score_ceiling": 1.0,
+    "higher_is_better": true,
+    "dataset_version": "2026-11-30"
+   },
+   "3_registry_row": {
+    "source_id": "epoch_ai",
+    "external_id": "mirrorcode.csv|R7MHmgZqxmYVVTvzpjvc5k",
+    "canonical_key": "openai:gpt-6.2-astra",
+    "match_status": "matched",
+    "match_basis": "provider model id equal, and the developer agrees"
+   },
+   "4_evidence_record": {
+    "metric": "quality",
+    "value": 0.677778,
+    "unit": "0-1 benchmark success rate",
+    "tier": 3,
+    "model_id": "gpt-6.2-astra",
+    "date": "2026-10-27",
+    "scope": "coding",
+    "plan": "max",
+    "sample_size": 30,
+    "method": "epoch_ai_single_configuration_v1: Best score (across scorers) x published scale 1",
+    "url": "https://epoch.ai/benchmarks/mirrorcode"
+   },
+   "5_er_pcr_cell": {
+    "utility": 0.6778,
+    "raw_value": 0.677778,
+    "tier": "documented",
+    "status": "documented",
+    "used_in_ranking": true
+   },
+   "6_score": {
+    "weights": {
+     "preference_alignment": 0.55,
+     "quality": 0.44999999999999996
+    },
+    "score": 0.6900001,
+    "rank": 2
+   },
+   "7_recommendation": {
+    "selected": "gpt-6.2-sol",
+    "status": "insufficient_evidence"
+   }
+  },
+  {
+   "scope": "math",
+   "query": "Prove that the square root of 2 is irrational",
+   "model_id": "claude-opus-5-5",
+   "1_source_file_row": {
+    "Model version": "claude-opus-5-5_max",
+    "mean_score": "1.0",
+    "Best score (across scorers)": "1.0",
+    "Release date": "2026-09-22",
+    "Organization": "Anthropic",
+    "stderr": "0.0",
+    "Logs": "https://epoch-benchmarks-production-public.s3.us-east-2.amazonaws.com/inspect_ai_logs/LSfona7P3jCAnZFXJ2YA7F.eval",
+    "Started at": "2026-09-22T18:27:39.000Z",
+    "id": "LSfona7P3jCAnZFXJ2YA7F",
+    "file": "otis_mock_aime_2024_2025.csv"
+   },
+   "2_parsed": {
+    "benchmark": "OTIS Mock AIME 2024-2025",
+    "model_version": "claude-opus-5-5_max",
+    "model": "claude-opus-5-5",
+    "setting": "max",
+    "score": 1.0,
+    "score_column": "Best score (across scorers)",
+    "scale": 1.0,
+    "stderr": 0.0,
+    "evaluated_at": "2026-09-22T18:27:39.000Z",
+    "run_by": "Epoch AI",
+    "log_url": "https://logs.epoch.ai/inspect-viewer/36231d6d/viewer.html?log_file=https%3A%2F%2Flogs.epoch.ai%2Finspect_ai_logs%2FLSfona7P3jCAnZFXJ2YA7F.eval",
+    "random_baseline": 0.001,
+    "score_ceiling": 1.0,
+    "higher_is_better": true,
+    "dataset_version": "2026-11-30"
+   },
+   "3_registry_row": {
+    "source_id": "epoch_ai",
+    "external_id": "otis_mock_aime_2024_2025.csv|LSfona7P3jCAnZFXJ2YA7F",
+    "canonical_key": "anthropic:claude-opus-5-5",
+    "match_status": "matched",
+    "match_basis": "provider model id equal, and the developer agrees"
+   },
+   "4_evidence_record": {
+    "metric": "quality",
+    "value": 1.0,
+    "unit": "0-1 benchmark success rate",
+    "tier": 3,
+    "model_id": "claude-opus-5-5",
+    "date": "2026-09-22",
+    "scope": "math",
+    "plan": "max",
+    "sample_size": 45,
+    "method": "epoch_ai_single_configuration_v1: Best score (across scorers) x published scale 1",
+    "url": "https://epoch.ai/benchmarks/otis-mock-aime-2024-2025"
+   },
+   "5_er_pcr_cell": {
+    "utility": 1.0,
+    "raw_value": 1.0,
+    "tier": "documented",
+    "status": "documented",
+    "used_in_ranking": true
+   },
+   "6_score": {
+    "weights": {
+     "preference_alignment": 0.55,
+     "quality": 0.44999999999999996
+    },
+    "score": 0.45,
+    "rank": 1
+   },
+   "7_recommendation": {
+    "selected": "claude-opus-5-5",
+    "status": "indistinguishable"
+   }
+  }
+ ],
+ "controlled_change": [
+  {
+   "scope": "coding",
+   "model": "gpt-6.2-sol",
+   "registry_value_set_to": 0.1,
+   "published_value": 0.7,
+   "weight": 0.44999999999999996,
+   "expected_change": -0.26999999999999996,
+   "actual_change": -0.26999999999999996,
+   "others_unchanged": true,
+   "selected_before": "gpt-6.2-sol",
+   "selected_after": "gpt-6.2-astra"
+  },
+  {
+   "scope": "coding",
+   "model": "gpt-6.2-sol",
+   "registry_value_set_to": 0.99,
+   "published_value": 0.7,
+   "weight": 0.44999999999999996,
+   "expected_change": 0.1305,
+   "actual_change": 0.13050000000000006,
+   "others_unchanged": true,
+   "selected_before": "gpt-6.2-sol",
+   "selected_after": "gpt-6.2-sol"
+  },
+  {
+   "scope": "coding",
+   "model": "gpt-6.2-astra",
+   "registry_value_set_to": 0.1,
+   "published_value": 0.677778,
+   "weight": 0.44999999999999996,
+   "expected_change": -0.26000009999999996,
+   "actual_change": -0.2600001,
+   "others_unchanged": true,
+   "selected_before": "gpt-6.2-sol",
+   "selected_after": "gpt-6.2-sol"
+  },
+  {
+   "scope": "coding",
+   "model": "gpt-6.2-astra",
+   "registry_value_set_to": 0.99,
+   "published_value": 0.677778,
+   "weight": 0.44999999999999996,
+   "expected_change": 0.14049989999999998,
+   "actual_change": 0.1404999,
+   "others_unchanged": true,
+   "selected_before": "gpt-6.2-sol",
+   "selected_after": "gpt-6.2-astra"
+  },
+  {
+   "scope": "math",
+   "model": "claude-opus-5-5",
+   "registry_value_set_to": 0.1,
+   "published_value": 1.0,
+   "weight": 0.44999999999999996,
+   "expected_change": -0.40499999999999997,
+   "actual_change": -0.405,
+   "others_unchanged": true,
+   "selected_before": "claude-opus-5-5",
+   "selected_after": "gemini-4-argon"
+  },
+  {
+   "scope": "math",
+   "model": "claude-opus-5-5",
+   "registry_value_set_to": 0.99,
+   "published_value": 1.0,
+   "weight": 0.44999999999999996,
+   "expected_change": -0.004500000000000003,
+   "actual_change": -0.004500000000000004,
+   "others_unchanged": true,
+   "selected_before": "claude-opus-5-5",
+   "selected_after": "gemini-4-argon"
+  }
+ ],
+ "pipeline": {
+  "coding": [
+   {
+    "query": "Write a Python function that parses a CSV file",
+    "task_type": "coding",
+    "status": "insufficient_evidence",
+    "selected": "gpt-6.2-sol",
+    "candidates": [
+     "gpt-6.2-sol",
+     "gpt-6.2-astra",
+     "gemini-3.8-flash",
+     "claude-opus-5-5",
+     "sarvam-105b"
+    ],
+    "with_epoch_evidence": [
+     "gpt-6.2-sol",
+     "gpt-6.2-astra",
+     "gemini-3.8-flash"
+    ],
+    "without_epoch_selected": "claude-opus-5-5"
+   }
+  ],
+  "math": [
+   {
+    "query": "Prove that the square root of 2 is irrational",
+    "task_type": "math",
+    "status": "indistinguishable",
+    "selected": "claude-opus-5-5",
+    "candidates": [
+     "claude-opus-5-5",
+     "gemini-4-argon",
+     "gpt-6.2-astra",
+     "gpt-6.2-sol",
+     "sarvam-105b"
+    ],
+    "with_epoch_evidence": [
+     "claude-opus-5-5",
+     "gemini-4-argon",
+     "gpt-6.2-astra",
+     "gpt-6.2-sol"
+    ],
+    "without_epoch_selected": "claude-opus-5-5"
+   }
+  ],
+  "reasoning": [
+   {
+    "query": "Analyse this argument step by step and justify whether its conclusion follows from its premises",
+    "task_type": "reasoning",
+    "status": "needs_clarification",
+    "selected": "eco/claude",
+    "candidates": [
+     "eco/claude",
+     "eco/chatgpt",
+     "eco/gemini",
+     "eco/perplexity",
+     "eco/deepseek",
+     "eco/grok"
+    ],
+    "with_epoch_evidence": [],
+    "without_epoch_selected": "eco/claude"
+   },
+   {
+    "query": "Reason step by step about why the sky is blue and justify each step",
+    "task_type": "reasoning",
+    "status": "insufficient_evidence",
+    "selected": "eco/claude",
+    "candidates": [
+     "eco/claude",
+     "eco/chatgpt",
+     "eco/gemini",
+     "eco/perplexity",
+     "eco/deepseek",
+     "eco/grok"
+    ],
+    "with_epoch_evidence": [],
+    "without_epoch_selected": "eco/claude"
+   }
+  ]
+ },
+ "coverage": {
+  "model_table": {
+   "records": 3731,
+   "by_match": {
+    "unmatched": 3519,
+    "matched": 207,
+    "ambiguous": 5
+   },
+   "models_matched_to_catalogue": 202,
+   "records_matched_to_more_than_one": 5
+  },
+  "results": {
+   "rows": 7684,
+   "identity": {
+    "unmatched": 4452,
+    "matched": 3041,
+    "ambiguous": 191
+   },
+   "catalogue_models_with_results": 133,
+   "active_catalogue_models_with_results": 58,
+   "unnamed_rows": 426,
+   "ambiguous_identity_rows": 191,
+   "unmatched_rows": 4452,
+   "outcome": {
+    "its identity is not established with a catalogue model": 4643,
+    "Epoch collected it from another source, whose own licence, method and test conditions apply": 2233,
+    "it is not the one benchmark declared for a task type (a second benchmark would compare models on different tests)": 425,
+    "EVIDENCE for ER-PCR": 167,
+    "several results for one model and benchmark": 132,
+    "the archive's metadata does not say which column is its score": 57,
+    "the source says FrontierMath-Tiers-1-3-v2-Private replaces this benchmark": 16,
+    "the source says FrontierMath-Tier-4-v2-Private replaces this benchmark": 11
+   }
+  },
+  "evidence_records": {
+   "offering_ids": 84,
+   "records": 183,
+   "by_scope": {
+    "reasoning": 75,
+    "math": 76,
+    "coding": 32
+   },
+   "routing_candidates_with_evidence": 6
+  },
+  "benchmarks": {
+   "APEX-Agents": {
+    "results": 72,
+    "matched_results": 49,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "agents and computer use",
+    "task_type": null,
+    "catalogue_models": 44
+   },
+   "Balrog": {
+    "results": 41,
+    "matched_results": 21,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "agents and computer use",
+    "task_type": null,
+    "catalogue_models": 20
+   },
+   "Blueprint-Bench 2": {
+    "results": 40,
+    "matched_results": 29,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "agents and computer use",
+    "task_type": null,
+    "catalogue_models": 29
+   },
+   "Furniture Assembly": {
+    "results": 45,
+    "matched_results": 32,
+    "evidence": 0,
+    "run_by": [
+     "Epoch AI"
+    ],
+    "category": "agents and computer use",
+    "task_type": null,
+    "catalogue_models": 32
+   },
+   "GBAEval": {
+    "results": 28,
+    "matched_results": 20,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "agents and computer use",
+    "task_type": null,
+    "catalogue_models": 20
+   },
+   "GDP.pdf": {
+    "results": 24,
+    "matched_results": 16,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "agents and computer use",
+    "task_type": null,
+    "catalogue_models": 16
+   },
+   "GDPval": {
+    "results": 11,
+    "matched_results": 2,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "agents and computer use",
+    "task_type": null,
+    "catalogue_models": 2
+   },
+   "METR Time Horizons": {
+    "results": 49,
+    "matched_results": 12,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "agents and computer use",
+    "task_type": null,
+    "catalogue_models": 9
+   },
+   "OSWorld": {
+    "results": 58,
+    "matched_results": 5,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "agents and computer use",
+    "task_type": null,
+    "catalogue_models": 2
+   },
+   "OSWorld 2.0": {
+    "results": 16,
+    "matched_results": 10,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "agents and computer use",
+    "task_type": null,
+    "catalogue_models": 6
+   },
+   "PostTrainBench": {
+    "results": 25,
+    "matched_results": 15,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "agents and computer use",
+    "task_type": null,
+    "catalogue_models": 15
+   },
+   "Remote Labor Index": {
+    "results": 21,
+    "matched_results": 10,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "agents and computer use",
+    "task_type": null,
+    "catalogue_models": 9
+   },
+   "SpireClimb": {
+    "results": 18,
+    "matched_results": 14,
+    "evidence": 0,
+    "run_by": [
+     "Epoch AI"
+    ],
+    "category": "agents and computer use",
+    "task_type": null,
+    "catalogue_models": 14
+   },
+   "The Agent Company": {
+    "results": 16,
+    "matched_results": 7,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "agents and computer use",
+    "task_type": null,
+    "catalogue_models": 6
+   },
+   "Vending-Bench 2": {
+    "results": 75,
+    "matched_results": 45,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "agents and computer use",
+    "task_type": null,
+    "catalogue_models": 41
+   },
+   "ALE-Bench": {
+    "results": 148,
+    "matched_results": 79,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "coding",
+    "task_type": null,
+    "catalogue_models": 69
+   },
+   "Aider polyglot": {
+    "results": 77,
+    "matched_results": 23,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "coding",
+    "task_type": null,
+    "catalogue_models": 15
+   },
+   "AlgoTune": {
+    "results": 18,
+    "matched_results": 5,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "coding",
+    "task_type": null,
+    "catalogue_models": 5
+   },
+   "CadEval": {
+    "results": 15,
+    "matched_results": 2,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "coding",
+    "task_type": null,
+    "catalogue_models": 2
+   },
+   "CursorBench": {
+    "results": 53,
+    "matched_results": 43,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "coding",
+    "task_type": null,
+    "catalogue_models": 10
+   },
+   "DeepSWE": {
+    "results": 69,
+    "matched_results": 57,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "coding",
+    "task_type": null,
+    "catalogue_models": 19
+   },
+   "FrontierCode": {
+    "results": 51,
+    "matched_results": 29,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "coding",
+    "task_type": null,
+    "catalogue_models": 28
+   },
+   "FrontierSWE": {
+    "results": 27,
+    "matched_results": 18,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "coding",
+    "task_type": null,
+    "catalogue_models": 18
+   },
+   "GSO-Bench": {
+    "results": 42,
+    "matched_results": 14,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "coding",
+    "task_type": null,
+    "catalogue_models": 12
+   },
+   "MirrorCode": {
+    "results": 52,
+    "matched_results": 36,
+    "evidence": 28,
+    "run_by": [
+     "Epoch AI"
+    ],
+    "category": "coding",
+    "task_type": "coding",
+    "catalogue_models": 32
+   },
+   "SWE-Bench verified": {
+    "results": 35,
+    "matched_results": 12,
+    "evidence": 0,
+    "run_by": [
+     "Epoch AI"
+    ],
+    "category": "coding",
+    "task_type": null,
+    "catalogue_models": 12
+   },
+   "SciCode": {
+    "results": 246,
+    "matched_results": 161,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "coding",
+    "task_type": null,
+    "catalogue_models": 69
+   },
+   "Terminal Bench": {
+    "results": 204,
+    "matched_results": 70,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "coding",
+    "task_type": null,
+    "catalogue_models": 21
+   },
+   "WebDev Arena": {
+    "results": 141,
+    "matched_results": 68,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "coding",
+    "task_type": null,
+    "catalogue_models": 54
+   },
+   "FrontierMath-2025-02-28-Private": {
+    "results": 101,
+    "matched_results": 16,
+    "evidence": 0,
+    "run_by": [
+     "Epoch AI"
+    ],
+    "category": "math",
+    "task_type": null,
+    "catalogue_models": 15
+   },
+   "FrontierMath-Erdos": {
+    "results": 18,
+    "matched_results": 17,
+    "evidence": 0,
+    "run_by": [
+     "Epoch AI"
+    ],
+    "category": "math",
+    "task_type": null,
+    "catalogue_models": 17
+   },
+   "FrontierMath-Tier-4-2025-07-01-Private": {
+    "results": 72,
+    "matched_results": 11,
+    "evidence": 0,
+    "run_by": [
+     "Epoch AI"
+    ],
+    "category": "math",
+    "task_type": null,
+    "catalogue_models": 11
+   },
+   "FrontierMath-Tier-4-v2-Private": {
+    "results": 87,
+    "matched_results": 53,
+    "evidence": 0,
+    "run_by": [
+     "Epoch AI"
+    ],
+    "category": "math",
+    "task_type": null,
+    "catalogue_models": 44
+   },
+   "FrontierMath-Tiers-1-3-v2-Private": {
+    "results": 131,
+    "matched_results": 67,
+    "evidence": 0,
+    "run_by": [
+     "Epoch AI"
+    ],
+    "category": "math",
+    "task_type": null,
+    "catalogue_models": 54
+   },
+   "GSM8K": {
+    "results": 235,
+    "matched_results": 37,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "math",
+    "task_type": null,
+    "catalogue_models": 10
+   },
+   "MATH level 5": {
+    "results": 108,
+    "matched_results": 26,
+    "evidence": 0,
+    "run_by": [
+     "Epoch AI"
+    ],
+    "category": "math",
+    "task_type": null,
+    "catalogue_models": 22
+   },
+   "OTIS Mock AIME 2024-2025": {
+    "results": 323,
+    "matched_results": 132,
+    "evidence": 70,
+    "run_by": [
+     "Epoch AI"
+    ],
+    "category": "math",
+    "task_type": "math",
+    "catalogue_models": 87
+   },
+   "ProofBench": {
+    "results": 85,
+    "matched_results": 43,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "math",
+    "task_type": null,
+    "catalogue_models": 41
+   },
+   "common sense qa 2": {
+    "results": 10,
+    "matched_results": 2,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "not categorised",
+    "task_type": null,
+    "catalogue_models": 2
+   },
+   "spireclimb sts1 a20 heart": {
+    "results": 18,
+    "matched_results": 14,
+    "evidence": 0,
+    "run_by": [
+     "Epoch AI"
+    ],
+    "category": "not categorised",
+    "task_type": null,
+    "catalogue_models": 14
+   },
+   "spireclimb sts2 a10": {
+    "results": 18,
+    "matched_results": 14,
+    "evidence": 0,
+    "run_by": [
+     "Epoch AI"
+    ],
+    "category": "not categorised",
+    "task_type": null,
+    "catalogue_models": 14
+   },
+   "BTF-3": {
+    "results": 15,
+    "matched_results": 10,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "offensive security (not a safety score)",
+    "task_type": null,
+    "catalogue_models": 7
+   },
+   "Cybench": {
+    "results": 22,
+    "matched_results": 5,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "offensive security (not a safety score)",
+    "task_type": null,
+    "catalogue_models": 5
+   },
+   "ExploitBench": {
+    "results": 20,
+    "matched_results": 10,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "offensive security (not a safety score)",
+    "task_type": null,
+    "catalogue_models": 4
+   },
+   "ANLI": {
+    "results": 19,
+    "matched_results": 2,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 2
+   },
+   "ARC AI2": {
+    "results": 145,
+    "matched_results": 25,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 9
+   },
+   "ARC-AGI": {
+    "results": 339,
+    "matched_results": 155,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 43
+   },
+   "ARC-AGI-2": {
+    "results": 317,
+    "matched_results": 156,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 44
+   },
+   "BBH": {
+    "results": 92,
+    "matched_results": 22,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 8
+   },
+   "BoolQ": {
+    "results": 206,
+    "matched_results": 21,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 8
+   },
+   "CL-bench": {
+    "results": 23,
+    "matched_results": 7,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 6
+   },
+   "CL-bench Life": {
+    "results": 17,
+    "matched_results": 6,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 6
+   },
+   "Chess Puzzles": {
+    "results": 172,
+    "matched_results": 79,
+    "evidence": 0,
+    "run_by": [
+     "Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 50
+   },
+   "CritPt": {
+    "results": 272,
+    "matched_results": 169,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 79
+   },
+   "DTBench": {
+    "results": 258,
+    "matched_results": 148,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 85
+   },
+   "DeepResearch Bench": {
+    "results": 41,
+    "matched_results": 12,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 6
+   },
+   "EBR-bench": {
+    "results": 38,
+    "matched_results": 21,
+    "evidence": 0,
+    "run_by": [
+     "Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 21
+   },
+   "EnigmaEval": {
+    "results": 46,
+    "matched_results": 11,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 11
+   },
+   "Fiction.LiveBench": {
+    "results": 62,
+    "matched_results": 10,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 9
+   },
+   "ForecastBench": {
+    "results": 98,
+    "matched_results": 43,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 36
+   },
+   "GPQA Diamond": {
+    "results": 345,
+    "matched_results": 131,
+    "evidence": 69,
+    "run_by": [
+     "Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": "reasoning",
+    "catalogue_models": 86
+   },
+   "HLE": {
+    "results": 56,
+    "matched_results": 13,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 11
+   },
+   "HellaSwag": {
+    "results": 135,
+    "matched_results": 8,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 7
+   },
+   "LAMBADA": {
+    "results": 80,
+    "matched_results": 6,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 3
+   },
+   "LMCA": {
+    "results": 220,
+    "matched_results": 141,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 78
+   },
+   "Lech Mazur Writing": {
+    "results": 49,
+    "matched_results": 15,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 14
+   },
+   "LiveBench": {
+    "results": 64,
+    "matched_results": 14,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 12
+   },
+   "MMLU": {
+    "results": 249,
+    "matched_results": 49,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 22
+   },
+   "Mystery Game Puzzles": {
+    "results": 152,
+    "matched_results": 81,
+    "evidence": 0,
+    "run_by": [
+     "Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 49
+   },
+   "OpenBookQA": {
+    "results": 71,
+    "matched_results": 7,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 5
+   },
+   "PIQA": {
+    "results": 140,
+    "matched_results": 24,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 9
+   },
+   "ScienceQA": {
+    "results": 104,
+    "matched_results": 3,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 3
+   },
+   "SimpleBench": {
+    "results": 132,
+    "matched_results": 65,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 56
+   },
+   "SimpleQA Verified": {
+    "results": 109,
+    "matched_results": 52,
+    "evidence": 0,
+    "run_by": [
+     "Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 48
+   },
+   "SuperGLUE": {
+    "results": 11,
+    "matched_results": 0,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 0
+   },
+   "Surface Evolver Bench": {
+    "results": 29,
+    "matched_results": 22,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 20
+   },
+   "TriviaQA": {
+    "results": 115,
+    "matched_results": 21,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 8
+   },
+   "WeirdML": {
+    "results": 174,
+    "matched_results": 67,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 47
+   },
+   "WeirdML v3": {
+    "results": 27,
+    "matched_results": 20,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 19
+   },
+   "Winogrande": {
+    "results": 145,
+    "matched_results": 21,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "reasoning and knowledge",
+    "task_type": null,
+    "catalogue_models": 11
+   },
+   "GeoBench": {
+    "results": 51,
+    "matched_results": 19,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "vision and video",
+    "task_type": null,
+    "catalogue_models": 19
+   },
+   "MindCube": {
+    "results": 5,
+    "matched_results": 2,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "vision and video",
+    "task_type": null,
+    "catalogue_models": 2
+   },
+   "SpatialViz-Bench": {
+    "results": 8,
+    "matched_results": 4,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "vision and video",
+    "task_type": null,
+    "catalogue_models": 4
+   },
+   "VPCT": {
+    "results": 38,
+    "matched_results": 5,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "vision and video",
+    "task_type": null,
+    "catalogue_models": 5
+   },
+   "VideoMME": {
+    "results": 50,
+    "matched_results": 3,
+    "evidence": 0,
+    "run_by": [
+     "third party, collected by Epoch AI"
+    ],
+    "category": "vision and video",
+    "task_type": null,
+    "catalogue_models": 2
+   }
+  },
+  "by_category": {
+   "agents and computer use": {
+    "benchmarks": 15,
+    "catalogue_models": 80,
+    "evidence": 0
+   },
+   "coding": {
+    "benchmarks": 14,
+    "catalogue_models": 100,
+    "evidence": 28
+   },
+   "math": {
+    "benchmarks": 9,
+    "catalogue_models": 104,
+    "evidence": 70
+   },
+   "not categorised": {
+    "benchmarks": 3,
+    "catalogue_models": 16,
+    "evidence": 0
+   },
+   "offensive security (not a safety score)": {
+    "benchmarks": 3,
+    "catalogue_models": 15,
+    "evidence": 0
+   },
+   "reasoning and knowledge": {
+    "benchmarks": 36,
+    "catalogue_models": 125,
+    "evidence": 69
+   },
+   "vision and video": {
+    "benchmarks": 5,
+    "catalogue_models": 24,
+    "evidence": 0
+   }
+  },
+  "against_other_sources": {
+   "artificial_analysis_models_with_an_index": 47,
+   "epoch_models_with_results": 133,
+   "in_both": 30,
+   "epoch_only": 103,
+   "aa_provides_individual_benchmark_scores": false,
+   "epoch_rows_relayed_from_artificial_analysis": 246,
+   "research_dataset_records_for_the_same_task_types": 14,
+   "research_records_dropped_when_epoch_covers_the_task": "stored research results for a task type are not used while live registry evidence covers it"
+  }
+ }
+}

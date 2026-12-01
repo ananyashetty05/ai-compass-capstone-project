@@ -99,6 +99,8 @@ export interface AuthResponse {
 
 /** `backend/app/schemas/model.py::ModelMetadata` */
 export interface ModelInfo {
+  reference_pricing?: ReferencePricing | null;
+  metrics?: ModelMetrics | null;
   /** unknown | provider_documented_restricted | customer_controlled */
   data_handling_status?: string;
   model_id: string;
@@ -383,12 +385,14 @@ export interface QueryProfile {
 /** `backend/app/schemas/routing.py::ModelScore` */
 export interface ModelScore {
   model_id: string;
+  /** Normalised utilities (0-1, higher is better). null = no rankable evidence; never zero-filled. */
   quality_score: number | null;
-  cost_score: number;
-  latency_score: number;
-  reliability_score: number;
-  risk_score: number;
-  preference_alignment: number;
+  cost_score: number | null;
+  latency_score: number | null;
+  reliability_score: number | null;
+  /** Data-handling suitability: higher = safer. */
+  risk_score: number | null;
+  preference_alignment: number | null;
   overall_score: number;
   score_breakdown?: Record<string, number | null>;
 }
@@ -434,11 +438,12 @@ export interface RoutingExplanation {
 
 /** `backend/app/schemas/response.py::ResponseEvaluation` */
 export interface ResponseEvaluation {
-  quality_score: number;
-  relevance_score: number;
-  completeness_score: number;
+  /** null when no response was produced, so nothing was evaluated. */
+  quality_score: number | null;
+  relevance_score: number | null;
+  completeness_score: number | null;
   /** Higher = riskier. */
-  risk_score: number;
+  risk_score: number | null;
   accepted: boolean;
   evaluation_reasons: string[];
   evaluation_method: string;
@@ -611,17 +616,101 @@ export interface EngineProfile {
   audience?: { kind: 'conversational' | 'developer'; category?: 'conversational' | 'developer_api'; ambiguous?: boolean; clarifying_question?: string | null; signals: string[]; required_model_types: string[]; prefers_free: boolean; requires_open_weights: boolean; method: string };
 }
 
+/** A model-level reference price, shown beside (never instead of) a model's own published price. */
+export interface ReferencePricing { input_per_million: number; output_per_million: number; currency: string; verified_at: string | null; source: string; url: string; basis: string }
+
+export interface DiscoveredPrice {
+  source: string; label: string; route_id: string | null; route_kind: string; input_per_million: number | null; output_per_million: number | null;
+  cache_read_per_million: number | null; cache_write_per_million: number | null; unit: string; raw: Record<string, unknown> | null; raw_unit: string | null;
+  retrieved_at: string | null; basis: string | null; note: string | null;
+}
+/** One result of one model on one research benchmark. Historical: never a current price or a live timing. */
+export interface DatasetRow {
+  benchmark: string; config: string; task_scope: string | null; n: number; score: number | null; input_tokens: number | null; output_tokens: number | null;
+  cost_usd: number | null; latency_s: number | null; run_from: string | null; run_to: string | null; empty_rate: number | null;
+  evidence: { value: number; sample_size: number; scope: string } | null; status: string; status_label: string; status_note: string;
+}
+export interface DatasetResult {
+  dataset: string; paper: string; year: number; arxiv: string; revision: string; url: string; licence: string; retrieved_at: string; dataset_model: string;
+  dataset_api_id: string | null; identity: string; identity_method: string; offering_id: string | null; similar_ids_not_attached: string[]; note: string | null;
+  rows: DatasetRow[];
+}
+export interface DiscoveredModel {
+  dataset_results?: DatasetResult[];
+  key: string; kind: 'catalogue' | 'aa_listing' | 'or_listing' | 'dataset_listing' | 'source_listing'; name: string; developer: string; description: string | null;
+  model_ids: { provider: string; id: string; listed: boolean; route_kind: string }[]; variants: string[];
+  sources: string[]; corroborated: boolean; aa_match: 'exact' | 'price_only' | null; match_status: string; match_basis: string | null;
+  verification: string; publication: string; lifecycle: string | null; availability: string; deprecated: boolean; expires_at: string | null;
+  context_window: number | null; max_output_tokens: number | null; input_modalities: string[]; output_modalities: string[]; supported_parameters: string[]; capabilities: string[];
+  prices: DiscoveredPrice[]; price_conflict: boolean;
+  execution_verified: boolean; released_at: string | null; released_at_kind: string | null;
+  adapter_supported: boolean; executable: boolean; routing_candidate: boolean; routing_note: string; updated_at: string | null;
+  metrics: ModelMetrics;
+}
+export interface DiscoveredPage {
+  sources?: SourceStatus[];
+  available: boolean; reason: string | null; items: DiscoveredModel[]; total: number; page: number; page_size: number; attribution: string;
+  counts: Record<'discovered' | 'retired' | 'published' | 'unverified' | 'openrouter' | 'artificial_analysis' | 'both' | 'priced' | 'price_conflicts' | 'executable' | 'routing_candidates' | 'aa_unmatched' | 'aa_ambiguous' | 'execution_verified' | 'openrouter_unmatched' | 'research_models' | 'research_unmatched' | 'pricing_free' | 'pricing_paid' | 'pricing_unknown' | 'task_evidence' | 'sources_unmatched', number> | null;
+}
+
+/** The backend's one metric record per model (services/model_metrics.py). */
+export interface ModelMetric {
+  key: string; label: string; status: string; display: string; value: number | null; unit: string | null; source: string | null; url: string | null;
+  verified_at: string | null; freshness: string | null; offering: string | null; method: string | null; note: string | null;
+  /** How ER-PCR may use it: rankable | eligibility | display_only | stale | unavailable | not_applicable */
+  use: string;
+  /** Task success only: one result per task type and benchmark. */
+  results?: TaskResult[];
+  /** Capability support only. */
+  states?: { label: string; state: 'supported' | 'unsupported' | 'unknown' }[];
+}
+export interface TaskResult {
+  scope: string; value: number | null; display: string; use: string; source: string; url: string | null; verified_at: string | null; note: string; setting: string | null; sample_size: number | null;
+}
+export interface MetricDimension { key: string; label: string; objective: string; keys: string[] }
+export interface MetricOffering {
+  pricing_class: 'free' | 'paid' | 'unknown';
+  source: string; label: string; route_id: string | null; route_kind: string; currency: string; unit: string; input_per_1k: number | null; output_per_1k: number | null;
+  cached_input_per_1k: number | null; cache_write_per_1k?: number | null; input_per_million: number | null; output_per_million: number | null; verified_at: string | null; freshness: string; note: string | null; basis: string | null;
+}
+/** One statement read from a product's official page, with the exact text it came from. */
+export interface ProductFact { field: string; text: string; quote: string; url: string; retrieved: string }
+export interface ModelMetrics { facts?: ProductFact[]; blank?: Record<string, string>; kind: 'product' | 'platform' | 'api_model'; metrics: Record<string, ModelMetric>; offerings: MetricOffering[]; available: number; applicable: number;
+  dimensions: MetricDimension[]; pricing_classes: ('free' | 'paid' | 'unknown')[] }
+export interface SourceStatus { source: string; label: string; last_success_at: string | null; status: string; overdue: boolean; consecutive_failures: number }
+
+/** The fallbacks of one routing decision, read from that decision's own ranking. */
+export interface FallbackItem {
+  model_id: string; model_name: string; provider: string; position: number; tied: boolean; tied_with_selected: boolean; score: number; gap_to_selected: number;
+  executable: boolean; evidence_gaps: string[]; reason: string;
+}
+export interface FallbackPlan { basis: string; decision_status: string | null; items: FallbackItem[]; note: string }
+
 export interface EngineMetricEvidence {
   dimension: string; raw_value: number | null; unit: string; provenance: string; confidence: number; missing: boolean; note: string;
   /** ER-PCR evidence tier: measured | documented | estimate | unverified_estimate | unknown. Only the first three may rank candidates. */
   tier?: string; used_in_ranking?: boolean; freshness?: string; source?: string | null; date?: string | null; sample_size?: number | null;
+  /** measured | documented | estimated | unverified | unknown | stale | conflicting | invalid */
+  status?: string;
+  /** Normalised utility (0-1, higher is better); null unless the evidence is rankable. */
+  utility?: number | null;
+  method?: string | null; url?: string | null; scope?: string | null;
+  /** Whether this cell ranked the query (ranks | rankable | display_only | unknown), as the backend decided. */
+  use?: { state: string; label: string };
+  /** Cost cells only: access-class utility, estimated or recorded request cost. */
+  basis?: { kind: string; label: string; explanation: string };
 }
+
+/** A real published figure about a model that does not rank it, with its source and the reason. */
+export interface EngineReference { metric: string; label: string; value: number | null; unit: string | null; source: string; url?: string | null; date?: string | null; note: string }
 
 export interface EngineCandidate {
   model_id: string; model_name: string; provider: string; entry_type: string; executable: boolean;
   utilities: Record<string, number | null>;
   contributions: Record<string, number>;
   evidence: Record<string, EngineMetricEvidence>;
+  references?: EngineReference[];
+  score_weights?: Record<string, number>;
   missing_dimensions: string[];
   confidence: number; utility: number; robust_score: number; rank: number;
   /** Best case if every unknown ranking objective were perfect (display only; never ranks). */
@@ -663,6 +752,9 @@ export interface EngineAttempt {
 }
 
 export interface EngineResult {
+  fallback_plan?: FallbackPlan;
+  positions?: Record<string, { position: number; tied: boolean }>;
+  model_metrics?: Record<string, ModelMetrics>;
   version: string;
   scoring_version: string;
   mode: RouteMode;
@@ -780,11 +872,11 @@ export interface RankedAlternative {
   model_name: string;
   provider: string;
   overall_score: number;
-  quality_score: number;
-  cost_score: number;
-  latency_score: number;
-  reliability_score: number;
-  risk_score: number;
+  quality_score: number | null;
+  cost_score: number | null;
+  latency_score: number | null;
+  reliability_score: number | null;
+  risk_score: number | null;
   score_breakdown?: Record<string, number>;
   description?: string | null;
   modality: string;

@@ -14,9 +14,11 @@ import { getDecisionTrace } from '../../services/trace.service';
 import { describeError } from '../../services/http';
 import { formatPercent, humanizeToken } from '../../utils/format';
 import type { EngineCandidate, EngineResult, RoutingHistoryEntry } from '../../types';
-import { DIMS, DIM_LABEL, buildFlow, buildReport, fmtMs, groupRejections, provenanceLabel, selectedCandidate, tieNote, whyHeadline } from './traceModel';
+import { DIMS, DIM_LABEL, buildFlow, buildReport, fmtMs, groupRejections, selectedCandidate, tieNote, whyHeadline } from './traceModel';
 import type { Dim, FlowNode, StepState } from './traceModel';
 
+import { evidenceState, rawValueText } from '../../utils/evidence';
+import { positionText } from '../../utils/metrics';
 const STATE_TEXT: Record<StepState, string> = { done: 'Completed', skipped: 'Not run', failed: 'Failed', warn: 'Needs attention', idle: 'Not recorded' };
 const fmt = (v: number | null | undefined, d = 3) => (typeof v === 'number' && Number.isFinite(v) ? v.toFixed(d) : '—');
 
@@ -282,9 +284,8 @@ function NodeDetail({ e, id }: { e: EngineResult; id: string }) {
         ['Cost', e.normalization ? humanizeToken(e.normalization.cost_basis) : '—'],
         ['Ties', 'Resolved by the approved-list order and labelled as such'],
       ]} /> : <Tiles rows={[
-        ['Method', 'Weighted sum of per-objective utilities, ranked by a pessimistic robust score', true],
-        ['Missing-data policy', e.scoring_config ? `${humanizeToken(e.scoring_config.missing_policy)} · unknown scores 0, never an average` : '—'],
-        ['Uncertainty penalty', fmt(e.scoring_config?.uncertainty_penalty ?? e.normalization?.uncertainty_penalty, 2)],
+        ['Method', 'ER-PCR: weighted sum over task fit and the objectives you prioritised, counting only rankable evidence', true],
+        ['Missing-data policy', 'An unverified value earns no credit and is listed as a gap. It is never an average or a default; a separate best-case bound is shown and never ranks.', true],
         ['Cost basis', e.normalization ? `${humanizeToken(e.normalization.cost_basis)}` : '—'], ['Latency basis', e.normalization ? humanizeToken(e.normalization.latency_basis) : '—'],
       ]} />;
     }
@@ -352,7 +353,7 @@ function FunnelSection({ e }: { e: EngineResult }) {
     { k: 'Considered', v: cs.considered, note: 'After lifecycle checks' },
     { k: 'Eligible', v: cs.eligible, note: 'Passed every hard constraint' },
     { k: 'Scored', v: cs.scored, note: 'Ranked on the objectives' },
-    { k: 'Selected', v: cs.selected, note: 'Highest robust score' },
+    { k: 'Selected', v: cs.selected, note: 'Highest evidence-supported score' },
   ]) : [];
   const max = Math.max(1, ...steps.map((s) => s.v));
   return (
@@ -413,7 +414,7 @@ function EcosystemRanking({ e }: { e: EngineResult }) {
               const f = c.fit_breakdown ?? {};
               return (
                 <tr key={c.model_id} data-selected={c.model_id === selId}>
-                  <td className="rank">{c.rank}</td>
+                  <td className="rank">{positionText(e.positions, c.model_id, c.rank)}</td>
                   <td><strong>{c.model_name}</strong><small>{c.provider}{c.model_id === selId ? ' · Best Match' : ''}{c.category_role === 'secondary' ? ' · also serves this category' : ''}</small></td>
                   <td className="num">{asked.length ? fmt(f.feature_fit, 2) : '—'}</td>
                   <td className="num">{f.intent_fit != null ? fmt(f.intent_fit, 2) : '—'}</td>
@@ -441,16 +442,16 @@ function RankingSection({ e }: { e: EngineResult }) {
   const w = e.preferences.weights;
   const selId = e.selection.selected_model_id;
   return (
-    <Card id="xai-rank-title" title="Multi-objective scoring" sub="Utilities are 0–1, higher is better. Ranking uses a pessimistic robust score that discounts weak evidence. A dash means unknown, never zero."
+    <Card id="xai-rank-title" title="Multi-objective scoring" sub="Utilities are 0–1, higher is better (for risk, higher means safer). A dash means there is no rankable evidence; it is not zero."
       right={<ul className="xai-weights-inline" aria-label="Objective weights">{DIMS.map((d) => <li key={d}><i data-dim={d} />{DIM_LABEL[d]} <b>{formatPercent(w[d] ?? 0, 0)}</b></li>)}</ul>}>
       <div className="xai-table-wrap">
         <table className="xai-table">
-          <caption className="sr-only">Eligible candidates ranked by robust score with per-objective utilities</caption>
-          <thead><tr><th>#</th><th>Model</th>{DIMS.map((d) => <th key={d} className="num">{DIM_LABEL[d]}</th>)}<th className="num">Robust score</th><th>Score composition</th></tr></thead>
+          <caption className="sr-only">Eligible candidates ranked by evidence-supported score with per-objective utilities</caption>
+          <thead><tr><th>#</th><th>Model</th>{DIMS.map((d) => <th key={d} className="num">{DIM_LABEL[d]}</th>)}<th className="num">Score</th><th>Score composition</th></tr></thead>
           <tbody>
             {rows.map((c) => (
               <tr key={c.model_id} data-selected={c.model_id === selId}>
-                <td className="rank">{c.rank}</td>
+                <td className="rank">{positionText(e.positions, c.model_id, c.rank)}</td>
                 <td><strong>{c.model_name}</strong><small>{c.provider}{c.model_id === selId ? ' · selected' : ''}{c.pareto_optimal ? ' · Pareto-optimal' : ''}</small></td>
                 {DIMS.map((d) => (
                   <td key={d} className="num" data-missing={c.utilities[d] == null}>
@@ -507,7 +508,7 @@ function WhySection({ e }: { e: EngineResult }) {
           ) : null}
         </Card>
         <div className="xai-col">
-          <Card id="xai-alt-title" title="Suggested alternatives" sub="Ranks 2 to 4 of the same ranking, and where they fell short.">
+          <Card id="xai-alt-title" title="Suggested alternatives" sub="Next in this query's ranking, and where they fell short. “=” marks equal positions.">
             {alts.length ? (
               <div className="xai-table-wrap xai-flush">
                 <table className="xai-table xai-compact">
@@ -515,7 +516,7 @@ function WhySection({ e }: { e: EngineResult }) {
                   <tbody>
                     {alts.map((c) => (
                       <tr key={c.model_id}>
-                        <td className="rank">{c.rank}</td>
+                        <td className="rank">{positionText(e.positions, c.model_id, c.rank)}</td>
                         <td><strong>{c.model_name}</strong><small>{reasonFor(c.model_id) ?? c.provider}</small></td>
                         <td className="num score"><strong>{fmt(c.robust_score)}</strong></td>
                         <td className="num">{top ? fmt(c.robust_score - top.robust_score, 3) : '—'}</td>
@@ -559,7 +560,7 @@ function EvidenceSection({ e }: { e: EngineResult }) {
           ['Documented strengths', (top.strengths ?? []).map(humanizeToken).join(', ') || 'None recorded', true],
           ['Matched what you asked for', (top.matched_features ?? []).map(humanizeToken).join(', ') || (e.profile.category?.features.length ? 'None' : 'Nothing specific was asked'), true],
           ['Not documented for this product', (top.unmet_features ?? []).map(humanizeToken).join(', ') || 'None'],
-          ['Measured quality, price, latency', 'Unavailable for every approved product. Never estimated.'],
+          ['Quality, latency, reliability, risk', 'No verified data for any approved product. Left unknown, never estimated.'],
         ]} />
         {match?.external_url ? <p className="xai-muted"><a className="xai-link" href={match.external_url} target="_blank" rel="noopener noreferrer">Open {top.model_name}<ExternalLink aria-hidden="true" /></a></p> : null}
         {e.explanation.unavailable_data.length ? <ul className="xai-rows xai-rows-tight">{e.explanation.unavailable_data.map((u) => <li key={u}><span className="xai-ico" data-tone="neutral"><Info aria-hidden="true" /></span><p>{u}</p></li>)}</ul> : null}
@@ -567,21 +568,21 @@ function EvidenceSection({ e }: { e: EngineResult }) {
     );
   }
   return (
-    <Card id="xai-ev-title" title="Where each number comes from" sub={`Evidence for ${top.model_name}. Measured, provider-reported and estimated values are labelled separately.`}>
+    <Card id="xai-ev-title" title="Where each number comes from" sub={`Evidence for ${top.model_name}, as recorded by the router. Unknown values are left unknown.`}>
       <div className="xai-table-wrap">
         <table className="xai-table">
-          <thead><tr><th>Objective</th><th className="num">Value</th><th>Source</th><th className="num">Evidence confidence</th><th>Note</th></tr></thead>
+          <thead><tr><th>Objective</th><th className="num">Recorded value</th><th>Evidence</th><th className="num">Utility used</th><th>Note</th></tr></thead>
           <tbody>
             {DIMS.map((d) => {
               const ev = top.evidence[d];
-              const missing = !ev || ev.missing;
+              const state = ev ? evidenceState(ev) : null;
               return (
                 <tr key={d}>
                   <td><strong>{DIM_LABEL[d]}</strong></td>
-                  <td className="num">{missing || ev.raw_value == null ? 'Unavailable' : `${fmt(ev.raw_value, 3)} ${ev.unit}`}</td>
-                  <td><span className="xai-src" data-kind={missing ? 'unavailable' : /measured|observed/.test(ev.provenance) ? 'measured' : ev.provenance === 'estimated' || /estimate/.test(ev.unit) ? 'estimated' : 'reported'}>{missing ? 'Unavailable' : provenanceLabel(ev.provenance)}</span></td>
-                  <td className="num">{missing ? '—' : fmt(ev.confidence, 2)}</td>
-                  <td className="muted">{ev?.note ?? ''}</td>
+                  <td className="num">{(ev && rawValueText(ev)) ?? state?.empty ?? 'No verified data'}</td>
+                  <td><span className="xai-src" data-kind={!ev || state?.tone === 'none' || state?.tone === 'caution' ? 'unavailable' : ev.status === 'measured' ? 'measured' : ev.status === 'estimated' ? 'estimated' : 'reported'}>{state?.label ?? 'Unknown'}</span></td>
+                  <td className="num">{!ev || ev.utility === null || ev.utility === undefined ? '—' : fmt(ev.utility, 2)}</td>
+                  <td className="muted">{ev?.basis ? `${ev.basis.label}. ` : ''}{ev?.use ? `${ev.use.label}. ` : ''}{ev?.note ?? ''}</td>
                 </tr>
               );
             })}

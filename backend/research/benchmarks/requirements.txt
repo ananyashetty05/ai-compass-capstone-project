@@ -1,0 +1,4 @@
+# Only for the offline research pipeline in research/benchmarks (not an application dependency)
+pandas==2.2.3
+pyarrow==19.0.1
+PyYAML>=6,<7

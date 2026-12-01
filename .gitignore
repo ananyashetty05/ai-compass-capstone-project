@@ -13,3 +13,7 @@ dist/
 *.db-shm
 *.db-wal
 *.zip
+
+# Supplied Epoch AI snapshot files (CC BY 4.0; underlying benchmarks have their own terms). Kept locally, not committed.
+/benchmark_data/
+/AI Models public table.csv

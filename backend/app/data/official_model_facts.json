@@ -21,7 +21,9 @@
   "gemini_argon": "https://ai.google.dev/gemini-api/docs/models/gemini-4-argon.md.txt",
   "gemini_flash": "https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash.md.txt",
   "gemini_embedding": "https://ai.google.dev/gemini-api/docs/models/gemini-embedding-2.md.txt",
-  "anthropic_overview": "https://platform.claude.com/docs/en/about-claude/models/overview.md"
+  "anthropic_overview": "https://platform.claude.com/docs/en/about-claude/models/overview.md",
+  "anthropic_pricing": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+  "gemini_pricing": "https://ai.google.dev/gemini-api/docs/pricing.md.txt"
  },
  "models": [
   {"developer": "sarvam", "provider": "Sarvam AI", "model_id": "bulbul:v3", "name": "Bulbul v3", "claims": [
@@ -67,13 +69,13 @@
      "languages": {"page": "openai_tts_guide", "section": ["## Supported languages", "## Custom voices"], "format": "names", "directions": ["input", "output"]}}]},
   {"developer": "openai", "provider": "OpenAI", "model_id": "gpt-transcribe", "name": "GPT-Transcribe", "claims": [
     {"capability": "speech-to-text", "page": "openai_transcribe", "in": ["audio"], "out": ["text"], "evidence": ["High-accuracy speech-to-text model", "`gpt-transcribe`"]}]},
-  {"developer": "openai", "provider": "OpenAI", "model_id": "gpt-6.2-sol", "name": "GPT-6.2 Sol", "claims": [
+  {"developer": "openai", "provider": "OpenAI", "model_id": "gpt-6.2-sol", "price": {"page": "openai_sol", "format": "openai_model_page"}, "name": "GPT-6.2 Sol", "claims": [
     {"capability": "general-assistant", "in": ["text"], "out": ["text"], "page": "openai_sol", "evidence": ["go-to model for everyday work", "`gpt-6.2-sol`"]},
     {"capability": "text-generation", "page": "openai_sol", "in": ["text"], "out": ["text"], "evidence": ["accepts text and image inputs and produces text"]},
     {"capability": "image_understanding", "page": "openai_sol", "in": ["image"], "out": ["text"], "evidence": ["accepts text and image inputs and produces text"]},
     {"capability": "coding", "page": "openai_sol", "in": ["text"], "out": ["text"], "evidence": ["from coding to powering agents at scale"]},
     {"capability": "reasoning", "page": "openai_sol", "in": ["text"], "out": ["text"], "evidence": ["reasoning effort"]}]},
-  {"developer": "openai", "provider": "OpenAI", "model_id": "gpt-6.2-astra", "name": "GPT-6.2 Astra", "claims": [
+  {"developer": "openai", "provider": "OpenAI", "model_id": "gpt-6.2-astra", "price": {"page": "openai_astra", "format": "openai_model_page"}, "name": "GPT-6.2 Astra", "claims": [
     {"capability": "text-generation", "page": "openai_astra", "in": ["text"], "out": ["text"], "evidence": ["It accepts text and images and responds with text"]},
     {"capability": "image_understanding", "page": "openai_astra", "in": ["image"], "out": ["text"], "evidence": ["It accepts text and images and responds with text"]},
     {"capability": "coding", "page": "openai_astra", "in": ["text"], "out": ["text"], "evidence": ["can build and revise software"]},
@@ -91,13 +93,13 @@
   {"developer": "google", "provider": "Google", "model_id": "gemini-3.5-live-translate-preview", "name": "Gemini 3.5 Live Translate (preview)", "claims": [
     {"capability": "speech-translation", "page": "gemini_translate_model", "in": ["audio"], "out": ["audio", "text"], "evidence": ["audio-to-audio model optimized for real-time translation of spoken conversations", "bidirectional translation"],
      "languages": {"page": "gemini_translate_guide", "section": ["## Supported languages", "## What's next"], "format": "table_codes", "directions": ["input", "output"]}}]},
-  {"developer": "google", "provider": "Google", "model_id": "gemini-4-argon", "name": "Gemini 4 Argon", "claims": [
+  {"developer": "google", "provider": "Google", "model_id": "gemini-4-argon", "price": {"page": "gemini_pricing", "format": "google_table"}, "name": "Gemini 4 Argon", "claims": [
     {"capability": "text-generation", "page": "gemini_argon", "in": ["text"], "out": ["text"], "evidence": ["**Inputs** Text, Image, Video, Audio, and PDF **Output** Text"]},
     {"capability": "image_understanding", "page": "gemini_argon", "in": ["image"], "out": ["text"], "evidence": ["**Inputs** Text, Image, Video, Audio, and PDF **Output** Text"]},
     {"capability": "video-understanding", "page": "gemini_argon", "in": ["video"], "out": ["text"], "evidence": ["**Inputs** Text, Image, Video, Audio, and PDF **Output** Text"]},
     {"capability": "reasoning", "page": "gemini_argon", "in": ["text"], "out": ["text"], "evidence": ["frontier reasoning model"]},
     {"capability": "tool_calling", "page": "gemini_argon", "in": ["text"], "out": ["text"], "supported_badge": "Function calling", "evidence": ["`gemini-4-argon`"]}]},
-  {"developer": "google", "provider": "Google", "model_id": "gemini-3.8-flash", "name": "Gemini 3.8 Flash", "claims": [
+  {"developer": "google", "provider": "Google", "model_id": "gemini-3.8-flash", "price": {"page": "gemini_pricing", "format": "google_table"}, "name": "Gemini 3.8 Flash", "claims": [
     {"capability": "text-generation", "page": "gemini_flash", "in": ["text"], "out": ["text"], "evidence": ["**Inputs** Text, Image, Video, Audio, and PDF **Output** Text"]},
     {"capability": "image_understanding", "page": "gemini_flash", "in": ["image"], "out": ["text"], "evidence": ["**Inputs** Text, Image, Video, Audio, and PDF **Output** Text"]},
     {"capability": "video-understanding", "page": "gemini_flash", "in": ["video"], "out": ["text"], "evidence": ["**Inputs** Text, Image, Video, Audio, and PDF **Output** Text"]},
@@ -106,14 +108,14 @@
   {"developer": "google", "provider": "Google", "model_id": "gemini-embedding-2", "name": "Gemini Embedding 2", "claims": [
     {"capability": "embedding", "page": "gemini_embedding", "in": ["text", "image", "video", "audio"], "out": ["embeddings"], "evidence": ["multimodal embedding model", "`gemini-embedding-2`"]}]},
 
-  {"developer": "anthropic", "provider": "Anthropic", "model_id": "claude-opus-5-5", "name": "Claude Opus 5.5", "claims": [
+  {"developer": "anthropic", "provider": "Anthropic", "model_id": "claude-opus-5-5", "price": {"page": "anthropic_pricing", "format": "anthropic_table"}, "name": "Claude Opus 5.5", "claims": [
     {"capability": "general-assistant", "in": ["text"], "out": ["text"], "page": "anthropic_overview", "evidence": ["start with [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview) for most workloads"]},
     {"capability": "text-generation", "page": "anthropic_overview", "in": ["text"], "out": ["text"], "evidence": ["All current models support text and image input, text output", "`claude-opus-5-5`"]},
     {"capability": "image_understanding", "page": "anthropic_overview", "in": ["image"], "out": ["text"], "evidence": ["All current models support text and image input, text output", "`claude-opus-5-5`"]},
     {"capability": "tool_calling", "page": "anthropic_overview", "in": ["text"], "out": ["text"], "evidence": ["vision, and tool use", "`claude-opus-5-5`"]},
     {"capability": "reasoning", "page": "anthropic_overview", "in": ["text"], "out": ["text"], "evidence": ["Adaptive thinking lets the model decide how much to think", "`claude-opus-5-5`"]},
     {"capability": "coding", "page": "anthropic_overview", "in": ["text"], "out": ["text"], "evidence": ["For long-running agentic coding and knowledge work", "`claude-opus-5-5`"]}]},
-  {"developer": "anthropic", "provider": "Anthropic", "model_id": "claude-sonnet-5-5", "name": "Claude Sonnet 5.5", "claims": [
+  {"developer": "anthropic", "provider": "Anthropic", "model_id": "claude-sonnet-5-5", "price": {"page": "anthropic_pricing", "format": "anthropic_table"}, "name": "Claude Sonnet 5.5", "claims": [
     {"capability": "text-generation", "page": "anthropic_overview", "in": ["text"], "out": ["text"], "evidence": ["All current models support text and image input, text output", "`claude-sonnet-5-5`"]},
     {"capability": "image_understanding", "page": "anthropic_overview", "in": ["image"], "out": ["text"], "evidence": ["All current models support text and image input, text output", "`claude-sonnet-5-5`"]},
     {"capability": "tool_calling", "page": "anthropic_overview", "in": ["text"], "out": ["text"], "evidence": ["vision, and tool use", "`claude-sonnet-5-5`"]},

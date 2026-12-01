@@ -1,0 +1,699 @@
+{
+ "catalogue_snapshot": {
+  "source": "export of the discovery view of the development registry",
+  "taken_at": "2026-12-01T16:32:26.640509+00:00"
+ },
+ "data_retrieved_at": "2026-12-01T16:21:42.453446+00:00",
+ "dataset_revisions": {
+  "llmrouterbench": "b95870f9e60c589e82f7972c91ffa8de9ca89f85",
+  "routerbench": "784021482c3f320c6619ed4b3bb3b41a21424fcb",
+  "xroutebench": "ea4b6e1b29d9a734f55f0a637baf326bad6aa681"
+ },
+ "records": [
+  {
+   "date": "2025-10-24",
+   "kind": "benchmark",
+   "method": "benchmark_evidence_v1: mean score over the 520 evidence-partition queries answered by all 8 compared models",
+   "metric": "quality",
+   "model_id": "deepseek/deepseek-v3.1-terminus",
+   "provenance": {
+    "canonical_key": "deepseek:deepseek-3.1-terminus",
+    "dataset_model": "deepseek-v3.1-terminus",
+    "dataset_revision": "b95870f9e60c",
+    "identity": "exact",
+    "identity_method": "complete provider id equal; id from authors' configuration data_collector_proprietary_model_config.yaml @ 811df08b1b37",
+    "queries_sha256": "16eed824dec424061e5ff60c92aabedaf9201bfd62c88db1af003e61653dd092",
+    "split": "seeded hash: evidence"
+   },
+   "rationale": "Historical benchmark result for livecodebench tasks, not a measurement of this endpoint today. Benchmarked as 'deepseek-v3.1-terminus' (authors\u2019 listed provider id).",
+   "sample_size": 520,
+   "scope": "coding",
+   "source": "llmrouterbench livecodebench (NPULH/LLMRouterBench @ b95870f9e60c, arXiv:2601.07206)",
+   "tier": 3,
+   "unit": "0-1 share of benchmark tasks solved (the dataset's own automatic score)",
+   "url": "https://huggingface.co/datasets/NPULH/LLMRouterBench/tree/b95870f9e60c",
+   "value": 0.701923
+  },
+  {
+   "date": "2025-10-13",
+   "kind": "benchmark",
+   "method": "benchmark_evidence_v1: mean score over the 520 evidence-partition queries answered by all 8 compared models",
+   "metric": "quality",
+   "model_id": "google/gemini-2.5-flash",
+   "provenance": {
+    "canonical_key": "google:gemini-2.5-flash",
+    "dataset_model": "gemini-2.5-flash",
+    "dataset_revision": "b95870f9e60c",
+    "identity": "exact",
+    "identity_method": "complete provider id equal; id from authors' configuration data_collector_proprietary_model_config.yaml @ 811df08b1b37",
+    "queries_sha256": "16eed824dec424061e5ff60c92aabedaf9201bfd62c88db1af003e61653dd092",
+    "split": "seeded hash: evidence"
+   },
+   "rationale": "Historical benchmark result for livecodebench tasks, not a measurement of this endpoint today. Benchmarked as 'gemini-2.5-flash' (authors\u2019 listed provider id).",
+   "sample_size": 520,
+   "scope": "coding",
+   "source": "llmrouterbench livecodebench (NPULH/LLMRouterBench @ b95870f9e60c, arXiv:2601.07206)",
+   "tier": 3,
+   "unit": "0-1 share of benchmark tasks solved (the dataset's own automatic score)",
+   "url": "https://huggingface.co/datasets/NPULH/LLMRouterBench/tree/b95870f9e60c",
+   "value": 0.628846
+  },
+  {
+   "date": "2025-10-13",
+   "kind": "benchmark",
+   "method": "benchmark_evidence_v1: mean score over the 520 evidence-partition queries answered by all 8 compared models",
+   "metric": "quality",
+   "model_id": "google/gemini-2.5-pro",
+   "provenance": {
+    "canonical_key": "google:gemini-2.5-pro",
+    "dataset_model": "gemini-2.5-pro",
+    "dataset_revision": "b95870f9e60c",
+    "identity": "exact",
+    "identity_method": "complete provider id equal; id from authors' configuration data_collector_proprietary_model_config.yaml @ 811df08b1b37",
+    "queries_sha256": "16eed824dec424061e5ff60c92aabedaf9201bfd62c88db1af003e61653dd092",
+    "split": "seeded hash: evidence"
+   },
+   "rationale": "Historical benchmark result for livecodebench tasks, not a measurement of this endpoint today. Benchmarked as 'gemini-2.5-pro' (authors\u2019 listed provider id).",
+   "sample_size": 520,
+   "scope": "coding",
+   "source": "llmrouterbench livecodebench (NPULH/LLMRouterBench @ b95870f9e60c, arXiv:2601.07206)",
+   "tier": 3,
+   "unit": "0-1 share of benchmark tasks solved (the dataset's own automatic score)",
+   "url": "https://huggingface.co/datasets/NPULH/LLMRouterBench/tree/b95870f9e60c",
+   "value": 0.811538
+  },
+  {
+   "date": "2025-10-17",
+   "kind": "benchmark",
+   "method": "benchmark_evidence_v1: mean score over the 520 evidence-partition queries answered by all 8 compared models",
+   "metric": "quality",
+   "model_id": "z-ai/glm-4.6",
+   "provenance": {
+    "canonical_key": "zhipu:glm-4.6",
+    "dataset_model": "glm-4.6",
+    "dataset_revision": "b95870f9e60c",
+    "identity": "exact",
+    "identity_method": "complete provider id equal; id from authors' configuration data_collector_proprietary_model_config.yaml @ 811df08b1b37",
+    "queries_sha256": "16eed824dec424061e5ff60c92aabedaf9201bfd62c88db1af003e61653dd092",
+    "split": "seeded hash: evidence"
+   },
+   "rationale": "Historical benchmark result for livecodebench tasks, not a measurement of this endpoint today. Benchmarked as 'glm-4.6' (authors\u2019 listed provider id).",
+   "sample_size": 520,
+   "scope": "coding",
+   "source": "llmrouterbench livecodebench (NPULH/LLMRouterBench @ b95870f9e60c, arXiv:2601.07206)",
+   "tier": 3,
+   "unit": "0-1 share of benchmark tasks solved (the dataset's own automatic score)",
+   "url": "https://huggingface.co/datasets/NPULH/LLMRouterBench/tree/b95870f9e60c",
+   "value": 0.646154
+  },
+  {
+   "date": "2025-10-13",
+   "kind": "benchmark",
+   "method": "benchmark_evidence_v1: mean score over the 520 evidence-partition queries answered by all 8 compared models",
+   "metric": "quality",
+   "model_id": "openai/gpt-5",
+   "provenance": {
+    "canonical_key": "openai:gpt-5",
+    "dataset_model": "gpt-5",
+    "dataset_revision": "b95870f9e60c",
+    "identity": "exact",
+    "identity_method": "complete provider id equal; id from authors' configuration data_collector_proprietary_model_config.yaml @ 811df08b1b37",
+    "queries_sha256": "16eed824dec424061e5ff60c92aabedaf9201bfd62c88db1af003e61653dd092",
+    "split": "seeded hash: evidence"
+   },
+   "rationale": "Historical benchmark result for livecodebench tasks, not a measurement of this endpoint today. Benchmarked as 'gpt-5' (authors\u2019 listed provider id).",
+   "sample_size": 520,
+   "scope": "coding",
+   "source": "llmrouterbench livecodebench (NPULH/LLMRouterBench @ b95870f9e60c, arXiv:2601.07206)",
+   "tier": 3,
+   "unit": "0-1 share of benchmark tasks solved (the dataset's own automatic score)",
+   "url": "https://huggingface.co/datasets/NPULH/LLMRouterBench/tree/b95870f9e60c",
+   "value": 0.863462
+  },
+  {
+   "date": "2025-10-17",
+   "kind": "benchmark",
+   "method": "benchmark_evidence_v1: mean score over the 520 evidence-partition queries answered by all 8 compared models",
+   "metric": "quality",
+   "model_id": "moonshotai/kimi-k2-0905",
+   "provenance": {
+    "canonical_key": "moonshot:kimi-k-2",
+    "dataset_model": "kimi-k2-0905",
+    "dataset_revision": "b95870f9e60c",
+    "identity": "exact",
+    "identity_method": "complete provider id equal; id from authors' configuration data_collector_proprietary_model_config.yaml @ 811df08b1b37",
+    "queries_sha256": "16eed824dec424061e5ff60c92aabedaf9201bfd62c88db1af003e61653dd092",
+    "split": "seeded hash: evidence"
+   },
+   "rationale": "Historical benchmark result for livecodebench tasks, not a measurement of this endpoint today. Benchmarked as 'kimi-k2-0905' (authors\u2019 listed provider id).",
+   "sample_size": 520,
+   "scope": "coding",
+   "source": "llmrouterbench livecodebench (NPULH/LLMRouterBench @ b95870f9e60c, arXiv:2601.07206)",
+   "tier": 3,
+   "unit": "0-1 share of benchmark tasks solved (the dataset's own automatic score)",
+   "url": "https://huggingface.co/datasets/NPULH/LLMRouterBench/tree/b95870f9e60c",
+   "value": 0.705769
+  },
+  {
+   "date": "2025-10-13",
+   "kind": "benchmark",
+   "method": "benchmark_evidence_v1: mean score over the 520 evidence-partition queries answered by all 8 compared models",
+   "metric": "quality",
+   "model_id": "qwen/qwen3-235b-a22b-2507",
+   "provenance": {
+    "canonical_key": "alibaba:qwen-3-235b",
+    "dataset_model": "qwen3-235b-a22b-2507",
+    "dataset_revision": "b95870f9e60c",
+    "identity": "exact",
+    "identity_method": "complete provider id equal; id from authors' configuration data_collector_proprietary_model_config.yaml @ 811df08b1b37",
+    "queries_sha256": "16eed824dec424061e5ff60c92aabedaf9201bfd62c88db1af003e61653dd092",
+    "split": "seeded hash: evidence"
+   },
+   "rationale": "Historical benchmark result for livecodebench tasks, not a measurement of this endpoint today. Benchmarked as 'qwen3-235b-a22b-2507' (authors\u2019 listed provider id).",
+   "sample_size": 520,
+   "scope": "coding",
+   "source": "llmrouterbench livecodebench (NPULH/LLMRouterBench @ b95870f9e60c, arXiv:2601.07206)",
+   "tier": 3,
+   "unit": "0-1 share of benchmark tasks solved (the dataset's own automatic score)",
+   "url": "https://huggingface.co/datasets/NPULH/LLMRouterBench/tree/b95870f9e60c",
+   "value": 0.667308
+  },
+  {
+   "date": "2025-10-19",
+   "kind": "benchmark",
+   "method": "benchmark_evidence_v1: mean score over the 520 evidence-partition queries answered by all 8 compared models",
+   "metric": "quality",
+   "model_id": "qwen/qwen3-235b-a22b-thinking-2507",
+   "provenance": {
+    "canonical_key": "alibaba:qwen-3-thinking-235b",
+    "dataset_model": "qwen3-235b-a22b-thinking-2507",
+    "dataset_revision": "b95870f9e60c",
+    "identity": "exact",
+    "identity_method": "complete provider id equal; id from authors' configuration data_collector_proprietary_model_config.yaml @ 811df08b1b37",
+    "queries_sha256": "16eed824dec424061e5ff60c92aabedaf9201bfd62c88db1af003e61653dd092",
+    "split": "seeded hash: evidence"
+   },
+   "rationale": "Historical benchmark result for livecodebench tasks, not a measurement of this endpoint today. Benchmarked as 'qwen3-235b-a22b-thinking-2507' (authors\u2019 listed provider id).",
+   "sample_size": 520,
+   "scope": "coding",
+   "source": "llmrouterbench livecodebench (NPULH/LLMRouterBench @ b95870f9e60c, arXiv:2601.07206)",
+   "tier": 3,
+   "unit": "0-1 share of benchmark tasks solved (the dataset's own automatic score)",
+   "url": "https://huggingface.co/datasets/NPULH/LLMRouterBench/tree/b95870f9e60c",
+   "value": 0.8
+  },
+  {
+   "date": "2025-11-05",
+   "kind": "benchmark",
+   "method": "benchmark_evidence_v1: mean score over the 72 evidence-partition queries answered by all 6 compared models",
+   "metric": "quality",
+   "model_id": "deepseek/deepseek-v3.1-terminus",
+   "provenance": {
+    "canonical_key": "deepseek:deepseek-3.1-terminus",
+    "dataset_model": "deepseek-v3.1-terminus",
+    "dataset_revision": "b95870f9e60c",
+    "identity": "exact",
+    "identity_method": "complete provider id equal; id from authors' configuration data_collector_proprietary_model_config.yaml @ 811df08b1b37",
+    "queries_sha256": "2fc7053baef7cb0bbbe60e3319909ee8b87a7b58df46f0973360bcdd3818361b",
+    "split": "seeded hash: evidence"
+   },
+   "rationale": "Historical benchmark result for livemathbench problems, not a measurement of this endpoint today. Benchmarked as 'deepseek-v3.1-terminus' (authors\u2019 listed provider id).",
+   "sample_size": 72,
+   "scope": "math",
+   "source": "llmrouterbench livemathbench (NPULH/LLMRouterBench @ b95870f9e60c, arXiv:2601.07206)",
+   "tier": 3,
+   "unit": "0-1 share of benchmark tasks solved (the dataset's own automatic score)",
+   "url": "https://huggingface.co/datasets/NPULH/LLMRouterBench/tree/b95870f9e60c",
+   "value": 0.75
+  },
+  {
+   "date": "2025-11-05",
+   "kind": "benchmark",
+   "method": "benchmark_evidence_v1: mean score over the 72 evidence-partition queries answered by all 6 compared models",
+   "metric": "quality",
+   "model_id": "google/gemini-2.5-flash",
+   "provenance": {
+    "canonical_key": "google:gemini-2.5-flash",
+    "dataset_model": "gemini-2.5-flash",
+    "dataset_revision": "b95870f9e60c",
+    "identity": "exact",
+    "identity_method": "complete provider id equal; id from authors' configuration data_collector_proprietary_model_config.yaml @ 811df08b1b37",
+    "queries_sha256": "2fc7053baef7cb0bbbe60e3319909ee8b87a7b58df46f0973360bcdd3818361b",
+    "split": "seeded hash: evidence"
+   },
+   "rationale": "Historical benchmark result for livemathbench problems, not a measurement of this endpoint today. Benchmarked as 'gemini-2.5-flash' (authors\u2019 listed provider id).",
+   "sample_size": 72,
+   "scope": "math",
+   "source": "llmrouterbench livemathbench (NPULH/LLMRouterBench @ b95870f9e60c, arXiv:2601.07206)",
+   "tier": 3,
+   "unit": "0-1 share of benchmark tasks solved (the dataset's own automatic score)",
+   "url": "https://huggingface.co/datasets/NPULH/LLMRouterBench/tree/b95870f9e60c",
+   "value": 0.736111
+  },
+  {
+   "date": "2025-11-05",
+   "kind": "benchmark",
+   "method": "benchmark_evidence_v1: mean score over the 72 evidence-partition queries answered by all 6 compared models",
+   "metric": "quality",
+   "model_id": "google/gemini-2.5-pro",
+   "provenance": {
+    "canonical_key": "google:gemini-2.5-pro",
+    "dataset_model": "gemini-2.5-pro",
+    "dataset_revision": "b95870f9e60c",
+    "identity": "exact",
+    "identity_method": "complete provider id equal; id from authors' configuration data_collector_proprietary_model_config.yaml @ 811df08b1b37",
+    "queries_sha256": "2fc7053baef7cb0bbbe60e3319909ee8b87a7b58df46f0973360bcdd3818361b",
+    "split": "seeded hash: evidence"
+   },
+   "rationale": "Historical benchmark result for livemathbench problems, not a measurement of this endpoint today. Benchmarked as 'gemini-2.5-pro' (authors\u2019 listed provider id).",
+   "sample_size": 72,
+   "scope": "math",
+   "source": "llmrouterbench livemathbench (NPULH/LLMRouterBench @ b95870f9e60c, arXiv:2601.07206)",
+   "tier": 3,
+   "unit": "0-1 share of benchmark tasks solved (the dataset's own automatic score)",
+   "url": "https://huggingface.co/datasets/NPULH/LLMRouterBench/tree/b95870f9e60c",
+   "value": 0.527778
+  },
+  {
+   "date": "2025-11-05",
+   "kind": "benchmark",
+   "method": "benchmark_evidence_v1: mean score over the 72 evidence-partition queries answered by all 6 compared models",
+   "metric": "quality",
+   "model_id": "openai/gpt-5",
+   "provenance": {
+    "canonical_key": "openai:gpt-5",
+    "dataset_model": "gpt-5",
+    "dataset_revision": "b95870f9e60c",
+    "identity": "exact",
+    "identity_method": "complete provider id equal; id from authors' configuration data_collector_proprietary_model_config.yaml @ 811df08b1b37",
+    "queries_sha256": "2fc7053baef7cb0bbbe60e3319909ee8b87a7b58df46f0973360bcdd3818361b",
+    "split": "seeded hash: evidence"
+   },
+   "rationale": "Historical benchmark result for livemathbench problems, not a measurement of this endpoint today. Benchmarked as 'gpt-5' (authors\u2019 listed provider id).",
+   "sample_size": 72,
+   "scope": "math",
+   "source": "llmrouterbench livemathbench (NPULH/LLMRouterBench @ b95870f9e60c, arXiv:2601.07206)",
+   "tier": 3,
+   "unit": "0-1 share of benchmark tasks solved (the dataset's own automatic score)",
+   "url": "https://huggingface.co/datasets/NPULH/LLMRouterBench/tree/b95870f9e60c",
+   "value": 0.819444
+  },
+  {
+   "date": "2025-11-05",
+   "kind": "benchmark",
+   "method": "benchmark_evidence_v1: mean score over the 72 evidence-partition queries answered by all 6 compared models",
+   "metric": "quality",
+   "model_id": "moonshotai/kimi-k2-0905",
+   "provenance": {
+    "canonical_key": "moonshot:kimi-k-2",
+    "dataset_model": "kimi-k2-0905",
+    "dataset_revision": "b95870f9e60c",
+    "identity": "exact",
+    "identity_method": "complete provider id equal; id from authors' configuration data_collector_proprietary_model_config.yaml @ 811df08b1b37",
+    "queries_sha256": "2fc7053baef7cb0bbbe60e3319909ee8b87a7b58df46f0973360bcdd3818361b",
+    "split": "seeded hash: evidence"
+   },
+   "rationale": "Historical benchmark result for livemathbench problems, not a measurement of this endpoint today. Benchmarked as 'kimi-k2-0905' (authors\u2019 listed provider id).",
+   "sample_size": 72,
+   "scope": "math",
+   "source": "llmrouterbench livemathbench (NPULH/LLMRouterBench @ b95870f9e60c, arXiv:2601.07206)",
+   "tier": 3,
+   "unit": "0-1 share of benchmark tasks solved (the dataset's own automatic score)",
+   "url": "https://huggingface.co/datasets/NPULH/LLMRouterBench/tree/b95870f9e60c",
+   "value": 0.736111
+  },
+  {
+   "date": "2025-11-05",
+   "kind": "benchmark",
+   "method": "benchmark_evidence_v1: mean score over the 72 evidence-partition queries answered by all 6 compared models",
+   "metric": "quality",
+   "model_id": "qwen/qwen3-235b-a22b-2507",
+   "provenance": {
+    "canonical_key": "alibaba:qwen-3-235b",
+    "dataset_model": "qwen3-235b-a22b-2507",
+    "dataset_revision": "b95870f9e60c",
+    "identity": "exact",
+    "identity_method": "complete provider id equal; id from authors' configuration data_collector_proprietary_model_config.yaml @ 811df08b1b37",
+    "queries_sha256": "2fc7053baef7cb0bbbe60e3319909ee8b87a7b58df46f0973360bcdd3818361b",
+    "split": "seeded hash: evidence"
+   },
+   "rationale": "Historical benchmark result for livemathbench problems, not a measurement of this endpoint today. Benchmarked as 'qwen3-235b-a22b-2507' (authors\u2019 listed provider id).",
+   "sample_size": 72,
+   "scope": "math",
+   "source": "llmrouterbench livemathbench (NPULH/LLMRouterBench @ b95870f9e60c, arXiv:2601.07206)",
+   "tier": 3,
+   "unit": "0-1 share of benchmark tasks solved (the dataset's own automatic score)",
+   "url": "https://huggingface.co/datasets/NPULH/LLMRouterBench/tree/b95870f9e60c",
+   "value": 0.763889
+  }
+ ],
+ "selection": {
+  "coding": {
+   "chosen": {
+    "benchmark": "livecodebench",
+    "config": "bench-release",
+    "dataset": "llmrouterbench"
+   },
+   "empty_rate_sensitivity": {
+    "0.01": {
+     "models": [
+      "deepseek/deepseek-v3.1-terminus",
+      "google/gemini-2.5-flash",
+      "google/gemini-2.5-pro",
+      "z-ai/glm-4.6",
+      "openai/gpt-5",
+      "moonshotai/kimi-k2-0905",
+      "qwen/qwen3-235b-a22b-2507"
+     ],
+     "source": "llmrouterbench/livecodebench"
+    },
+    "0.05": {
+     "models": [
+      "deepseek/deepseek-v3.1-terminus",
+      "google/gemini-2.5-flash",
+      "google/gemini-2.5-pro",
+      "z-ai/glm-4.6",
+      "openai/gpt-5",
+      "moonshotai/kimi-k2-0905",
+      "qwen/qwen3-235b-a22b-2507",
+      "qwen/qwen3-235b-a22b-thinking-2507"
+     ],
+     "source": "llmrouterbench/livecodebench"
+    },
+    "0.1": {
+     "models": [
+      "deepseek/deepseek-v3.1-terminus",
+      "google/gemini-2.5-flash",
+      "google/gemini-2.5-pro",
+      "z-ai/glm-4.6",
+      "openai/gpt-5",
+      "moonshotai/kimi-k2-0905",
+      "qwen/qwen3-235b-a22b-2507",
+      "qwen/qwen3-235b-a22b-thinking-2507"
+     ],
+     "source": "llmrouterbench/livecodebench"
+    },
+    "1.0": {
+     "models": [
+      "deepseek/deepseek-v3.1-terminus",
+      "google/gemini-2.5-flash",
+      "google/gemini-2.5-pro",
+      "z-ai/glm-4.6",
+      "openai/gpt-5",
+      "moonshotai/kimi-k2-0905",
+      "qwen/qwen3-235b-a22b-2507",
+      "qwen/qwen3-235b-a22b-thinking-2507"
+     ],
+     "source": "llmrouterbench/livecodebench"
+    }
+   },
+   "max_empty_rate": 0.05,
+   "options": [
+    {
+     "benchmark": "mbpp",
+     "common_queries": 337,
+     "config": "llmrouter_generic",
+     "dataset": "xroutebench",
+     "disqualified_source": "Audit: the gsm8k scorer marks correct answers wrong although the prompt requires no answer format (answers boxed with words inside), unevenly across models; some models have up to 95% empty answers on its maths sets and under 1% success on human_eval; generation settings are not documented.",
+     "eligible": false,
+     "excluded_empty_answers": {
+      "gpt-oss-120b": 0.1246,
+      "gpt-oss-20b": 0.1721
+     },
+     "matched_models": 3,
+     "routing_candidates": 0
+    },
+    {
+     "benchmark": "human_eval",
+     "common_queries": 132,
+     "config": "llmrouter_generic",
+     "dataset": "xroutebench",
+     "disqualified_source": "Audit: the gsm8k scorer marks correct answers wrong although the prompt requires no answer format (answers boxed with words inside), unevenly across models; some models have up to 95% empty answers on its maths sets and under 1% success on human_eval; generation settings are not documented.",
+     "eligible": false,
+     "excluded_empty_answers": {
+      "gpt-oss-120b": 0.0758,
+      "gpt-oss-20b": 0.2045
+     },
+     "matched_models": 3,
+     "routing_candidates": 0
+    },
+    {
+     "benchmark": "livecodebench",
+     "common_queries": 520,
+     "config": "bench-release",
+     "dataset": "llmrouterbench",
+     "disqualified_source": null,
+     "eligible": true,
+     "excluded_empty_answers": {},
+     "matched_models": 8,
+     "routing_candidates": 0
+    },
+    {
+     "benchmark": "humaneval",
+     "common_queries": 0,
+     "config": "bench-release",
+     "dataset": "llmrouterbench",
+     "disqualified_source": null,
+     "eligible": false,
+     "excluded_empty_answers": {},
+     "matched_models": 0,
+     "routing_candidates": 0
+    },
+    {
+     "benchmark": "mbpp",
+     "common_queries": 0,
+     "config": "bench-release",
+     "dataset": "llmrouterbench",
+     "disqualified_source": null,
+     "eligible": false,
+     "excluded_empty_answers": {},
+     "matched_models": 0,
+     "routing_candidates": 0
+    },
+    {
+     "benchmark": "mbpp",
+     "common_queries": 0,
+     "config": "0shot",
+     "dataset": "routerbench",
+     "disqualified_source": null,
+     "eligible": false,
+     "excluded_empty_answers": {},
+     "matched_models": 0,
+     "routing_candidates": 0
+    }
+   ]
+  },
+  "math": {
+   "chosen": {
+    "benchmark": "livemathbench",
+    "config": "bench-release",
+    "dataset": "llmrouterbench"
+   },
+   "empty_rate_sensitivity": {
+    "0.01": {
+     "models": [
+      "deepseek/deepseek-v3.1-terminus",
+      "google/gemini-2.5-flash",
+      "moonshotai/kimi-k2-0905",
+      "qwen/qwen3-235b-a22b-2507"
+     ],
+     "source": "llmrouterbench/livemathbench"
+    },
+    "0.05": {
+     "models": [
+      "deepseek/deepseek-v3.1-terminus",
+      "google/gemini-2.5-flash",
+      "google/gemini-2.5-pro",
+      "openai/gpt-5",
+      "moonshotai/kimi-k2-0905",
+      "qwen/qwen3-235b-a22b-2507"
+     ],
+     "source": "llmrouterbench/livemathbench"
+    },
+    "0.1": {
+     "models": [
+      "deepseek/deepseek-v3.1-terminus",
+      "google/gemini-2.5-flash",
+      "google/gemini-2.5-pro",
+      "openai/gpt-5",
+      "moonshotai/kimi-k2-0905",
+      "qwen/qwen3-235b-a22b-2507",
+      "qwen/qwen3-235b-a22b-thinking-2507"
+     ],
+     "source": "llmrouterbench/livemathbench"
+    },
+    "1.0": {
+     "models": [
+      "deepseek/deepseek-v3.1-terminus",
+      "google/gemini-2.5-flash",
+      "google/gemini-2.5-pro",
+      "z-ai/glm-4.6",
+      "openai/gpt-5",
+      "moonshotai/kimi-k2-0905",
+      "qwen/qwen3-235b-a22b-2507",
+      "qwen/qwen3-235b-a22b-thinking-2507"
+     ],
+     "source": "llmrouterbench/livemathbench"
+    }
+   },
+   "max_empty_rate": 0.05,
+   "options": [
+    {
+     "benchmark": "math",
+     "common_queries": 450,
+     "config": "llmrouter_generic",
+     "dataset": "xroutebench",
+     "disqualified_source": "Audit: the gsm8k scorer marks correct answers wrong although the prompt requires no answer format (answers boxed with words inside), unevenly across models; some models have up to 95% empty answers on its maths sets and under 1% success on human_eval; generation settings are not documented.",
+     "eligible": false,
+     "excluded_empty_answers": {
+      "gpt-oss-120b": 0.3244,
+      "gpt-oss-20b": 0.3778
+     },
+     "matched_models": 3,
+     "routing_candidates": 0
+    },
+    {
+     "benchmark": "gsm8k",
+     "common_queries": 450,
+     "config": "llmrouter_generic",
+     "dataset": "xroutebench",
+     "disqualified_source": "Audit: the gsm8k scorer marks correct answers wrong although the prompt requires no answer format (answers boxed with words inside), unevenly across models; some models have up to 95% empty answers on its maths sets and under 1% success on human_eval; generation settings are not documented.",
+     "eligible": false,
+     "excluded_empty_answers": {
+      "gpt-oss-20b": 0.08
+     },
+     "matched_models": 4,
+     "routing_candidates": 0
+    },
+    {
+     "benchmark": "aime_2020_2024",
+     "common_queries": 107,
+     "config": "llmrouter_generic",
+     "dataset": "xroutebench",
+     "disqualified_source": "Audit: the gsm8k scorer marks correct answers wrong although the prompt requires no answer format (answers boxed with words inside), unevenly across models; some models have up to 95% empty answers on its maths sets and under 1% success on human_eval; generation settings are not documented.",
+     "eligible": false,
+     "excluded_empty_answers": {
+      "gpt-oss-120b": 0.9533,
+      "gpt-oss-20b": 0.9533
+     },
+     "matched_models": 3,
+     "routing_candidates": 0
+    },
+    {
+     "benchmark": "livemathbench",
+     "common_queries": 72,
+     "config": "bench-release",
+     "dataset": "llmrouterbench",
+     "disqualified_source": null,
+     "eligible": true,
+     "excluded_empty_answers": {
+      "glm-4.6": 0.1944,
+      "qwen3-235b-a22b-thinking-2507": 0.0556
+     },
+     "matched_models": 6,
+     "routing_candidates": 0
+    },
+    {
+     "benchmark": "aime",
+     "common_queries": 28,
+     "config": "bench-release",
+     "dataset": "llmrouterbench",
+     "disqualified_source": null,
+     "eligible": false,
+     "excluded_empty_answers": {
+      "glm-4.6": 0.1786
+     },
+     "matched_models": 7,
+     "routing_candidates": 0
+    },
+    {
+     "benchmark": "math500",
+     "common_queries": 0,
+     "config": "bench-release",
+     "dataset": "llmrouterbench",
+     "disqualified_source": null,
+     "eligible": false,
+     "excluded_empty_answers": {},
+     "matched_models": 0,
+     "routing_candidates": 0
+    },
+    {
+     "benchmark": "mathbench",
+     "common_queries": 0,
+     "config": "bench-release",
+     "dataset": "llmrouterbench",
+     "disqualified_source": null,
+     "eligible": false,
+     "excluded_empty_answers": {},
+     "matched_models": 0,
+     "routing_candidates": 0
+    },
+    {
+     "benchmark": "grade-school-math",
+     "common_queries": 0,
+     "config": "0shot",
+     "dataset": "routerbench",
+     "disqualified_source": null,
+     "eligible": false,
+     "excluded_empty_answers": {},
+     "matched_models": 0,
+     "routing_candidates": 0
+    }
+   ]
+  }
+ },
+ "split": {
+  "datasets": {
+   "llmrouterbench": {
+    "ids_sha256": {
+     "evidence": "6dbfa33dbbe0e7d90c0986f8a4fe2ad71d6181ec3b2cf64eceadf1ee945225e1",
+     "heldout": "2c44b775e89f74127381a644bae6977f72dd812624e5f3315663a36d1cb6fd2a"
+    },
+    "in_both_partitions": 0,
+    "queries": {
+     "evidence": 12167,
+     "heldout": 12081
+    },
+    "rule": "sha256(seed:query_hash) parity, seed aicompass-benchmarks-v1"
+   },
+   "personaroute": {
+    "ids_sha256": {
+     "evidence": "fab4aed19aa0c7fdcfb4d0e4bc7d08c49bce01a2e07122e586643116dd890409",
+     "heldout": "55c5606973e35d8c292eeec37bb508e5dfafedab070eadea03fcb691a8ed5315"
+    },
+    "in_both_partitions": 0,
+    "queries": {
+     "evidence": 124,
+     "heldout": 116
+    },
+    "rule": "sha256(seed:query_hash) parity, seed aicompass-benchmarks-v1"
+   },
+   "routerbench": {
+    "ids_sha256": {
+     "evidence": "3f28c48429daabfc03d4204aec65ca4cfcecde22cb061f8ba9665f684f173b65",
+     "heldout": "3114cb890089cff012a35156ae85377dd22882b0fc6dd1fe1ece693db838b499"
+    },
+    "in_both_partitions": 0,
+    "queries": {
+     "evidence": 31704,
+     "heldout": 31595
+    },
+    "rule": "sha256(seed:query_hash) parity, seed aicompass-benchmarks-v1"
+   },
+   "xroutebench": {
+    "ids_sha256": {
+     "evidence": "63238284425b613f82edb211024a59597ef39fcc535f341a03c5997833a83c61",
+     "heldout": "45085dcfa38f4de7a21a35e9fdee135950716a3760727dd171fb56c5a3b6ebec"
+    },
+    "in_both_partitions": 0,
+    "queries": {
+     "evidence": 8106,
+     "heldout": 4459
+    },
+    "rule": "official train/test split"
+   }
+  },
+  "seed": "aicompass-benchmarks-v1"
+ },
+ "version": "benchmark_evidence_v1"
+}

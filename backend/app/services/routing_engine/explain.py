@@ -109,7 +109,7 @@ def build(profile: QueryProfileV2, prefs: ResolvedPreferences, rows: List[Candid
         if e.freshness == "stale":
             groups["stale"].append(LABEL[d])
     if groups["unverified_estimate"]:
-        unavailable.append("Hand-set estimates are shown but never used to rank: " + ", ".join(groups["unverified_estimate"]) + ".")
+        unavailable.append("Values without a named source or method are shown but never used to rank: " + ", ".join(groups["unverified_estimate"]) + ".")
     if groups["stale"]:
         unavailable.append("Evidence older than its freshness window was demoted one tier: " + ", ".join(groups["stale"]) + ".")
     facts.append({"type": "data_quality", "missing": top.missing_dimensions, "estimated": groups["unverified_estimate"], "evidence_by_tier": groups, "ranking_objectives": list(pw)})

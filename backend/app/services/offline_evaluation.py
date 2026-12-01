@@ -267,5 +267,5 @@ def catalog_coverage(models: list[ModelMetadata], results: list[OfflineStrategyR
              "Escalation rate, response quality, latency and spend need executed requests and are not measured here.")
 
 
-APPROVED_DATA_DISCLOSURE = ("This comparison uses the approved product list, each product's vendor-published feature tags, and editorial estimates of quality, speed, reliability and risk "
-                            "(relative judgements by the project, not measurements). No product was run, and no latency in seconds or price exists for these products.")
+APPROVED_DATA_DISCLOSURE = ("This comparison uses the approved product list, each product's vendor-published feature tags and its documented access class. No product was run, and "
+                            "no measured quality, speed, reliability, data-handling or price evidence exists for these products, so baselines that need such a value are not run.")

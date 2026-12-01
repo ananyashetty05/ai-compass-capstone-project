@@ -1,3 +1,4 @@
+import type { DiscoveredModel, DiscoveredPage, SourceStatus } from '../types';
 /**
  * AI Compass — Model pool API.
  */
@@ -59,4 +60,14 @@ export async function verifyModelInference(token: string, provider: string, mode
     '/models/registry/verify', { provider, model_id: modelId }, { headers: adminHeaders(token) },
   );
   return response.data;
+}
+
+export interface DiscoveredQuery { search: string; source: string; status: string; pricing: string; sort: string; page: number; page_size: number }
+
+export function getDiscoveredModels(query: DiscoveredQuery, signal?: AbortSignal): Promise<DiscoveredPage> {
+  return get<DiscoveredPage>('/models/discovered', { signal, params: { ...query, page: String(query.page), page_size: String(query.page_size) } });
+}
+
+export function getDiscoveredModel(key: string, signal?: AbortSignal): Promise<{ entry: DiscoveredModel; attribution: string; sources: SourceStatus[] }> {
+  return get('/models/discovered/detail', { signal, params: { key } });
 }

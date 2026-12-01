@@ -12,7 +12,7 @@ export const STRATEGIES: Array<{
   { key: 'aicompass', title: 'AI Compass Routing', short: 'AI Compass', description: 'Multi-objective router using your routing weights.', icon: BarChart3 },
   { key: 'strongest', title: 'Strongest Model', short: 'Strongest', description: 'Highest registry quality score after filtering.', icon: Trophy },
   { key: 'cheapest', title: 'Cheapest Model', short: 'Cheapest', description: 'Lowest known input price; unknown prices excluded.', icon: CircleDollarSign },
-  { key: 'static', title: 'Static Ranking', short: 'Static', description: 'Fixed fallback priority, ignores your weights.', icon: ListOrdered },
+  { key: 'static', title: 'Static Ranking', short: 'Static', description: 'First eligible entry in approved-list order (a paper baseline); ignores your query and weights.', icon: ListOrdered },
 ];
 
 export const strategyTitle = (key: string) => STRATEGIES.find((s) => s.key === key)?.title ?? key;

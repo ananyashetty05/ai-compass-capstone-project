@@ -21,7 +21,6 @@ import { ProvenanceTag, Status } from '../components/ui/Badge';
 import { Card, CardBody, CardHeader } from '../components/ui/Card';
 import { DataTable } from '../components/ui/DataTable';
 import type { ColumnDef } from '../components/ui/DataTable';
-import { DimensionRow } from '../components/ui/ScoreBar';
 import { MetadataEntry, MetadataRow } from '../components/ui/Metadata';
 import { Panel, PanelBody, PanelHeader } from '../components/ui/Panel';
 import { Stat, StatStrip } from '../components/ui/MetricTile';
@@ -30,10 +29,15 @@ import { QueryProfileChart } from '../components/charts/QueryProfileChart';
 import { CandidateRankingChart } from '../components/charts/CandidateRankingChart';
 import { EmptyState, Notice } from '../components/ui/EmptyState';
 import { PIPELINE_STAGES, OBJECTIVE_KEYS, groupLabel } from '../utils/domain';
+import { ModelFacts } from '../components/metrics/ModelFacts';
+import { MetricEvidencePanel } from '../components/evidence/MetricEvidencePanel';
 import { formatDuration, formatInteger, formatNumber, formatPercent, truncate } from '../utils/format';
 import { useRouteResult } from '../context/routeResultContext';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import type { ModelScore } from '../types';
+
+/** A candidate sub-score is a normalised utility, or nothing: an unverified objective reads "No data", never 0%. */
+const scoreText = (v: number | null) => (v === null ? 'No data' : formatPercent(v, 3));
 
 /**
  * The candidate table is the comparison; sorting it is more useful than
@@ -55,14 +59,14 @@ const SCORE_COLUMNS: ColumnDef<ModelScore>[] = [
     id: 'quality',
     header: 'Quality',
     numeric: true,
-    cell: (score) => <span className="text-numeric">{formatPercent(score.quality_score, 3)}</span>,
+    cell: (score) => <span className="text-numeric">{scoreText(score.quality_score)}</span>,
     sortValue: (score) => score.quality_score,
   },
   {
     id: 'cost',
     header: 'Cost',
     numeric: true,
-    cell: (score) => <span className="text-numeric">{formatPercent(score.cost_score, 3)}</span>,
+    cell: (score) => <span className="text-numeric">{scoreText(score.cost_score)}</span>,
     sortValue: (score) => score.cost_score,
     secondary: true,
   },
@@ -70,7 +74,7 @@ const SCORE_COLUMNS: ColumnDef<ModelScore>[] = [
     id: 'latency',
     header: 'Latency',
     numeric: true,
-    cell: (score) => <span className="text-numeric">{formatPercent(score.latency_score, 3)}</span>,
+    cell: (score) => <span className="text-numeric">{scoreText(score.latency_score)}</span>,
     sortValue: (score) => score.latency_score,
     secondary: true,
   },
@@ -78,7 +82,7 @@ const SCORE_COLUMNS: ColumnDef<ModelScore>[] = [
     id: 'reliability',
     header: 'Reliability',
     numeric: true,
-    cell: (score) => <span className="text-numeric">{formatPercent(score.reliability_score, 3)}</span>,
+    cell: (score) => <span className="text-numeric">{scoreText(score.reliability_score)}</span>,
     sortValue: (score) => score.reliability_score,
     secondary: true,
   },
@@ -87,7 +91,7 @@ const SCORE_COLUMNS: ColumnDef<ModelScore>[] = [
     header: 'Risk suitability',
     numeric: true,
     // The router already exposes risk suitability: higher is safer.
-    cell: (score) => <span className="text-numeric">{formatPercent(score.risk_score, 3)}</span>,
+    cell: (score) => <span className="text-numeric">{scoreText(score.risk_score)}</span>,
     sortValue: (score) => score.risk_score,
     secondary: true,
   },
@@ -95,7 +99,7 @@ const SCORE_COLUMNS: ColumnDef<ModelScore>[] = [
     id: 'alignment',
     header: 'Task-fit proxy',
     numeric: true,
-    cell: (score) => <span className="text-numeric">{formatPercent(score.preference_alignment, 3)}</span>,
+    cell: (score) => <span className="text-numeric">{scoreText(score.preference_alignment)}</span>,
     sortValue: (score) => score.preference_alignment,
     secondary: true,
   },
@@ -147,6 +151,7 @@ export function Explanation() {
   const weights: Record<string, number> = explanation.applied_weights ?? {};
   const reasons = explanation.routing_reason ?? [];
   const selectedScore = result.model_scores.find((score) => score.model_id === result.selected_model_id) ?? null;
+  const selectedEvidence = result.engine?.candidates.find((c) => c.model_id === result.selected_model_id) ?? null;
   const weightTotal = OBJECTIVE_KEYS.reduce(
     (sum, key) => sum + (typeof weights[key] === 'number' ? weights[key] : 0),
     0,
@@ -311,27 +316,27 @@ export function Explanation() {
                   <dl className="record-metrics">
                     <div className="record-metric">
                       <dt className="record-metric-label">Quality</dt>
-                      <dd className="record-metric-value">{formatPercent(score.quality_score, 3)}</dd>
+                      <dd className="record-metric-value">{scoreText(score.quality_score)}</dd>
                     </div>
                     <div className="record-metric">
                       <dt className="record-metric-label">Cost</dt>
-                      <dd className="record-metric-value">{formatPercent(score.cost_score, 3)}</dd>
+                      <dd className="record-metric-value">{scoreText(score.cost_score)}</dd>
                     </div>
                     <div className="record-metric">
                       <dt className="record-metric-label">Latency</dt>
-                      <dd className="record-metric-value">{formatPercent(score.latency_score, 3)}</dd>
+                      <dd className="record-metric-value">{scoreText(score.latency_score)}</dd>
                     </div>
                     <div className="record-metric">
                       <dt className="record-metric-label">Reliability</dt>
-                      <dd className="record-metric-value">{formatPercent(score.reliability_score, 3)}</dd>
+                      <dd className="record-metric-value">{scoreText(score.reliability_score)}</dd>
                     </div>
                     <div className="record-metric">
                       <dt className="record-metric-label">Risk suitability</dt>
-                      <dd className="record-metric-value">{formatPercent(score.risk_score, 3)}</dd>
+                      <dd className="record-metric-value">{scoreText(score.risk_score)}</dd>
                     </div>
                     <div className="record-metric">
                       <dt className="record-metric-label">Task-fit proxy</dt>
-                      <dd className="record-metric-value">{formatPercent(score.preference_alignment, 3)}</dd>
+                      <dd className="record-metric-value">{scoreText(score.preference_alignment)}</dd>
                     </div>
                   </dl>
                 </div>
@@ -372,21 +377,10 @@ export function Explanation() {
                   icon={<BookOpen />}
                 />
                 <CardBody>
-                  <div className="dimension-list">
-                    <DimensionRow label="Quality" value={selectedScore.quality_score} />
-                    <DimensionRow label="Cost efficiency" value={selectedScore.cost_score} />
-                    <DimensionRow label="Latency" value={selectedScore.latency_score} />
-                    <DimensionRow label="Reliability" value={selectedScore.reliability_score} />
-                    <DimensionRow
-                      label="Risk suitability"
-                      value={selectedScore.risk_score}
-                      description="Higher values indicate greater suitability for the query's risk requirements."
-                    />
-                    <DimensionRow label="Task/capability-fit proxy" value={selectedScore.preference_alignment} description="This score estimates query-to-model task/domain fit; it is not a validated semantic measure of personal preference." />
-                  </div>
+                  {selectedEvidence ? <MetricEvidencePanel candidate={selectedEvidence} rankingObjectives={selectedEvidence.score_weights ?? {}} /> : null}
+                  {result.engine?.model_metrics?.[result.selected_model_id] ? <ModelFacts metrics={result.engine.model_metrics[result.selected_model_id]} /> : null}
                   <p className="panel-note">
-                    Research limitation: the fit proxy is derived from query characteristics and model capabilities.
-                    It should not be interpreted as a validated measure of individual preference alignment.
+                    Task fit compares documented capabilities with your request. It does not measure how well a model performs the task.
                   </p>
                   {selectedScore.score_breakdown ? (
                     <details className="disclosure">
@@ -397,7 +391,7 @@ export function Explanation() {
                       <div className="disclosure-body">
                         <MetadataRow label="Full score breakdown" columns="2">
                           {Object.entries(selectedScore.score_breakdown).map(([key, value]) => (
-                            <MetadataEntry key={key} label={key.replace(/_/g, ' ')} value={formatPercent(value, 3)} />
+                            <MetadataEntry key={key} label={key.replace(/_/g, ' ')} value={value === null ? 'No data' : formatPercent(value, 3)} />
                           ))}
                         </MetadataRow>
                       </div>
@@ -475,8 +469,8 @@ export function Explanation() {
         </div>
 
         <Notice tone="info" title="How to read this">
-          Scores are computed from registry metadata, not from live benchmarks. A higher overall score means the model
-          fit your saved priorities better <em>for this query</em>, not that it is better in general. The same weights
+          Scores count only verified evidence for task fit and the objectives you prioritised; nothing is run or benchmarked here, and a
+          missing value is left missing. A higher overall score means the model fit your saved priorities better <em>for this query</em>, not that it is better in general. The same weights
           will produce a different ranking for a different query.
         </Notice>
 

@@ -5,6 +5,10 @@
  * ranked alternatives, tool recommendations, and full explainability
  * are all surfaced in a premium card-based layout.
  */
+import type { FallbackPlan } from '../types';
+import { ModelFacts } from '../components/metrics/ModelFacts';
+import { positionText } from '../utils/metrics';
+import { MetricEvidencePanel } from '../components/evidence/MetricEvidencePanel';
 import { TutorialButton } from '../components/tutorial/TutorialButton';
 import { familiarityOf, familiaritySummary } from '../utils/familiarity';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -36,8 +40,7 @@ import {
   Video,
 } from 'lucide-react';
 import { ButtonLink } from '../components/ui/Button';
-import { Radar } from '../components/ui/Radar';
-import { RoutingInsights } from '../components/result/RoutingInsights';
+import { FallbackCard, RoutingInsights } from '../components/result/RoutingInsights';
 import { EngineInsights } from '../components/route/EngineInsights';
 import { PromptOptimizerPanel } from '../components/route/PromptOptimizerPanel';
 import { ConstraintsPanel } from '../components/route/ConstraintsPanel';
@@ -504,9 +507,10 @@ export function RouteQuery() {
               {optimizerPanel}
 
               {result.engine?.ranking?.length ? (
-                <EcosystemCandidates ranking={result.engine.ranking} bestId={result.engine.best_match_id ?? result.final_model_id} suggestedIds={result.engine.suggested_ids ?? []} />
+                <EcosystemCandidates positions={result.engine.positions} ranking={result.engine.ranking} bestId={result.engine.best_match_id ?? result.final_model_id} suggestedIds={result.engine.suggested_ids ?? []} />
               ) : result.ranked_alternatives.length > 0 && (
                 <AlternativesCard
+              plan={result.engine?.fallback_plan}
                   selectedName={result.final_model_name}
                   selectedScore={selectedScore}
                   alternatives={result.ranked_alternatives}
@@ -515,7 +519,7 @@ export function RouteQuery() {
                 />
               )}
 
-              {result.engine ? <EngineInsights engine={result.engine} /> : <RoutingInsights result={result} />}
+              {result.engine ? <><FallbackCard result={result} /><EngineInsights engine={result.engine} /></> : <RoutingInsights result={result} />}
 
             </>
           )}
@@ -547,7 +551,7 @@ export function RouteQuery() {
         </section>
 
         {result?.engine?.ranking?.length && !isRouting && !error ? (
-          <SuggestedFromRanking ranking={result.engine.ranking} suggestedIds={result.engine.suggested_ids ?? []} />
+          <SuggestedFromRanking positions={result.engine.positions} ranking={result.engine.ranking} suggestedIds={result.engine.suggested_ids ?? []} />
         ) : <ToolRecommendationsCard
           tools={suggestedTools}
           task={selectedTaskForTools}
@@ -727,6 +731,7 @@ function RecommendationCard({
   // The listing order was computed with the level in force at routing time; say so if the level has changed since.
   const staleOrder = Boolean(routedWith?.changed_listing_order && routedWith.level !== (user?.familiarity_set ? level : null));
   const ranked = result.engine?.ranking?.find((r) => r.model_id === result.final_model_id);
+  const matched = result.engine?.candidates.find((c) => c.model_id === result.final_model_id) ?? null;
   const tutorialSubject = {
     modelId: result.final_model_id, provider: result.recommended_destination.provider, name: result.final_model_name,
     url: result.recommended_destination.official_url, description: ranked?.description ?? null,
@@ -764,9 +769,9 @@ function RecommendationCard({
             </p>
           </div>
           {pct !== null && (
-            <div className="rq-rec-score" title="Overall weighted score of this model across your routing priorities, out of 100">
+            <div className="rq-rec-score" title="Evidence-supported score: task fit (55%) plus quality, reliability and risk (45%, from task success, instruction following, operational success and safety), plus any objective you prioritised, counting only verified or named-method evidence. Out of 100.">
               <div className="rq-rec-score-text">
-                <span className="rq-rec-score-title">Match score</span>
+                <span className="rq-rec-score-title">Evidence score</span>
                 <span className="rq-rec-score-sub">out of 100</span>
               </div>
               <div className="rq-rec-score-ring">
@@ -796,30 +801,8 @@ function RecommendationCard({
         )}
         {routedWith?.changed_listing_order ? <p className="rq-fam-note">{routedWith.effect}{staleOrder ? ' Your familiarity has changed since: run the query again to apply it.' : ''}</p> : null}
 
-        <div className="rq-rec-profile">
-          {selectedScore ? (
-            <Radar label={`${result.final_model_name} objective scores`} size={250}
-              axes={OBJECTIVES.map(obj => { const v = selectedScore[obj.scoreField] as number | null; return { label: obj.shortLabel, value: typeof v === 'number' ? v : null, display: typeof v === 'number' ? formatPercent(v, 0) : 'n/a' }; })} />
-          ) : null}
-        <div className="rq-rec-scores">
-          {OBJECTIVES.map(obj => {
-            const val = selectedScore ? selectedScore[obj.scoreField] as number : null;
-            return (
-              <div key={obj.key} className="rq-rec-score-item">
-                <span className="rq-rec-score-label">{obj.shortLabel}</span>
-                <div className="rq-rec-score-bar-wrap">
-                  <div className="rq-rec-score-bar">
-                    <div className="rq-rec-score-fill" style={{ width: `${toPercent(val)}%` }} />
-                  </div>
-                </div>
-                <span className="rq-rec-score-val">{formatPercent(val, 0)}</span>
-              </div>
-            );
-          })}
-          {result.engine?.recommendation_only ? <p className="rq-est-note">Quality, speed, reliability and risk are editorial estimates, relative judgements and not measurements. Cost shows the documented access class when known.</p> : null}
-        </div>
-
-        </div>
+        {matched ? <MetricEvidencePanel candidate={matched} rankingObjectives={matched.score_weights ?? {}} /> : null}
+        {result.engine?.model_metrics?.[result.final_model_id] ? <ModelFacts metrics={result.engine.model_metrics[result.final_model_id]} /> : null}
 
         <div className="rq-rec-meta-row">
           <div className="rq-rec-meta-item">
@@ -898,8 +881,8 @@ function ScoreBreakdownCard({
   compareModelName?: string;
 }) {
   const dims = [
-    ...OBJECTIVES.map(o => ({ key: o.key, label: o.label, val: score[o.scoreField] as number })),
-    { key: 'preference', label: 'Preference Alignment', val: score.preference_alignment },
+    ...OBJECTIVES.map(o => ({ key: o.key as string, label: o.label, val: score[o.scoreField] as number | null })),
+    { key: 'preference', label: 'Task fit', val: score.preference_alignment },
   ];
 
   return (
@@ -914,25 +897,23 @@ function ScoreBreakdownCard({
       <div className="rq-breakdown-list">
         {dims.map(d => {
           const cval = compareScore
-            ? (d.key === 'preference' ? compareScore.preference_alignment : compareScore[`${d.key}_score` as keyof typeof compareScore] as number)
+            ? (d.key === 'preference' ? compareScore.preference_alignment : compareScore[`${d.key}_score` as keyof typeof compareScore] as number | null)
             : null;
           return (
             <div key={d.key} className="rq-breakdown-row">
               <span className="rq-breakdown-label">{d.label}</span>
               <div className="rq-breakdown-bars">
-                <div className="rq-breakdown-bar-wrap">
-                  <div className="rq-breakdown-bar rq-breakdown-bar--primary"
-                    style={{ width: `${toPercent(d.val)}%` }} />
+                <div className="rq-breakdown-bar-wrap" data-missing={d.val === null || undefined}>
+                  {d.val === null ? null : <div className="rq-breakdown-bar rq-breakdown-bar--primary" style={{ width: `${toPercent(d.val)}%` }} />}
                 </div>
-                {cval !== null && (
-                  <div className="rq-breakdown-bar-wrap rq-breakdown-bar-wrap--compare">
-                    <div className="rq-breakdown-bar rq-breakdown-bar--compare"
-                      style={{ width: `${toPercent(cval)}%` }} />
+                {compareScore && (
+                  <div className="rq-breakdown-bar-wrap rq-breakdown-bar-wrap--compare" data-missing={cval === null || undefined}>
+                    {cval === null ? null : <div className="rq-breakdown-bar rq-breakdown-bar--compare" style={{ width: `${toPercent(cval)}%` }} />}
                   </div>
                 )}
               </div>
-              <span className="rq-breakdown-val">{formatPercent(d.val, 0)}</span>
-              {cval !== null && (
+              <span className="rq-breakdown-val">{d.val === null ? 'No data' : formatPercent(d.val, 0)}</span>
+              {compareScore && d.val !== null && cval !== null && (
                 <span className={`rq-breakdown-diff ${d.val >= cval ? 'pos' : 'neg'}`}>
                   {d.val >= cval ? '+' : ''}{formatPercent(d.val - cval, 0)}
                 </span>
@@ -949,9 +930,17 @@ function ScoreBreakdownCard({
   );
 }
 
+/** The position this decision gave a candidate. Equal candidates share a position or read "Tied"; there is no standing rank. */
+function fallbackLabel(plan: FallbackPlan | undefined, modelId: string, index: number): string {
+  const item = plan?.items.find((f) => f.model_id === modelId);
+  if (!item) return `#${index + 2}`;
+  return item.tied_with_selected ? 'Tied' : item.tied ? `=${item.position}` : `#${item.position}`;
+}
+
 function AlternativesCard({
-  alternatives, compareWith, onCompare, selectedName, selectedScore,
+  alternatives, compareWith, onCompare, selectedName, selectedScore, plan,
 }: {
+  plan?: FallbackPlan;
   selectedName: string;
   selectedScore: RouteResponse['model_scores'][0] | null | undefined;
   alternatives: RankedAlternative[];
@@ -973,7 +962,7 @@ function AlternativesCard({
             className={`rq-alt-row${compareWith === alt.model_id ? ' rq-alt-row--active' : ''}`}
             onClick={() => onCompare(alt.model_id)}
           >
-            <span className="rq-alt-rank">#{i + 2}</span>
+            <span className="rq-alt-rank">{fallbackLabel(plan, alt.model_id, i)}</span>
             <div className="rq-alt-avatar" style={{ background: providerColor(alt.provider) }}>
               <Bot aria-hidden="true" />
             </div>
@@ -982,14 +971,17 @@ function AlternativesCard({
               <span className="rq-alt-provider">{alt.provider}</span>
             </div>
             <div className="rq-alt-scores">
-              {OBJECTIVES.slice(0, 3).map(o => (
-                <div key={o.key} className="rq-alt-score-mini" title={`${o.shortLabel}: ${formatPercent(alt[`${o.key}_score` as keyof RankedAlternative] as number, 0)}`}>
-                  <div className="rq-alt-score-bar">
-                    <div className="rq-alt-score-fill"
-                      style={{ width: `${toPercent(alt[`${o.key}_score` as keyof RankedAlternative] as number)}%` }} />
+              {OBJECTIVES.slice(0, 3).map(o => {
+                const v = alt[`${o.key}_score` as keyof RankedAlternative] as number | null;
+                const text = `${o.shortLabel}: ${v === null ? 'no verified data' : formatPercent(v, 0)}`;
+                return (
+                  <div key={o.key} className="rq-alt-score-mini" title={text}>
+                    <div className="rq-alt-score-bar" data-missing={v === null || undefined}>
+                      {v === null ? null : <div className="rq-alt-score-fill" style={{ width: `${toPercent(v)}%` }} />}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
             <span className="rq-alt-overall">{formatPercent(alt.overall_score, 0)}</span>
             {compareWith === alt.model_id && <Check className="rq-alt-check" aria-hidden="true" />}
@@ -1003,9 +995,6 @@ function AlternativesCard({
         const selVal = (f: (typeof OBJECTIVES)[number]['scoreField']) => { const v = selectedScore[f] as number | null; return typeof v === 'number' ? v : null; };
         return (
           <div className="rq-alt-compare" aria-live="polite">
-            <Radar label={`${selectedName} compared with ${alt.model_name}`} size={250} name={selectedName}
-              compare={{ name: alt.model_name, values: OBJECTIVES.map(o => altVal(o.key)) }}
-              axes={OBJECTIVES.map(o => { const v = selVal(o.scoreField); return { label: o.shortLabel, value: v, display: v === null ? 'n/a' : formatPercent(v, 0) }; })} />
             <table className="rq-alt-delta">
               <caption>{alt.model_name} vs {selectedName} (percentage points)</caption>
               <thead><tr><th scope="col">Objective</th><th scope="col">Selected</th><th scope="col">Alternative</th><th scope="col">Δ</th></tr></thead>
@@ -1014,8 +1003,8 @@ function AlternativesCard({
                   const a = selVal(o.scoreField); const b = altVal(o.key);
                   const d = a !== null && b !== null ? Math.round((b - a) * 100) : null;
                   return (
-                    <tr key={o.key}><th scope="row">{o.shortLabel}</th><td>{a === null ? 'n/a' : formatPercent(a, 0)}</td><td>{b === null ? 'n/a' : formatPercent(b, 0)}</td>
-                      <td data-sign={d === null ? undefined : d > 0 ? 'up' : d < 0 ? 'down' : 'flat'}>{d === null ? 'n/a' : d > 0 ? `+${d}` : d}</td></tr>
+                    <tr key={o.key}><th scope="row">{o.shortLabel}</th><td>{a === null ? 'No data' : formatPercent(a, 0)}</td><td>{b === null ? 'No data' : formatPercent(b, 0)}</td>
+                      <td data-sign={d === null ? undefined : d > 0 ? 'up' : d < 0 ? 'down' : 'flat'}>{d === null ? '—' : d > 0 ? `+${d}` : d}</td></tr>
                   );
                 })}
               </tbody>
@@ -1028,7 +1017,7 @@ function AlternativesCard({
 }
 
 /** Candidates: the single ranking that also decides Best Match and Suggested. Nothing here is recomputed. */
-function EcosystemCandidates({ ranking, bestId, suggestedIds }: { ranking: EngineRankingRow[]; bestId: string; suggestedIds: string[] }) {
+function EcosystemCandidates({ ranking, bestId, suggestedIds, positions }: { positions?: Record<string, { position: number; tied: boolean }>; ranking: EngineRankingRow[]; bestId: string; suggestedIds: string[] }) {
   const top = ranking[0]?.score ?? 0;
   return (
     <section className="rq-cand-card" aria-labelledby="rq-cand-title">
@@ -1043,7 +1032,7 @@ function EcosystemCandidates({ ranking, bestId, suggestedIds }: { ranking: Engin
           const width = top > 0 ? Math.max(4, Math.round((r.score / top) * 100)) : 0;
           return (
             <li key={r.model_id} className="rq-cand-row" data-tag={tag ? tag.toLowerCase().replace(' ', '-') : undefined}>
-              <span className="rq-cand-rank">#{r.rank}</span>
+              <span className="rq-cand-rank">{positionText(positions, r.model_id, r.rank)}</span>
               <div className="rq-cand-main">
                 <span className="rq-cand-name">{r.model_name}{tag ? <em>{tag}</em> : null}</span>
                 <span className="rq-cand-sub">{r.provider}{r.role === 'secondary' ? ' · also serves this category' : ''}{r.matched_features.length ? ` · ${r.matched_features.slice(0, 3).join(', ').replaceAll('_', ' ')}` : ''}</span>
@@ -1059,7 +1048,7 @@ function EcosystemCandidates({ ranking, bestId, suggestedIds }: { ranking: Engin
   );
 }
 
-function SuggestedFromRanking({ ranking, suggestedIds }: { ranking: EngineRankingRow[]; suggestedIds: string[] }) {
+function SuggestedFromRanking({ ranking, suggestedIds, positions }: { positions?: Record<string, { position: number; tied: boolean }>; ranking: EngineRankingRow[]; suggestedIds: string[] }) {
   const rows = suggestedIds.map((id) => ranking.find((r) => r.model_id === id)).filter((r): r is EngineRankingRow => !!r);
   return (
     <section className="rq-tools-card" aria-labelledby="suggested-tools-title">
@@ -1070,7 +1059,7 @@ function SuggestedFromRanking({ ranking, suggestedIds }: { ranking: EngineRankin
           <article key={r.model_id} className="rq-tool-item">
             <div className="rq-tool-icon"><Bot aria-hidden="true" /></div>
             <div className="rq-tool-info">
-              <span className="rq-tool-name">#{r.rank} {r.model_name}</span>
+              <span className="rq-tool-name">{positionText(positions, r.model_id, r.rank)} {r.model_name}</span>
               <span className="rq-tool-provider">{r.provider}</span>
               {r.description ? <p className="rq-tool-desc">{r.description}</p> : null}
             </div>

@@ -74,6 +74,44 @@ _SORTS = {
 }
 
 
+@router.get("/models/discovered")
+def discovered_models(search: str = Query("", max_length=100), source: str = Query("all"), status: str = Query("all"), pricing: str = Query("all"), sort: str = Query("name"),
+                      page: int = Query(1, ge=1), page_size: int = Query(12, ge=1, le=50)):
+    """Models discovered by the external sources, with provenance and their separate verification, execution and routing states. Read-only: no source is
+    contacted by this request. Empty, with the reason, when the registry is not available."""
+    from app.services.model_intel import discovery_view as view
+    if source not in view.SOURCE_FILTERS or status not in view.STATUS_FILTERS or sort not in view.SORTS or pricing not in view.PRICING_FILTERS:
+        raise HTTPException(422, "Unknown source, status, pricing or sort filter.")
+    try:
+        entries = view.load()
+    except view.Unavailable as exc:
+        return {"available": False, "reason": str(exc), "items": [], "total": 0, "page": page, "page_size": page_size, "counts": None, "attribution": view.ATTRIBUTION}
+    return {"available": True, "reason": None, "attribution": view.ATTRIBUTION, "sources": _source_status(),
+            **view.query(entries, search=search, source=source, status=status, pricing=pricing, sort=sort, page=page, page_size=page_size)}
+
+
+def _source_status() -> list:
+    from app.services.catalog import registry as catalog_registry
+    from app.services.model_intel import discovery_view as view
+    try:
+        return view.source_status(catalog_registry.state())
+    except Exception:
+        return []
+
+
+@router.get("/models/discovered/detail")
+def discovered_model(key: str = Query(..., min_length=3, max_length=300)):
+    """One discovered model with its shared metric record and every provider offering."""
+    from app.services.model_intel import discovery_view as view
+    try:
+        entry = view.detail(view.load(), key)
+    except view.Unavailable as exc:
+        raise HTTPException(503, str(exc))
+    if entry is None:
+        raise HTTPException(404, "Model not found in the registry.")
+    return {"entry": entry, "attribution": view.ATTRIBUTION, "sources": _source_status()}
+
+
 @router.get("/models/catalog")
 def catalog(search: str = Query("", max_length=100), provider: Optional[str] = None, origin: Optional[str] = None,
             lifecycle: Optional[str] = None, eligible: Optional[bool] = None,

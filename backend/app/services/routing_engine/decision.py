@@ -3,13 +3,14 @@
 Objectives J = {fit, quality, cost, latency, reliability, risk}; every utility is in [0,1], HIGHER = BETTER.
 
 Which objectives rank candidates (the "primary set" P):
-    fit is always primary. A further objective d is primary iff the USER prioritised it: its explicit weight exceeds the system default, or an
-    explicit adjustment raised it. Query-inferred multipliers and the old quality floor never enter the ranking (they were hand-set constants).
-    Objectives outside P are shown with their evidence but do not rank candidates, so a candidate cannot win merely because more of its
-    metadata happens to be filled in.
+    fit is always primary. Amended 2026-12-02 (project owner's instruction): quality, reliability and risk are also always primary
+    (policy.default_primary), so task success, instruction following, operational success and safety count in every score; capability support and context
+    window count through fit and eligibility. A further objective d (cost, latency, or a re-weighted one) is primary iff the USER prioritised it: its explicit
+    weight exceeds the system default, or an explicit adjustment raised it. Query-inferred multipliers and the old quality floor never enter the ranking.
+    An unknown is not credited, so a candidate with less evidence scores lower and its gaps are reported; the equations below are unchanged.
 
 Weights over P (sum 1):
-    P empty            : w_fit = 1
+    P empty            : w_fit = 1   (only when policy.default_primary is empty)
     P non-empty        : w_fit = f (policy fit_share); w_d = (1 - f) * e_d / sum_{k in P} e_k,   e_d = explicit weight of d
 
 Score of candidate i (credit only for evidence that may rank; an unknown is neither zero nor perfect, it is simply not credited, and the
@@ -57,13 +58,14 @@ def explicit_weights(base: Dict[str, float], adjustments: Sequence, defaults: Di
 
 
 def primary_weights(explicit: Dict[str, float], prioritised: Sequence[str], policy: ErPcrPolicy = POLICY) -> Dict[str, float]:
-    if not prioritised:
+    chosen = list(dict.fromkeys([*policy.default_primary, *prioritised]))        # the standing objectives, then whatever the user added
+    if not chosen:
         return {FIT: 1.0}
-    tot = math.fsum(explicit[d] for d in prioritised)
+    tot = math.fsum(explicit[d] for d in chosen)
     if tot <= 0:
         return {FIT: 1.0}
     f = policy.fit_share
-    return {FIT: f, **{d: (1.0 - f) * explicit[d] / tot for d in prioritised}}
+    return {FIT: f, **{d: (1.0 - f) * explicit[d] / tot for d in chosen}}
 
 
 def score(cells: Dict[str, Cell], weights: Dict[str, float]) -> Tuple[float, float, List[str]]:

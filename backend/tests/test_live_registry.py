@@ -464,7 +464,7 @@ class TestPersistence:
         with patch.object(settings, "OPENAI_API_KEY", "k"):
             entry = next(e for e in registry_service.build_registry() if e.model_id == "gpt-4.1")
             assert entry.catalog_origin == "static" and entry.availability == "listed_by_provider" and entry.eligibility["eligible"]
-            assert entry.estimated_quality == .86   # curated scores untouched by discovery
+            assert entry.estimated_quality is None and entry.reliability is None   # no hand-set score exists and discovery adds none
         assert not any(e.model_id == "gpt-4.1" and e.catalog_origin == "live" for e in registry_service.build_registry())
 
 

@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
+from app.data import product_facts
 from app.core.config import settings
 from app.data import approved_ecosystem as eco
 from app.services import model_registry, registry_service
@@ -64,15 +65,13 @@ class PoolTests(unittest.TestCase):
         self.assertEqual({m.model_id for m in model_registry.get_all_registry_entries()}, approved_ids)
         self.assertEqual({e.model_id for e in registry_service.build_registry()}, approved_ids)
 
-    def test_metrics_are_labelled_editorial_estimates(self):
+    def test_no_product_carries_a_hand_set_performance_score(self):
         for m in model_registry.approved_models():
             for field, key in (("estimated_quality", "quality"), ("estimated_latency", "latency"), ("reliability", "reliability"), ("risk_level", "risk")):
-                v = getattr(m, field)
-                self.assertIsNotNone(v, f"{m.model_name}.{field}")
-                self.assertTrue(0.0 <= v <= 1.0)
-                self.assertEqual(m.metric_provenance[key], "editorial_estimate", f"{m.model_name}.{key}")
+                self.assertIsNone(getattr(m, field), f"{m.model_name}.{field}")
+                self.assertEqual(m.metric_provenance[key], "unavailable", f"{m.model_name}.{key}")
             for field in ("estimated_cost", "input_price_per_million"):
-                self.assertIsNone(getattr(m, field), f"{m.model_name}.{field}")  # no invented prices
+                self.assertIsNone(getattr(m, field), f"{m.model_name}.{field}")
 
 
 class CategoryRoutingTests(unittest.TestCase):
@@ -98,7 +97,7 @@ class CategoryRoutingTests(unittest.TestCase):
                 for mid, m in by.items():
                     if mid not in {c.model_id for c in r.candidates}:
                         self.assertIn(mid, excluded)
-                        if mid.removeprefix("eco/") in eco.RETIRED:        # retired by the provider: kept on record, excluded for that reason in every query
+                        if mid.removeprefix("eco/") in eco.REMOVED:        # retired or closed by the provider: kept on record, excluded for that reason in every query
                             self.assertIn("lifecycle_excluded", {e.code for e in r.exclusions if e.model_id == mid})
                         else:
                             self.assertIn(excluded[mid].code, {"category_mismatch", "subtype_unsupported"})
@@ -121,7 +120,8 @@ class CategoryRoutingTests(unittest.TestCase):
         art = route("Generate artistic concept art illustration of a dragon")
         self.assertEqual(art.candidates[0].model_name, "Midjourney")
         aws = route("Write a Lambda function in Python and review my AWS code in the IDE")
-        self.assertEqual(aws.candidates[0].model_name, "Amazon Q Developer")
+        self.assertNotIn("Amazon Q Developer", {c.model_name for c in aws.candidates})     # closed to new users (2026-05-15) and removed from recommendations
+        self.assertTrue(aws.candidates)
         news = route("What are the latest news about AI, with citations?")
         self.assertEqual(news.candidates[0].model_name, "Perplexity")
 
@@ -137,15 +137,19 @@ class CategoryRoutingTests(unittest.TestCase):
             if a.robust_score == b.robust_score:
                 self.assertLess(a.editorial_order, b.editorial_order)
 
-    def test_every_candidate_has_all_four_editorial_metrics(self):
+    def test_unmeasured_metrics_stay_unknown_and_say_why(self):
         for q in ("Explain photosynthesis", "Generate an image of a red car", "Write a Python function", "Create a video of a city", "Which free LLM API should I use?"):
             for c in route(q).candidates:
+                # Risk is known only for a product with a quoted official statement of restricted data handling (app/data/product_facts.json).
+                restricted = bool(product_facts.for_product(c.model_id).get("data_handling"))
                 for d in ("quality", "latency", "reliability", "risk"):
-                    # ER-PCR: editorial ratings are displayed (value present, labelled) but never ranked
-                    self.assertIsNotNone(c.evidence[d].raw_value, f"{c.model_name}.{d}")
-                    self.assertFalse(c.evidence[d].used_in_ranking and c.evidence[d].tier == "unverified_estimate", f"{c.model_name}.{d}")
-                    expected = {"editorial_estimate", "estimate"} if d == "risk" else {"editorial_estimate"}  # risk is derived from the query's sensitivity (named process)
-                    self.assertIn(c.evidence[d].provenance, expected, f"{c.model_name}.{d}")
+                    e = c.evidence[d]
+                    if d == "risk" and restricted:
+                        self.assertEqual((e.status, e.utility), ("documented", 1.0), c.model_name)
+                        continue
+                    self.assertEqual((e.status, e.tier, e.raw_value, e.utility, c.utilities[d]), ("unknown", "unknown", None, None, None), f"{c.model_name}.{d}")
+                    self.assertFalse(e.used_in_ranking, f"{c.model_name}.{d}")
+                    self.assertTrue(e.note, f"{c.model_name}.{d} gives no reason")
 
 
 class CredentialIndependenceTests(unittest.TestCase):
@@ -242,7 +246,7 @@ class CostPreferenceTests(unittest.TestCase):
     def test_pricing_is_ignored_unless_the_user_states_a_cost_preference(self):
         r = route("Generate an image of a red car")
         self.assertEqual(r.normalization.cost_basis, "not_used")
-        self.assertIsNone(r.candidates[0].utilities.get("cost"))
+        self.assertFalse(r.candidates[0].evidence["cost"].used_in_ranking)
 
     def test_a_stated_cost_preference_uses_the_documented_access_class(self):
         r = route("Generate an image of a red car", weight_overrides={"cost": 0.6, "preference_alignment": 0.4})
@@ -341,8 +345,11 @@ class PoolStatsAndEvaluationTests(ApiConsistencyTests):
             d = self.client.post("/api/v1/evaluate/offline", json={"query": "Generate an image of a red car"}, headers=self.h).json()
         names = {s["selected_model"] for s in d["strategy_results"] if s["status"] == "selected"}
         self.assertEqual({s["strategy"] for s in d["strategy_results"]}, {"aicompass", "static", "strongest", "cheapest"})
-        self.assertEqual({s["strategy"] for s in d["strategy_results"] if s["status"] == "selected"}, {"aicompass", "static", "strongest", "cheapest"})
-        self.assertTrue(all(s["quality_score"] is not None for s in d["strategy_results"] if s["status"] == "selected"))
+        # no product has a verified quality value, so "strongest" is reported as not run instead of picking one
+        status = {s["strategy"]: s["status"] for s in d["strategy_results"]}
+        self.assertEqual(status["strongest"], "unavailable")
+        self.assertEqual((status["aicompass"], status["static"]), ("selected", "selected"))
+        self.assertTrue(all(s["quality_score"] is None for s in d["strategy_results"]))
         self.assertTrue(names <= APPROVED_NAMES["image"] | {"Canva"})
         self.assertEqual(d["catalog_coverage"]["execution_ready_models"], 0)
 

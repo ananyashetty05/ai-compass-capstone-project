@@ -60,6 +60,8 @@ class Settings(BaseSettings):
     ELEVENLABS_API_KEY: str = ""
     SARVAM_API_KEY: str = ""
     REGISTRY_INTELLIGENCE_ENABLED: bool = False    # allows the sync service to read provider/AA APIs and write the registry_* tables
+    BENCHMARK_EVIDENCE_ENABLED: bool = False        # adds the research-benchmark quality records (app/data/benchmarks) to the evidence store ER-PCR reads
+    APIMODELS_PERMISSION_CONFIRMED: bool = False    # APIMODELS forbids scraping without written permission: no request is made until this is true
     REGISTRY_EVIDENCE_BRIDGE_ENABLED: bool = False # lets registry benchmarks reach ER-PCR as EvidenceRecords (data only; no algorithm change)
     AA_CACHE_SECONDS: int = 21600                  # Free tier allows 100 requests per 24 h: never fetch more often than this
     # Bearer secret Vercel Cron sends to /api/catalog/cron. Empty = the cron endpoint is disabled.

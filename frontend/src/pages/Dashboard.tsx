@@ -1,4 +1,6 @@
 import { familiaritySummary } from '../utils/familiarity';
+import { MetricCell } from '../components/metrics/Metrics';
+import { priceSummary } from '../utils/metrics';
 import { ArrowRight, Clock3, Database, GitCommitHorizontal, Sparkles } from 'lucide-react';
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
@@ -64,6 +66,11 @@ function ModelHighlight({ model }: { model: ModelInfo }) {
         {model.entry_type === 'inference_model' || model.entry_type === 'model' ? 'API inference model' : humanizeToken(model.entry_type)}
         {model.availability ? ` · ${humanizeToken(model.availability)}` : ''}
       </p>
+      <dl className="dash-metrics">
+        <div><dt>Price per 1K</dt><dd title={priceSummary(model.metrics).title}>{priceSummary(model.metrics).text}</dd></div>
+        <div><dt>Task success</dt><dd><MetricCell metrics={model.metrics} k="task_success" /></dd></div>
+        <div><dt>Access</dt><dd><MetricCell metrics={model.metrics} k="access" /></dd></div>
+      </dl>
     </article>
   );
 }
@@ -98,7 +105,7 @@ export function Dashboard() {
   const history = useAsync(() => fetchRoutingHistory(), []);
 
   const summary = models.data ? summariseModels(models.data, 'pool') : null;
-  const highlights = (summary?.inference ?? []).slice().sort((a, b) => a.fallback_priority - b.fallback_priority).slice(0, 4);
+  const highlights = (summary?.inference ?? []).slice().sort((a, b) => a.model_name.localeCompare(b.model_name)).slice(0, 4);
   const healthSummary = health ? summariseHealth(health) : null;
   const topBlock = summary ? topBlockReason(summary.inference) : null;
 
@@ -289,7 +296,7 @@ export function Dashboard() {
         ) : (
           <div className="dashboard-model-grid">{highlights.map((model) => <ModelHighlight key={model.model_id} model={model} />)}</div>
         )}
-        <p className="cx-note">Ordered by fallback priority — the order models are tried if the first choice fails.</p>
+        <p className="cx-note">Listed alphabetically; this is not a ranking. Which model is chosen, and what it falls back to, depends on each query.</p>
       </Reveal>
       </div>
     </div>
