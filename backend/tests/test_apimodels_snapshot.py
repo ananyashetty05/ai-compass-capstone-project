@@ -138,7 +138,8 @@ def test_the_bridge_hands_it_to_the_existing_router_and_the_reliability_cell_use
     assert c.evidence["reliability"].raw_value == 0.995 and c.evidence["reliability"].used_in_ranking and c.utilities["reliability"] == 0.995
     assert cell("acme/one-1.1").utilities["reliability"] == 0.981
     assert cell("acme/one-1:batch").utilities["reliability"] is None                    # a variant offering gets nothing
-    assert cell("acme/twin").utilities["reliability"] is None                           # ambiguous: nothing attached
+    twin = cell("acme/twin")                                                           # ambiguous: no exact figure; only the labelled developer-proxy estimate (lowest of 3)
+    assert twin.utilities["reliability"] == 0.975 and "proxy" in twin.evidence["reliability"].note.lower() + (twin.evidence["reliability"].method or "").lower() + (twin.evidence["reliability"].source or "").lower()
     assert cell("acme/one-1", date(2027, 2, 1)).evidence["reliability"].status == "stale"      # the existing 30-day window
 
 

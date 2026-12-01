@@ -44,8 +44,9 @@ def entries(extra_candidate=False):
 
 
 # ── flag and loading ─────────────────────────────────────────────────────────────────────────────────────────────
-def test_ranking_evidence_is_off_by_default():
-    assert Settings.model_fields["BENCHMARK_EVIDENCE_ENABLED"].default is False
+def test_ranking_evidence_is_on_by_default():
+    # On since 2026-12-02 so a deployment shows and uses the dated evidence without extra configuration; the flag still switches it off.
+    assert Settings.model_fields["BENCHMARK_EVIDENCE_ENABLED"].default is True
 
 
 def test_flag_off_leaves_the_curated_store_untouched(monkeypatch):

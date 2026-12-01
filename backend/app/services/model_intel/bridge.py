@@ -20,7 +20,7 @@ from typing import Any, Dict, Iterable, List, Optional, Set
 
 from app.core.config import settings
 from app.core.logging import get_logger
-from app.services.model_intel import apimodels, apimodels_snapshot, epoch, product_evidence, snippet_metrics
+from app.services.model_intel import apimodels, apimodels_snapshot, epoch, family_proxy, product_evidence, snippet_metrics
 from app.services.routing_engine.evidence import T1, T2, EvidenceRecord
 from app.services.routing_engine.observed import MIN_SAMPLES
 
@@ -69,6 +69,19 @@ def _with_published(curated: Dict[str, List[EvidenceRecord]], live: Dict[str, Li
     return {k: list(curated.get(k, [])) + published.get(k, []) for k in {*curated, *published}} if published else curated
 
 
+def _live_or_snapshot():
+    """The live registry when it holds evidence observations; otherwise the committed, dated snapshot (a deployment whose database was never imported, or an outage)."""
+    from app.services.model_intel import snapshot_store
+    from app.services.model_intel.store import RegistryStore
+    try:
+        live = RegistryStore()
+        if any(o["source_id"] in (epoch.SOURCE_ID, apimodels_snapshot.SOURCE_ID) for o in live.current_observations()):
+            return live
+    except Exception as exc:
+        logger.warning("registry unavailable, using the committed evidence snapshot: %s", type(exc).__name__)
+    return snapshot_store.SnapshotStore() if snapshot_store.exists() else live
+
+
 def merged_store(curated: Dict[str, List[EvidenceRecord]], store=None, now=time.monotonic) -> Dict[str, List[EvidenceRecord]]:
     """The curated store, plus research-benchmark and registry records when each is enabled. Never raises; never mutates ``curated``."""
     if not settings.REGISTRY_EVIDENCE_BRIDGE_ENABLED:
@@ -81,7 +94,7 @@ def merged_store(curated: Dict[str, List[EvidenceRecord]], store=None, now=time.
     if extra is None:
         try:
             from app.services.model_intel.store import RegistryStore
-            s = store or RegistryStore()
+            s = store or _live_or_snapshot()
             catalogue = s.catalog_index()
             ids = {e.canonical_key: list(e.offering_ids) for e in catalogue}
             names = {e.canonical_key: e.name for e in catalogue}
@@ -93,6 +106,8 @@ def merged_store(curated: Dict[str, List[EvidenceRecord]], store=None, now=time.
                           product_evidence.records(observed, s.current_model_keys() if hasattr(s, "current_model_keys") else None)):
                 for model_id, rows in found.items():
                     extra.setdefault(model_id, []).extend(rows)
+            for model_id, rows in family_proxy.records(observed, ids, s.current_model_keys() if hasattr(s, "current_model_keys") else None, extra).items():
+                extra.setdefault(model_id, []).extend(rows)          # only where the model has no record of its own for that metric and task type
         except Exception as exc:                              # registry unavailable -> curated evidence only, honestly logged
             logger.warning("registry evidence bridge unavailable: %s", type(exc).__name__)
             return _with_published(curated, {})
