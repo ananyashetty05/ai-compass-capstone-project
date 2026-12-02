@@ -52,3 +52,32 @@ def test_missing_database_url_gives_clear_503(client, monkeypatch):
     monkeypatch.setattr(settings, "DATABASE_URL", "")
     r = client.post("/api/v1/auth/register", json=_body("nodb@example.com"))
     assert r.status_code == 503 and "DATABASE_URL" in r.json()["detail"]
+
+
+def test_a_full_database_quota_is_reported_as_such_not_as_a_network_fault():
+    from app.api.routes.auth import _db_unavailable_message
+    msg = _db_unavailable_message(Exception('connection failed: ERROR:  Your account or project has exceeded the quota. Upgrade your plan to increase limits.'))
+    assert "quota" in msg and "password" in msg
+    assert "Cannot reach the database" in _db_unavailable_message(Exception("No route to host"))
+    assert "not configured" in _db_unavailable_message(RuntimeError("DATABASE_URL is not set"))
+
+
+def test_an_empty_environment_variable_does_not_hide_the_value_in_dotenv(tmp_path, monkeypatch):
+    from app.core import config
+    env = tmp_path / ".env"
+    env.write_text("DATABASE_URL=postgresql://u:p@example.invalid/db\nOPENROUTER_API_KEY=\n")
+    monkeypatch.setenv("DATABASE_URL", "")                       # a terminal that loaded an older blank line
+    s = config.Settings(_env_file=str(env))
+    assert s.DATABASE_URL == ""                                 # pydantic lets the empty variable win ...
+    config._fill_empty_from_env_file(s, str(env))
+    assert s.DATABASE_URL == ""                                 # ... and under pytest the fix stays off, so tests can never reach a real database
+    monkeypatch.delitem(__import__("sys").modules, "pytest")
+    try:
+        config._fill_empty_from_env_file(s, str(env))
+    finally:
+        __import__("sys").modules["pytest"] = pytest
+    assert s.DATABASE_URL == "postgresql://u:p@example.invalid/db"      # outside pytest it restores the file's value
+    monkeypatch.setenv("DATABASE_URL", "postgresql://real/other")
+    s2 = config.Settings(_env_file=str(env))
+    config._fill_empty_from_env_file(s2, str(env))      # (a real value is left alone either way)
+    assert s2.DATABASE_URL == "postgresql://real/other"          # a real variable still wins

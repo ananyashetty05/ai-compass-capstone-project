@@ -41,6 +41,10 @@ MAX_PASSWORD_LENGTH = 128
 def _db_unavailable_message(exc: Exception) -> str:
     if isinstance(exc, RuntimeError) and "DATABASE_URL" in str(exc):
         return "The database is not configured. Set DATABASE_URL in backend/.env and restart the backend."
+    text = str(exc).lower()
+    if "exceeded the quota" in text or "quota" in text and "neon" in text:
+        return ("The database provider has blocked connections because the project's storage or usage quota is full. Free space or raise the plan in the database "
+                "console (for example delete an unused branch), then try again. Nothing is wrong with your email or password.")
     return "Cannot reach the database. Check DATABASE_URL and your network, then try again."
 
 

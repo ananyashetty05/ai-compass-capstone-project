@@ -17,7 +17,7 @@ from app.services.model_intel import apimodels, epoch, epoch_models
 from app.services.model_intel import normalize as N
 
 logger = get_logger(__name__)
-TTL_SECONDS = 300.0
+TTL_SECONDS = 900.0                                  # the view reads the whole observations table; a longer cache keeps database traffic (and a provider's monthly transfer allowance) low
 ATTRIBUTION = "Benchmark, speed and reference-price data: Artificial Analysis (https://artificialanalysis.ai)"
 SOURCE_NAMES = {"openrouter": "openrouter", "artificial_analysis": "artificial_analysis", "huggingface": "huggingface",
                 "official_docs": "official_docs", "curated_snapshot": "curated"}

@@ -88,3 +88,22 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+
+
+def _fill_empty_from_env_file(target: Settings, env_file: str = _ENV_FILE) -> None:
+    """An environment variable that is set but EMPTY (a terminal that loaded an older, blank line of .env) beats the file and hides the real database address. If
+    DATABASE_URL is empty and backend/.env holds a non-empty value, use the file's value. A variable set to a real value always wins. Not applied under pytest, whose
+    tests blank these variables on purpose so that they never reach a real database."""
+    import sys
+    if "pytest" in sys.modules or getattr(target, "DATABASE_URL", None):
+        return
+    try:
+        from dotenv import dotenv_values
+        value = (dotenv_values(env_file).get("DATABASE_URL") or "").strip()
+    except Exception:
+        return
+    if value:
+        target.DATABASE_URL = value
+
+
+_fill_empty_from_env_file(settings)
