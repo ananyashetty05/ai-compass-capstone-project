@@ -42,8 +42,8 @@ class EcosystemIsolation(unittest.TestCase):
         self.assertEqual(res.execution.status, "not_requested")
 
     def test_rival_bound_rule_applies_on_the_ecosystem_pool_without_changing_order(self):
-        # Cost-first video request: Gemini Omni / Veo has no documented cost class (route held), so it is a real rival whose best case exceeds the leader's verified score.
-        # Gemini Omni / Veo now has a verified access class, so the unverified state this rule is about is recreated for it alone.
+        # Cost-first video request: Gemini Omni has no documented cost class (route held), so it is a real rival whose best case exceeds the leader's verified score.
+        # Gemini Omni now has a verified access class, so the unverified state this rule is about is recreated for it alone.
         verified = product_facts.router_inputs
         with patch.object(product_facts, "router_inputs", lambda slug: {"dates": {}} if slug == "gemini-omni" else verified(slug)):
             res = route("Create a cinematic video of a rainy city street.", weight_overrides={"cost": 10, "quality": .5, "latency": .5, "reliability": .5, "risk": .5})

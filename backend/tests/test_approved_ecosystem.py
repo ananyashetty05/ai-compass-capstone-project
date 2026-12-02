@@ -21,12 +21,12 @@ from tests.test_engine_pipeline import FakeUser
 
 APPROVED_NAMES = {
     "conversational": {"Claude", "ChatGPT", "Gemini", "Perplexity", "DeepSeek", "Grok"},
-    "image": {"Nano Banana", "Adobe Firefly", "GPT Image 1", "Midjourney", "DALL·E 3", "FLUX"},
-    "video": {"Sora", "Runway Gen-3", "Kling AI", "Gemini Omni / Veo", "Higgsfield AI"},
+    "image": {"Nano Banana", "Adobe Firefly", "Midjourney", "FLUX"},
+    "video": {"Runway Gen-3", "Kling AI", "Gemini Omni", "Higgsfield AI"},
     "music_voice": {"Suno", "ElevenLabs", "Lyria", "Mureka.ai", "Sarvam AI", "Cartesia", "GPT Live"},
     "document_design": {"Gamma", "Lovable", "Figma", "Canva"},
     "api_models": {"Hugging Face", "AI21", "OpenRouter", "Groq"},
-    "coding": {"GitHub Copilot", "Cursor", "Amazon Q Developer", "Codex", "Claude Code"},
+    "coding": {"GitHub Copilot", "Cursor", "Codex", "Claude Code"},
 }
 
 
@@ -51,13 +51,13 @@ class PoolTests(unittest.TestCase):
     def test_counts_reconcile(self):
         counts = eco.category_counts()
         self.assertEqual(sum(counts["primary"].values()), counts["total"])
-        self.assertEqual(counts["total"], 37)
+        self.assertEqual(counts["total"], 33)
 
     def test_secondary_membership_is_explicit(self):
         by = {m.model_name: m for m in model_registry.approved_models()}
         self.assertEqual(set(by["Gemini"].secondary_categories), {"document_design", "coding"})
-        self.assertEqual(by["Canva"].secondary_categories, ["image"])
-        self.assertTrue(all(not m.secondary_categories for n, m in by.items() if n not in {"Gemini", "Canva"}))
+        self.assertEqual(by["Canva"].secondary_categories, [])
+        self.assertTrue(all(not m.secondary_categories for n, m in by.items() if n != "Gemini"))
 
     def test_every_surface_lists_only_the_approved_pool(self):
         approved_ids = {m.model_id for m in model_registry.approved_models()}
@@ -100,7 +100,7 @@ class CategoryRoutingTests(unittest.TestCase):
                         if mid.removeprefix("eco/") in eco.REMOVED:        # retired or closed by the provider: kept on record, excluded for that reason in every query
                             self.assertIn("lifecycle_excluded", {e.code for e in r.exclusions if e.model_id == mid})
                         else:
-                            self.assertIn(excluded[mid].code, {"category_mismatch", "subtype_unsupported"})
+                            self.assertIn(excluded[mid].code, {"category_mismatch", "subtype_unsupported", "feature_unsupported"})
 
     def test_music_and_voice_subtypes_are_not_mixed(self):
         song = {c.model_name for c in route("Generate a song with vocals about summer").candidates}
@@ -109,21 +109,23 @@ class CategoryRoutingTests(unittest.TestCase):
         self.assertIn("ElevenLabs", voice); self.assertNotIn("Suno", voice)
 
     def test_secondary_category_products_are_compared_inside_that_category(self):
-        self.assertIn("Canva", {c.model_name for c in route("Generate an image of a red car").candidates})
+        self.assertNotIn("Canva", {c.model_name for c in route("Generate an image of a red car").candidates})      # Canva is a Documents & Design product only
         self.assertIn("Gemini", {c.model_name for c in route("Make a pitch deck for my startup").candidates})
         self.assertIn("Gemini", {c.model_name for c in route("Write a Python function to reverse a list").candidates})
         self.assertNotIn("Gemini", {c.model_name for c in route("Create a cinematic video of a city").candidates})
 
     def test_features_change_the_best_match(self):
         text_in_image = route("Generate a photorealistic image with readable text for a poster")
-        self.assertEqual(text_in_image.candidates[0].model_name, "Nano Banana")      # was GPT Image 1 until OpenAI retired it (2026-10-23); it is now excluded
+        self.assertEqual(text_in_image.candidates[0].model_name, "Nano Banana")
         art = route("Generate artistic concept art illustration of a dragon")
         self.assertEqual(art.candidates[0].model_name, "Midjourney")
         aws = route("Write a Lambda function in Python and review my AWS code in the IDE")
-        self.assertNotIn("Amazon Q Developer", {c.model_name for c in aws.candidates})     # closed to new users (2026-05-15) and removed from recommendations
         self.assertTrue(aws.candidates)
         news = route("What are the latest news about AI, with citations?")
-        self.assertEqual(news.candidates[0].model_name, "Perplexity")
+        # Claude, ChatGPT and Gemini document web search with sources too, so a news question is a tie among the assistants that do; Perplexity is one of them
+        leaders = [c.model_name for c in news.candidates if c.robust_score == news.candidates[0].robust_score]
+        self.assertIn("Perplexity", leaders)
+        self.assertNotEqual(news.selection.decision_status, "recommended")
 
     def test_ranking_is_deterministic(self):
         for query, _ in self.CASES:
@@ -350,7 +352,7 @@ class PoolStatsAndEvaluationTests(ApiConsistencyTests):
         self.assertEqual(status["strongest"], "unavailable")
         self.assertEqual((status["aicompass"], status["static"]), ("selected", "selected"))
         self.assertTrue(all(s["quality_score"] is None for s in d["strategy_results"]))
-        self.assertTrue(names <= APPROVED_NAMES["image"] | {"Canva"})
+        self.assertTrue(names <= APPROVED_NAMES["image"])
         self.assertEqual(d["catalog_coverage"]["execution_ready_models"], 0)
 
 

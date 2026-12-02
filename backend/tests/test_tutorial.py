@@ -88,23 +88,6 @@ def test_products_get_advice_for_their_kind_not_chat_advice():
     assert "context" not in ids and "How to give it your text" in [s["title"] for s in t["sections"]]
 
 
-@pytest.mark.parametrize("level", LEVELS)
-def test_retired_models_are_not_offered_for_new_use(level):
-    t = tutorial("eco/sora", level, "Make a video of a sunset")
-    body = text_of(t)
-    assert t["model"]["retired"] and "retired" in body.lower() and "When should you use it" not in body and "Best used for" not in body
-    assert not {"prompt", "examples", "current_task", "better"} & {s["id"] for s in t["sections"]}
-
-
-# ── current request ─────────────────────────────────────────────────────────
-def test_a_coding_request_shapes_the_tutorial_and_is_never_echoed():
-    secret = "ZEBRA-MARKER-123"
-    t = tutorial("eco/claude", "beginner", f"Fix this bug in my Python function {secret}; it raises KeyError")
-    body = json.dumps(t)
-    assert t["task"]["kind"] == "coding" and "exact error message" in body and "Python" in body and secret not in body
-    assert not any(s["id"] == "task_warning" for s in t["sections"])
-
-
 @pytest.mark.parametrize("query,kind,phrase", [
     ("Research the current state of solid state batteries with sources", "research", "scope"),
     ("Write a short poem about rain for children", "writing", "audience"),

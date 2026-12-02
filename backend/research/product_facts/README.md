@@ -33,7 +33,4 @@ decision status.
 
 ## Needs a decision
 
-**Amazon Q Developer** closed new sign-ups on 15 May 2026; its editor plugins and paid subscriptions end on 30 April 2027. It can still be
-recommended, because it is not retired yet and the router has no "closed to new users" state. The card shows the warning.
-
 Gemini prices are the India prices the page served. Prices exclude tax unless the fact says otherwise, and promotional offers can change.

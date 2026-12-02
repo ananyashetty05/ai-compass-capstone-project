@@ -481,7 +481,7 @@ Weakest link: **moderate**. A reader sees why: "A leads, but B could be better i
 | Write a Python function to reverse a linked list | coding (1.00) | GitHub Copilot | GitHub Copilot | −0.236 | 0.59 | 0.755 | 6 of 6 |
 | Generate an image of a red car | image (1.00) | **Canva** | **Nano Banana** | −0.244 | 0.91 | 0.750 | 7 of 7 |
 | Explain photosynthesis to a ten year old | conversational (0.61) | ChatGPT | ChatGPT | −0.233 | 1.14 | 0.771 | 6 of 6 |
-| Create a cinematic video of a city at night | video (1.00) | **Gemini Omni / Veo** | **Runway Gen-3** | −0.259 | 0.55 | 0.747 | 5 of 5 |
+| Create a cinematic video of a city at night | video (1.00) | **Gemini Omni** | **Runway Gen-3** | −0.259 | 0.55 | 0.747 | 5 of 5 |
 
 Reading it honestly:
 

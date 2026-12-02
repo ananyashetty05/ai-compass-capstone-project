@@ -214,69 +214,6 @@
   {
    "adapter_compatible": true,
    "avg_latency_seconds": null,
-   "canonical_key": "openai:gpt-image-1",
-   "capabilities": [
-    "general",
-    "image-generation",
-    "image-editing"
-   ],
-   "context_window": 0,
-   "cost_per_1k_tokens": 0.0,
-   "data_provenance": "provider_documentation_snapshot",
-   "description": "Image generation and editing API model.",
-   "developer_slug": "openai",
-   "estimated_cost": null,
-   "estimated_latency": null,
-   "estimated_quality": null,
-   "external_url": "https://platform.openai.com/docs/guides/image-generation",
-   "last_verified_at": "2025-08-01T00:00:00+00:00",
-   "metadata_status": "stale",
-   "metric_provenance": {
-    "capabilities": "provider_published",
-    "context_window": "provider_published",
-    "latency": "unavailable",
-    "pricing": "unavailable",
-    "quality": "unavailable",
-    "reliability": "unavailable",
-    "risk": "unavailable"
-   },
-   "modalities": [
-    "image"
-   ],
-   "modality": "image",
-   "model_family": "GPT Image",
-   "model_id": "gpt-image-1",
-   "model_name": "GPT Image 1",
-   "provider": "OpenAI",
-   "provider_source": "https://platform.openai.com/docs/guides/image-generation",
-   "reliability": null,
-   "risk_level": null,
-   "source": "static_catalog",
-   "supported_domains": [
-    "general",
-    "computer_science",
-    "mathematics",
-    "science",
-    "creative"
-   ],
-   "supported_tasks": [
-    "image-generation",
-    "qa"
-   ],
-   "model_type": "image_generation",
-   "use_categories": [
-    "developer"
-   ],
-   "weights_status": "proprietary",
-   "deployment_options": [
-    "hosted_api"
-   ],
-   "api_available": true,
-   "taxonomy_status": "curated"
-  },
-  {
-   "adapter_compatible": true,
-   "avg_latency_seconds": null,
    "canonical_key": "anthropic:claude-opus-4-20250514",
    "capabilities": [
     "general",

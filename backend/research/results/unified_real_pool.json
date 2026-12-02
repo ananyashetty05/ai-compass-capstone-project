@@ -40,7 +40,7 @@
    },
    "vd1": {
     "before": "Runway Gen-3",
-    "after": "Gemini Omni / Veo",
+    "after": "Gemini Omni",
     "confidence_before": 0.65,
     "confidence_after": 0.658
    },
@@ -52,7 +52,7 @@
    },
    "vd3": {
     "before": "Runway Gen-3",
-    "after": "Gemini Omni / Veo",
+    "after": "Gemini Omni",
     "confidence_before": 0.65,
     "confidence_after": 0.658
    },
@@ -195,10 +195,10 @@
   },
   "q10": {
    "top_before": [
-    "gpt-image-1"
+    "nano-banana"
    ],
    "top_after": [
-    "gpt-image-1"
+    "nano-banana"
    ],
    "tie_before": false,
    "tie_after": false,

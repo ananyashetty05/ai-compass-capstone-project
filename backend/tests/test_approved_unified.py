@@ -24,15 +24,24 @@ class ExactOrdering(unittest.TestCase):
         """ER-PCR: the old editorial quality rating separated these products. Without verified evidence they are equally suitable and the response says so."""
         res = route("Create a cinematic video of a rainy city street.")
         by = {r.model_name: r.robust_score for r in res.candidates}
-        self.assertEqual(by["Gemini Omni / Veo"], by["Runway Gen-3"])
+        self.assertEqual(by["Gemini Omni"], by["Runway Gen-3"])
         self.assertEqual(res.selection.decision_status, "indistinguishable")
-        self.assertIn("Gemini Omni / Veo", [c.model_name for c in res.candidates if c.model_id in res.selection.alternative_ids] + [res.candidates[0].model_name])
+        self.assertIn("Gemini Omni", [c.model_name for c in res.candidates if c.model_id in res.selection.alternative_ids] + [res.candidates[0].model_name])
 
     def test_a_documented_feature_difference_does_separate_products(self):
-        res = route("Create an Instagram poster with my brand kit.")
+        res = route("Create a presentation for my final-year project.")
         scores = [round(r.robust_score, 12) for r in res.candidates]
-        self.assertGreater(scores[0], scores[1])
-        self.assertEqual(res.selection.decision_status, "recommended")
+        self.assertGreater(scores[0], scores[-1])                       # the secondary-category product (Gemini) scores below the slide specialists
+        self.assertGreaterEqual(len(scores), 3)
+
+    def test_a_product_that_does_not_document_the_requested_artefact_is_not_a_candidate(self):
+        res = route("Create a presentation for my final-year project.")
+        self.assertFalse({"eco/lovable", "eco/figma"} & {c.model_id for c in res.candidates})
+        self.assertIn(("eco/lovable", "feature_unsupported"), {(e.model_id, e.code) for e in res.exclusions})
+        poster = route("Create an Instagram poster with my brand kit.")
+        self.assertEqual([c.model_id for c in poster.candidates], ["eco/canva"])
+        dash = route("Design a dashboard.")
+        self.assertEqual({c.model_id for c in dash.candidates}, {"eco/lovable", "eco/figma"})
 
     def test_a_list_order_tie_is_never_presented_as_a_verified_winner(self):
         """Equal scores may still be ordered by the fixed rule, but the decision status must then be indistinguishable, insufficient_evidence (a rival's unverified

@@ -26,7 +26,8 @@ _STRONG = [
     ("open_weights_request", _rx(r"\b(?:open[- ]weights?|open[- ]source (?:models?|llms?)|self[- ]host\w*|run (?:it |them )?locally|on[- ]prem\w*)\b")),
     ("model_shopping_for_a_project", _rx(r"\b(?:suggest|recommend|find|which|what|list|need)\b[^.?!\n]{0,40}\b(?:models?|llms?|apis?)\b[^.?!\n]{0,40}\b(?:integrate|build|use in|for my|for our|can i use|to use)\b")),
 ]
-_EMBED = _rx(r"\b(?:embeddings?|vector (?:search|database|store)|semantic search|rag|retrieval[- ]augmented)\b")
+# "rag" / "retrieval-augmented" alone are TOPICS (a research question about RAG needs no embedding model); only a request for the model type counts
+_EMBED = _rx(r"\b(?:embeddings?|vector (?:search|database|store)|semantic search)\b")
 _RERANK = _rx(r"\brerank\w*\b")
 _MODEL_WORDS = _rx(r"\b(?:model|models|suggest|recommend|which|choose|select|need|use|using|best|pick|compare)\b")
 _FREE = _rx(r"\b(?:free|no[- ]cost|zero[- ]cost|without paying|for free)\b")
@@ -37,6 +38,8 @@ _FREE_MODEL = _rx(r"\bfree\b[^.?!\n]{0,30}\b(?:models?|llms?|apis?|tier)\b|\b(?:
 # A model-shopping question with no project/API signal could mean "which assistant should I use?" or "which model should I build with?".
 _CONVERSATIONAL_TASK = _rx(r"^\s*(?:please\s+)?(?:explain|summari[sz]e|write|solve|translate|help me|tell me|what is|what are|how (?:do|does|to)|why|draft|compose|calculate|define|describe)\b")
 _MODEL_SHOPPING = _rx(r"\b(?:which|what|suggest|recommend|best|top|good|choose|pick|compare)\b[^.?!\n]{0,40}\b(?:models?|llms?|ai|chatbots?|assistants?|gpt)\b")
+# "Compare recent research on LLM routing" is a research question ABOUT models, not a request to pick one
+_RESEARCH_TOPIC = _rx(r"\b(?:research|papers?|literature|studies|survey|approaches|architectures?|state of the art)\b")
 CLARIFY = "Do you want an AI assistant to use directly, or a model/API to build into your own project?"
 
 
@@ -50,7 +53,7 @@ def assess(text: str) -> AudienceAssessment:
         types.append("reranker")
         signals.append("reranker_requested")
     developer = bool(signals)
-    ambiguous = (not developer) and bool(_MODEL_SHOPPING.search(text)) and not _CONVERSATIONAL_TASK.search(text)
+    ambiguous = (not developer) and bool(_MODEL_SHOPPING.search(text)) and not _CONVERSATIONAL_TASK.search(text) and not _RESEARCH_TOPIC.search(text)
     if ambiguous:
         signals.append("model_shopping_without_project_signal")
     return AudienceAssessment(

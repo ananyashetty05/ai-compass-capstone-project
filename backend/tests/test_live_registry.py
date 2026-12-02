@@ -225,17 +225,12 @@ class TestRoutingIntegration:
 
 # ── verification guards ──────────────────────────────────────────────────────
 class TestVerificationGuards:
-    def test_refuses_apps_unconfigured_incompatible_and_non_text(self):
+    def test_refuses_apps_unconfigured_and_incompatible(self):
         gpt = model_registry._status(next(m for m in model_registry.api_models() if m.model_id == "gpt-4.1"))
-        image = model_registry._status(next(m for m in model_registry.api_models() if m.model_id == "gpt-image-1"))
         with patch.object(settings, "OPENAI_API_KEY", ""):
             with pytest.raises(inference_verification.VerificationRefused) as e1:
                 inference_verification._precheck(gpt)
         assert e1.value.code == "provider_not_configured"
-        with patch.object(settings, "OPENAI_API_KEY", "k"):
-            with pytest.raises(inference_verification.VerificationRefused) as e2:
-                inference_verification._precheck(image)
-            assert e2.value.code == "unsupported_modality"
         with pytest.raises(inference_verification.VerificationRefused) as e3:
             inference_verification._precheck(model_registry.get_all_applications()[0])
         assert e3.value.code == "not_inference_model"

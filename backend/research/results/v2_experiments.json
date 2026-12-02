@@ -3129,21 +3129,21 @@
             {
               "id": "vd1",
               "E1": "eco/runway-gen-3",
-              "E10b_maximin": "eco/sora",
+              "E10b_maximin": "removed-product",
               "separation": -0.505,
               "tie": "approved-list order (no requested feature separates them)"
             },
             {
               "id": "vd2",
               "E1": "eco/runway-gen-3",
-              "E10b_maximin": "eco/sora",
+              "E10b_maximin": "removed-product",
               "separation": -0.505,
               "tie": "approved-list order (no requested feature separates them)"
             },
             {
               "id": "vd3",
               "E1": "eco/runway-gen-3",
-              "E10b_maximin": "eco/sora",
+              "E10b_maximin": "removed-product",
               "separation": -0.505,
               "tie": "approved-list order (no requested feature separates them)"
             },
@@ -3540,14 +3540,14 @@
             {
               "id": "vd1",
               "E1": "eco/runway-gen-3",
-              "E10b_maximin": "eco/sora",
+              "E10b_maximin": "removed-product",
               "separation": -0.505,
               "tie": "approved-list order (no requested feature separates them)"
             },
             {
               "id": "vd3",
               "E1": "eco/runway-gen-3",
-              "E10b_maximin": "eco/sora",
+              "E10b_maximin": "removed-product",
               "separation": -0.505,
               "tie": "approved-list order (no requested feature separates them)"
             },
@@ -3923,7 +3923,7 @@
             {
               "id": "vd2",
               "E1": "eco/runway-gen-3",
-              "E10b_maximin": "eco/sora",
+              "E10b_maximin": "removed-product",
               "separation": -0.505,
               "tie": "approved-list order (no requested feature separates them)"
             },
@@ -4625,18 +4625,18 @@
           "eligible": 5,
           "picks": {
             "E1_v1_pipeline": "eco/runway-gen-3",
-            "E10b_maximin_pipeline": "eco/sora",
-            "E10b_midpoint_pipeline": "eco/sora",
-            "E10b_hurwicz_pipeline": "eco/sora",
-            "R1_strongest": "eco/sora",
+            "E10b_maximin_pipeline": "removed-product",
+            "E10b_midpoint_pipeline": "removed-product",
+            "E10b_hurwicz_pipeline": "removed-product",
+            "R1_strongest": "removed-product",
             "R2_cheapest": "eco/runway-gen-3",
-            "R3_static": "eco/sora",
+            "R3_static": "removed-product",
             "E2b_frugal_budget": "eco/runway-gen-3",
             "E2a_frugal_inspired|tau=0.5": "eco/runway-gen-3",
             "E2a_frugal_inspired|tau=0.6": "eco/runway-gen-3",
             "E2a_frugal_inspired|tau=0.7": "eco/runway-gen-3",
             "E2a_frugal_inspired|tau=0.8": "eco/runway-gen-3",
-            "E2a_frugal_inspired|tau=0.9": "eco/sora",
+            "E2a_frugal_inspired|tau=0.9": "removed-product",
             "E3_routellm_inspired|theta=0.3": "eco/runway-gen-3",
             "E3_routellm_inspired|theta=0.5": "eco/runway-gen-3",
             "E3_routellm_inspired|theta=0.7": "eco/runway-gen-3",
@@ -4644,7 +4644,7 @@
             "E9_tv_robust|delta=0.05": "eco/runway-gen-3",
             "E9_tv_robust|delta=0.1": "eco/runway-gen-3",
             "E9_tv_robust|delta=0.2": "eco/runway-gen-3",
-            "E10a_draft_eipmu": "eco/sora"
+            "E10a_draft_eipmu": "removed-product"
           }
         },
         {
@@ -4653,18 +4653,18 @@
           "eligible": 5,
           "picks": {
             "E1_v1_pipeline": "eco/runway-gen-3",
-            "E10b_maximin_pipeline": "eco/sora",
-            "E10b_midpoint_pipeline": "eco/sora",
-            "E10b_hurwicz_pipeline": "eco/sora",
-            "R1_strongest": "eco/sora",
+            "E10b_maximin_pipeline": "removed-product",
+            "E10b_midpoint_pipeline": "removed-product",
+            "E10b_hurwicz_pipeline": "removed-product",
+            "R1_strongest": "removed-product",
             "R2_cheapest": "eco/runway-gen-3",
-            "R3_static": "eco/sora",
+            "R3_static": "removed-product",
             "E2b_frugal_budget": "eco/runway-gen-3",
             "E2a_frugal_inspired|tau=0.5": "eco/runway-gen-3",
             "E2a_frugal_inspired|tau=0.6": "eco/runway-gen-3",
             "E2a_frugal_inspired|tau=0.7": "eco/runway-gen-3",
             "E2a_frugal_inspired|tau=0.8": "eco/runway-gen-3",
-            "E2a_frugal_inspired|tau=0.9": "eco/sora",
+            "E2a_frugal_inspired|tau=0.9": "removed-product",
             "E3_routellm_inspired|theta=0.3": "eco/runway-gen-3",
             "E3_routellm_inspired|theta=0.5": "eco/runway-gen-3",
             "E3_routellm_inspired|theta=0.7": "eco/runway-gen-3",
@@ -4672,7 +4672,7 @@
             "E9_tv_robust|delta=0.05": "eco/runway-gen-3",
             "E9_tv_robust|delta=0.1": "eco/runway-gen-3",
             "E9_tv_robust|delta=0.2": "eco/runway-gen-3",
-            "E10a_draft_eipmu": "eco/sora"
+            "E10a_draft_eipmu": "removed-product"
           }
         },
         {
@@ -4681,18 +4681,18 @@
           "eligible": 5,
           "picks": {
             "E1_v1_pipeline": "eco/runway-gen-3",
-            "E10b_maximin_pipeline": "eco/sora",
-            "E10b_midpoint_pipeline": "eco/sora",
-            "E10b_hurwicz_pipeline": "eco/sora",
-            "R1_strongest": "eco/sora",
+            "E10b_maximin_pipeline": "removed-product",
+            "E10b_midpoint_pipeline": "removed-product",
+            "E10b_hurwicz_pipeline": "removed-product",
+            "R1_strongest": "removed-product",
             "R2_cheapest": "eco/runway-gen-3",
-            "R3_static": "eco/sora",
+            "R3_static": "removed-product",
             "E2b_frugal_budget": "eco/runway-gen-3",
             "E2a_frugal_inspired|tau=0.5": "eco/runway-gen-3",
             "E2a_frugal_inspired|tau=0.6": "eco/runway-gen-3",
             "E2a_frugal_inspired|tau=0.7": "eco/runway-gen-3",
             "E2a_frugal_inspired|tau=0.8": "eco/runway-gen-3",
-            "E2a_frugal_inspired|tau=0.9": "eco/sora",
+            "E2a_frugal_inspired|tau=0.9": "removed-product",
             "E3_routellm_inspired|theta=0.3": "eco/runway-gen-3",
             "E3_routellm_inspired|theta=0.5": "eco/runway-gen-3",
             "E3_routellm_inspired|theta=0.7": "eco/runway-gen-3",
@@ -4700,7 +4700,7 @@
             "E9_tv_robust|delta=0.05": "eco/runway-gen-3",
             "E9_tv_robust|delta=0.1": "eco/runway-gen-3",
             "E9_tv_robust|delta=0.2": "eco/runway-gen-3",
-            "E10a_draft_eipmu": "eco/sora"
+            "E10a_draft_eipmu": "removed-product"
           }
         },
         {
@@ -5128,10 +5128,10 @@
           "split": "test",
           "eligible": 6,
           "picks": {
-            "E1_v1_pipeline": "eco/amazon-q",
-            "E10b_maximin_pipeline": "eco/amazon-q",
-            "E10b_midpoint_pipeline": "eco/amazon-q",
-            "E10b_hurwicz_pipeline": "eco/amazon-q",
+            "E1_v1_pipeline": "removed-product",
+            "E10b_maximin_pipeline": "removed-product",
+            "E10b_midpoint_pipeline": "removed-product",
+            "E10b_hurwicz_pipeline": "removed-product",
             "R1_strongest": "eco/claude-code",
             "R2_cheapest": "eco/gemini",
             "R3_static": "eco/gemini",
@@ -5144,11 +5144,11 @@
             "E3_routellm_inspired|theta=0.3": "eco/gemini",
             "E3_routellm_inspired|theta=0.5": "eco/gemini",
             "E3_routellm_inspired|theta=0.7": "eco/gemini",
-            "E4_routerdc_inspired": "eco/amazon-q",
-            "E9_tv_robust|delta=0.05": "eco/amazon-q",
-            "E9_tv_robust|delta=0.1": "eco/amazon-q",
-            "E9_tv_robust|delta=0.2": "eco/amazon-q",
-            "E10a_draft_eipmu": "eco/amazon-q"
+            "E4_routerdc_inspired": "removed-product",
+            "E9_tv_robust|delta=0.05": "removed-product",
+            "E9_tv_robust|delta=0.1": "removed-product",
+            "E9_tv_robust|delta=0.2": "removed-product",
+            "E10a_draft_eipmu": "removed-product"
           }
         }
       ],

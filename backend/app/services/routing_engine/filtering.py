@@ -107,6 +107,11 @@ def _category_checks(model: ModelMetadata, profile: QueryProfileV2, fail) -> Non
     if not ecosystem.subtype_ok(model, cat.required_subtype):
         fail("subtype_unsupported", f"{cat.required_subtype} generation requested",
              f"{model.model_name} is not documented for {cat.required_subtype} output", "permanent", required_subtype=cat.required_subtype)
+        return
+    if cat.required_features and not ecosystem.supports_any_feature(model, cat.features, cat.required_features):
+        fail("feature_unsupported", "requested artefact: " + ", ".join(f.replace("_", " ") for f in cat.required_features),
+             f"{model.model_name} does not document support for {' / '.join(f.replace('_', ' ') for f in cat.required_features)}, which this request is about",
+             "permanent", required_features=list(cat.required_features))
 
 
 def _constraint_checks(model: ModelMetadata, profile: QueryProfileV2, prefs: ResolvedPreferences, fail, observed_latency: Optional[Dict[str, float]]) -> None:

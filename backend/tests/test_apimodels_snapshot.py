@@ -138,8 +138,8 @@ def test_the_bridge_hands_it_to_the_existing_router_and_the_reliability_cell_use
     assert c.evidence["reliability"].raw_value == 0.995 and c.evidence["reliability"].used_in_ranking and c.utilities["reliability"] == 0.995
     assert cell("acme/one-1.1").utilities["reliability"] == 0.981
     assert cell("acme/one-1:batch").utilities["reliability"] is None                    # a variant offering gets nothing
-    twin = cell("acme/twin")                                                           # ambiguous: no exact figure; only the labelled developer-proxy estimate (lowest of 3)
-    assert twin.utilities["reliability"] == 0.975 and "proxy" in twin.evidence["reliability"].note.lower() + (twin.evidence["reliability"].method or "").lower() + (twin.evidence["reliability"].source or "").lower()
+    twin = cell("acme/twin")                                                           # ambiguous: no exact figure; only the labelled developer-proxy estimate (median of 3)
+    assert twin.utilities["reliability"] == 0.981 and "proxy" in twin.evidence["reliability"].note.lower() + (twin.evidence["reliability"].method or "").lower() + (twin.evidence["reliability"].source or "").lower()
     assert cell("acme/one-1", date(2027, 2, 1)).evidence["reliability"].status == "stale"      # the existing 30-day window
 
 
@@ -175,19 +175,19 @@ def test_importing_twice_adds_nothing_and_a_newer_snapshot_is_kept_beside_the_ol
 
 
 # ── products: an estimate with a named process, used by the router ───────────
-def test_a_product_gets_the_lowest_figure_of_its_own_model_family_as_a_labelled_estimate_the_router_uses(bridge_on):
+def test_a_product_gets_the_median_figure_of_its_own_model_family_as_a_labelled_estimate_the_router_uses(bridge_on):
     from app.services.model_intel import product_evidence as PE
     observed = [{"source_id": A.SOURCE_ID, "canonical_key": k, "match_status": "matched", "observation": {"name": n, "category": "language", "success_percent": p, "snapshot_date": "2026-12-02"}}
                 for k, n, p in (("anthropic:claude-5-opus", "Claude Opus 5", 98.3), ("anthropic:claude-5.5-haiku", "Claude Haiku 5.5", 99.9), ("anthropic:claude-5-embedding", "x", 50.0))]
     got = PE.records(observed)
-    assert {"eco/claude", "eco/claude-code"} <= set(got) and [(r.metric, r.value, r.tier, r.date) for r in got["eco/claude"] if r.metric == "reliability"] == [("reliability", 0.983, 2, "2026-12-02")]
+    assert {"eco/claude", "eco/claude-code"} <= set(got) and [(r.metric, r.value, r.tier, r.date) for r in got["eco/claude"] if r.metric == "reliability"] == [("reliability", 0.991, 2, "2026-12-02")]      # median of 98.3 and 99.9; the embedding model never counts
     rel = next(r for r in got["eco/claude"] if r.metric == "reliability")
-    assert "estimate, not a measurement of the product" in rel.rationale and "lowest of 2" in rel.method
+    assert "estimate, not a measurement of the product" in rel.rationale and "median of 2" in rel.method
     p = profile()
     cell = scoring.score_candidates([mk("eco/claude", q=None, rel=None)], p, prefs(p, weight_overrides={"reliability": 10}), evidence_store=got, today=TODAY)[0][0].evidence["reliability"]
-    assert cell.raw_value == 0.983 and cell.used_in_ranking and cell.status == "estimated"
+    assert cell.raw_value == 0.991 and cell.used_in_ranking and cell.status == "estimated"
     empty = PE.records([])                                                               # no measured data: only the owner-supplied table remains
-    assert not any(r.metric == "reliability" for rows in empty.values() for r in rows) and {"eco/claude", "eco/chatgpt", "eco/gemini", "eco/deepseek", "eco/grok"} <= set(empty)
+    assert not any(r.metric == "reliability" for prod, rows in empty.items() if prod != "eco/perplexity" for r in rows) and {"eco/claude", "eco/chatgpt", "eco/gemini", "eco/deepseek", "eco/grok"} <= set(empty)
 
 
 def test_a_product_that_officially_lists_its_models_gets_exactly_those_and_a_context_range():
@@ -197,7 +197,8 @@ def test_a_product_that_officially_lists_its_models_gets_exactly_those_and_a_con
     observed = [{"source_id": A.SOURCE_ID, "canonical_key": k, "match_status": "matched", "observation": {"name": n, "category": "language", "success_percent": p, "snapshot_date": "2026-12-02"}}
                 for k, n, p in (("openai:gpt-6.2-sol", "GPT-6.2 Sol", 99.0), ("zhipu:glm-5.3", "GLM-5.3", 98.6), ("openai:gpt-5.5", "not listed", 10.0))]
     got = PE.records(observed)["eco/perplexity"]
-    assert [(r.metric, r.value) for r in got if r.metric == "reliability"] == [("reliability", 0.986)]                 # the unlisted model never counts
+    assert not [r for r in got if r.source.startswith("APIMODELS")]       # audit rule: a multi-developer product gets no figure aggregated from the models it lists
+    assert "eco/github-copilot" not in PE.records(observed) and "eco/groq" not in PE.records(observed)
     m = {"context_window": {"status": "unavailable"}}
     M.product_context(m, [{"context_window": 500000}, {"context_window": 1050000}, {"context_window": None}])
     assert m["context_window"]["status"] == "estimated" and m["context_window"]["value"] == 500000 and m["context_window"]["use"] == "display_only"
@@ -233,5 +234,5 @@ def test_other_models_of_the_five_developers_carry_the_developers_figure_as_a_la
     assert all("proxy" in r.rationale and r.tier == 2 for r in haiku)
     carbon = got["google/gemini-4-carbon"]
     assert [r.value for r in carbon if r.metric == "risk"] == [round(1 - 0.801, 6)] and "itself" in next(r for r in carbon if r.metric == "risk").rationale     # its own exact figure, not the proxy
-    est = SM.estimate_for("eco/perplexity")
-    assert est["safety"]["value"] == 78.2 and est["instruction_following"]["value"] == 57.93 and SM.estimate_for("eco/groq") == {}      # half of Groq's models have no developer figure
+    assert SM.estimate_for("eco/perplexity") == {} and SM.display("eco/perplexity") == {}        # no IFBench or safety is published for Perplexity: nothing is borrowed
+    assert SM.estimate_for("eco/groq") == {}      # half of Groq's models have no developer figure

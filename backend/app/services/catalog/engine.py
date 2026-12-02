@@ -11,6 +11,7 @@ Safety properties (each covered by tests):
 from __future__ import annotations
 
 import copy
+import re
 import json
 import time
 import uuid
@@ -112,6 +113,14 @@ def _publication(state: CatalogState, ts: str, events: list) -> int:
     return published
 
 
+# Products the project owner removed for good. Matched on the provider's model id and name, so no source can bring them back.
+REMOVED_PRODUCTS = re.compile(r"sora|dall[-_. ]?e|\bveo\b|veo[-_]?\d|amazon[-_ ]q|gpt[-_ ]?(1[-_ ]?image|image[-_ ]?1)\b", re.I)
+
+
+def _removed(o) -> bool:
+    return bool(REMOVED_PRODUCTS.search(f"{o.offering_model_id} {o.name}"))
+
+
 def refresh(store, sources: list, *, trigger: str = "scheduled", now: Optional[datetime] = None, force: bool = False,
             time_budget_seconds: float = 45.0, only: Optional[set] = None) -> RefreshReport:
     now = now or datetime.now(timezone.utc)
@@ -180,7 +189,7 @@ def refresh(store, sources: list, *, trigger: str = "scheduled", now: Optional[d
             for ns, n in res.unregistered.items():
                 report.unregistered_developers[ns] = report.unregistered_developers.get(ns, 0) + n
             results[src.source_id] = (src, res)
-            observations += res.observations
+            observations += [o for o in res.observations if not _removed(o)]
             report.sources.append({"source": src.source_id, "status": sst.status, "observed": len(res.observations), "raw": res.raw_count,
                                    "rejected": res.rejected, "not_modified": res.not_modified, "notes": res.notes[:5]})
 

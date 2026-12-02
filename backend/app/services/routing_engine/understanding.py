@@ -35,7 +35,8 @@ INTENT_TAGS: Dict[str, Tuple[str, ...]] = {
     "image_analysis": ("multimodal", "vision"), "audio_transcription": ("audio",),
     "image_generation": ("image-generation",), "video_generation": ("video-generation",),
     "audio_generation": ("audio-generation",), "music_generation": ("music-generation",),
-    "presentation": ("presentation",),
+    "presentation": ("presentation",), "design": ("design",), "code_review": ("coding",), "tooling": ("coding",), "naming": ("creative", "writing"), "structured_output": ("writing", "analysis", "qa"), "image_editing": ("image-generation", "image-editing"),
+    "video_analysis": ("multimodal", "video"),
 }
 # intent -> legacy task_type string used across the existing API/UI
 INTENT_TASK_TYPE: Dict[str, str] = {
@@ -46,12 +47,13 @@ INTENT_TASK_TYPE: Dict[str, str] = {
     "classification": "analysis", "education": "education", "image_analysis": "qa",
     "audio_transcription": "audio-generation", "image_generation": "image-generation",
     "video_generation": "video-generation", "audio_generation": "audio-generation",
-    "music_generation": "music-generation", "presentation": "presentation",
+    "music_generation": "music-generation", "presentation": "presentation", "design": "design",
+    "image_editing": "image-generation", "video_analysis": "qa", "code_review": "coding", "tooling": "coding", "naming": "creative", "structured_output": "qa",
 }
 TASK_TYPE_TO_INTENT: Dict[str, str] = {
     "coding": "coding", "research": "research", "creative": "creative", "analysis": "data_analysis",
     "math": "math", "image-generation": "image_generation", "video-generation": "video_generation",
-    "presentation": "presentation", "audio-generation": "audio_generation", "design": "image_generation",
+    "presentation": "presentation", "audio-generation": "audio_generation", "design": "design",
     "education": "education", "summarization": "summarization", "reasoning": "reasoning", "qa": "qa",
     "music-generation": "music_generation",
 }
@@ -62,6 +64,7 @@ GENERATION_REQUIREMENTS: Dict[str, Tuple[List[str], List[str]]] = {
     "audio_generation": (["audio-generation"], ["audio"]),
     "music_generation": (["music-generation"], ["audio"]),
     "presentation": (["presentation"], ["presentation"]),
+    "image_editing": (["image-generation"], ["image"]),
 }
 
 _GEN_VERB = r"(?:generate|create|make|draw|design|render|paint|illustrate|produce|compose|animate)"
@@ -72,21 +75,32 @@ def _rx(p: str) -> "re.Pattern":
 
 
 INTENT_PATTERNS: Dict[str, List[Tuple["re.Pattern", float]]] = {
-    "coding": [(_rx(r"\b(code|coding|function|class|method|script|programm?(?:ing|er)?|algorithm|api|endpoint|sql|regex|python|javascript|typescript|java|c\+\+|c#|rust|golang|react|node\.?js|django|flask|fastapi|docker|kubernetes|git|unit tests?|refactor|implement(?:ation)?|compile|library|framework|database|cli)\b"), 1.0)],
+    "coding": [(_rx(r"\b(code|coding|css|html|flexbox|tailwind|stylesheet|bootstrap|webpack|npm|pip install|function|class|method|script|programm?(?:ing|er)?|algorithm|api|endpoint|sql|regex|python|javascript|typescript|java|c\+\+|c#|rust|golang|react|node\.?js|django|flask|fastapi|docker|kubernetes|git|unit tests?|refactor|implement(?:ation)?|compile|library|framework|database|cli)\b"), 1.0)],
+    "tooling": [(_rx(r"\b(?:write|build|implement|create|make|develop)\b[^.?!\n]{0,30}\b(?:command[- ]line (?:tool|app|program|utility)|cli(?: tool| app)?|(?:small |simple )?(?:tool|utility|program|library|module|package|parser|crawler|scraper|bot|compiler|(?:python|bash|shell|node|js|powershell|ruby|perl) script|service|api))\b"), 2.4),
+                (_rx(r"\b(?:in|using|with)\s+(?:go|golang|rust|c\+\+|java|kotlin|swift|typescript|python|node)\b|\bgo\s+(?:command|cli|program|code|function|service|module|package|struct|routine|channel)"), 1.2)],
+    "code_review": [(_rx(r"\b(pull requests?|code review|review (?:my|this|the) (?:code|pr|diff|changes))\b"), 2.4)],
     "debugging": [(_rx(r"\b(debug\w*|bugs?|stack ?trace|traceback|exceptions?|segfault|segmentation fault|crash(?:es|ing)?|doesn'?t work|not working|stopped working|failing|fails|failed|throws?|how (?:do|can|should) i fix|re-?render\w*|infinite loop|endless(?:ly)?|memory leak|race condition|null ?pointer|off-by-one|undefined is not)\b"), 1.2),
-                  (_rx(r"\b\w*error\b"), 0.8), (_rx(r"```"), 0.6)],
+                  (_rx(r"\b(race conditions?|data races?|deadlocks?|livelocks?|thread[- ]safe(?:ty)?|mutex(?:es)?|synchroni[sz]ation bugs?|concurrency bugs?)\b"), 2.4),
+                  (_rx(r"\b(?:query|function|code|script|endpoint|page|app|loop|program)\b[^.?!\n]{0,25}\b(?:is|runs?|got|so|too|very)\s+(?:very |so |too )?slow\b|\b(bottlenecks?|performance (?:issue|problem|regression)s?|slow quer(?:y|ies)|n\+1 quer\w+)\b"), 2.0),
+                  (_rx(r"\b\w*error\b"), 0.8), (_rx(r"```"), 0.6),
+                  (_rx(r"\b(?:tests?|builds?|pipelines?|jobs?|ci)\b[^.?!\n]{0,40}\b(?:fail\w*|flaky|time[sd]? ?out|intermittent\w*)\b|\bflaky tests?\b|\bCORS\b|\bblocked by cors\b|\bcors policy\b"), 2.4)],
     "architecture": [(_rx(r"\b(architecture|system design|design patterns?|microservices?|scalab(?:le|ility)|distributed|high availability|event[- ]driven|schema design|load balanc\w+|fault[- ]tolerant|kafka|replication|message queues?|data pipelines?|order pipelines?)\b"), 1.2)],
     "math": [(_rx(r"\b(prove|proofs?|theorem|lemma|corollary|show that|irrational|rational numbers?)\b"), 2.0),
              (_rx(r"\b(solve|equations?|integral|derivative|matrix|matrices|probability|algebra|geometry|calculus|eigen\w*|differential|factori[sz]e|calculate|compute|mathematic\w*|olympiad|inequalit(?:y|ies)|prime numbers?|primes|fibonacci|number theory|combinatoric\w*|polynomials?|logarithms?|trigonometr\w*|converge\w*|diverge\w*|derive|derivation|closed form|generating functions?)\b"), 1.0),
              (_rx(r"\d\s*[\+\-\*/\^=]\s*[\d(]"), 1.0), (_rx(r"\b[a-z]\s*\^\s*\d"), 1.0)],
     "writing": [(_rx(r"\b(?:write|draft|compose|prepare|create|generate|make|need|send)\b[^.?!\n]{0,30}\b(email|e-mail|letter|essay|blog|article|speech|cover letter|press release|newsletter|memo|report|proposal|post)\b|\b(?:an?|the)\s+(?:formal\s+|short\s+)?(?:email|e-mail|letter|essay|blog post|article|speech|memo)\s+(?:to|about|for|on)\b"), 1.4),
-                (_rx(r"\b(draft|compose)\b"), 0.6)],
-    "creative": [(_rx(r"\b(story|poem|lyrics?|fiction|narrative|characters?|plot|screenplay|slogan|tagline|brainstorm|creative)\b"), 1.2)],
-    "editing": [(_rx(r"\b(proofread|rewrite|rephrase|paraphrase|edit|fix (?:the )?grammar|improve (?:the )?(?:wording|tone|grammar)|make (?:it|this) (?:more )?(?:concise|formal|professional|shorter))\b"), 1.4)],
+                (_rx(r"\b(draft|compose)\b"), 0.6),
+                (_rx(r"\b(?:write|draft)\b[^.?!\n]{0,20}\b(description|caption|summary|paragraph|blurb|copy)\b"), 1.6)],
+    "creative": [(_rx(r"\b(story|poem|lyrics?|fiction|narrative|characters?|plot|screenplay|slogan|tagline|brainstorm|creative)\b"), 1.2),
+                 (_rx(r"\b(poems?|poetry|haikus?|sonnets?|limericks?|verses?|short stor(?:y|ies)|fables?|rhymes?)\b"), 1.8)],
+    "editing": [(_rx(r"\b(?:review|check|correct|fix|polish)\b[^.?!\n]{0,30}\b(?:grammar|spelling|typos?|mistakes|essay|paragraph|writing|draft)\b"), 1.8),
+                (_rx(r"\b(proofread|rewrite|rephrase|paraphrase|edit|fix (?:the )?grammar|improve (?:the )?(?:wording|tone|grammar)|make (?:it|this) (?:more )?(?:concise|formal|professional|shorter))\b"), 1.4)],
     "summarization": [(_rx(r"\b(summari[sz]e|summary|summarisation|summarization|tl;?dr|key points|condense|recap|abstract)\b"), 1.6)],
     "translation": [(_rx(r"\b(translate|translation|translating)\b"), 2.0)],
-    "data_analysis": [(_rx(r"\b(dataset|data ?frames?|csv|spreadsheet|columns?|rows?|anomal(?:y|ies)|outliers?|regression|correlation|statistic(?:s|al)|pivot|trends?|cohorts?|forecast\w*|a/b test|aggregate)\b"), 1.0)],
-    "research": [(_rx(r"\b(research|literature review|sources?|citations?|cite|references|state of the art|survey of|evidence|studies|latest developments)\b"), 1.0)],
+    "data_analysis": [(_rx(r"\b(dataset|data ?frames?|csv|spreadsheet|columns?|rows?|anomal(?:y|ies)|outliers?|regression|correlation|statistic(?:s|al)|pivot|trends?|cohorts?|forecast\w*|a/b test|aggregate)\b"), 1.0),
+                      (_rx(r"\b(charts?|graphs?|plots?|histograms?|visuali[sz]\w+|heat ?maps?|scatter ?plots?)\b"), 1.4)],
+    "research": [(_rx(r"(?<![-\w])(research|literature review|sources?|citations?|cite|references|state of the art|survey of|evidence|studies|latest developments|research papers?|papers)\b"), 1.0),
+                 (_rx(r"\b(?:identify|find|list|summari[sz]e|discuss)\b[^.?!\n]{0,25}\b(?:limitations?|gaps|weaknesses|open problems|existing approaches|prior work)\b"), 1.6)],
     "extraction": [(_rx(r"\b(extract|parse|pull out|named entities|identify all|pull (?:\w+ ){1,4}out)\b"), 1.4)],
     "planning": [(_rx(r"\b(plan|roadmap|schedule|itinerary|strategy|milestones?|timeline)\b"), 1.0),
                 (_rx(r"\b(?:study|learning|training|meal|workout|project|migration|rollout) (?:plan|schedule)\b"), 1.6), (_rx(r"\b\d+[- ](?:day|week|month)s?\b"), 0.8)],
@@ -94,18 +108,32 @@ INTENT_PATTERNS: Dict[str, List[Tuple["re.Pattern", float]]] = {
     "reasoning": [(_rx(r"\b(why|explain|reason(?:ing)?|analy[sz]e|compare|evaluate|assess|argue|critique|implications?|pros and cons|trade-?offs?|justify|derive|infer|deduce|puzzle|logic(?:al)?)\b"), 0.8)],
     "education": [(_rx(r"\b(teach|lesson|tutorial|beginner|eli5|walk me through|for a (?:child|student|beginner|kid)|quiz me|learn)\b"), 1.2),
                   (_rx(r"\bto an? (?:\w+ )?(?:year[- ]old|child|kid|beginner|novice|layperson)\b"), 1.6)],
-    "qa": [(_rx(r"\b(?:which|what|suggest|recommend|find|list|compare)\b[^.?!\n]{0,40}\b(?:models?|llms?)\b"), 2.2)],
+    "qa": [(_rx(r"\b(?:which|what|suggest|recommend|best)\b[^.?!\n]{0,40}\b(?:models?|llms?)\b(?![^.?!\n]{0,40}\b(?:research|papers?|literature|studies|approaches|architectures?|routing)\b)"), 2.2)],
+    "naming": [(_rx(r"\b(?:suggest|come up with|brainstorm|generate|give me|think of|need|create|propose|find)\b[^.?!\n]{0,30}\b(names?|titles?|taglines?|slogans?|brand names?|domain names?)\b|\b(names?|naming ideas?) (?:for|ideas for) (?:my|our|a|an|the)\b"), 3.0)],
+    "structured_output": [(_rx(r"\b(markdown tables?|(?:as|in|into) (?:a )?(?:markdown )?tables?|tabular|(?:valid|well-formed|as|in|return|output|generate)\s+(?:a\s+)?json|json schema|matching (?:the|this|a) schema|(?:as|in|into) yaml|(?:as|in|into) csv)\b"), 3.0)],
     "image_generation": [(_rx(r"\b" + _GEN_VERB + r"\b[^.?!\n]{0,40}\b(image|picture|illustration|logo|poster|photo|icon|artwork|portrait|wallpaper|banner)s?\b"), 3.0),
                          (_rx(r"\btext[- ]to[- ]image\b"), 3.0),
+                         (_rx(r"\b" + _GEN_VERB + r"\b[^.?!\n]{0,40}\b(watercolou?r|oil painting|sketch|drawing|painting|mural|cartoon|comic|avatar|sticker|thumbnail|concept art|landscape)\b"), 3.0),
                          # a noun-phrase request with no verb ("realistic image of a car", "car image, photorealistic")
                          (_rx(r"\b(?:image|picture|illustration|artwork|render|wallpaper|logo|poster)s?\s+of\b"), 2.2),
                          (_rx(r"\b(?:realistic|photo-?realistic|cartoon|animated|anime|3d|hd)\s+(?:image|picture|photo|illustration|render)s?\b"), 2.2),
                          (_rx(r"\b(?:image|picture|photo|illustration)s?\b[^.?!\n]{0,12}\b(?:realistic|photo-?realistic|cartoon|animated|anime)\b"), 2.2)],
     "video_generation": [(_rx(r"\b" + _GEN_VERB + r"\b[^.?!\n]{0,40}\b(video|film|animation|clip|animated)\b"), 3.0)],
-    "audio_generation": [(_rx(r"\b" + _GEN_VERB + r"\b[^.?!\n]{0,40}\b(audio|voice-?over|sound effects?|narration|jingle)\b"), 3.0)],
-    "music_generation": [(_rx(r"\b" + _GEN_VERB + r"\b[^.?!\n]{0,40}\b(music|song|soundtrack|melody|beat)\b"), 3.0)],
+    "audio_generation": [(_rx(r"\b" + _GEN_VERB + r"\b[^.?!\n]{0,40}\b(audio|voice-?over|sound effects?|narration)\b"), 3.0),
+                         (_rx(r"\b(text[- ]to[- ]speech|tts|speech synthesis|voice[- ]?over|synthetic voice|ai voice|voice clon\w+|audiobook)\b"), 1.8),
+                         (_rx(r"\b(?:generate|create|make|produce|synthesi[sz]e)\s+(?:a\s+|some\s+)?(speech|spoken audio|voice-?over|narration)\b|\bspeech from (?:this |the |my )?(?:text|script)\b"), 3.0),
+                         (_rx(r"\b(?:convert|turn|read|speak|say)\b[^.?!\n]{0,40}\b(?:to|into|aloud as)\s+(speech|audio|a voice|spoken)\b"), 3.0)],
+    "music_generation": [(_rx(r"\b" + _GEN_VERB + r"\b[^.?!\n]{0,40}\b(music|song|soundtrack|melody|beat|tune|jingle|instrumental|composition|symphony|lullaby|anthem|ballad|ringtone|theme song)\b"), 3.0),
+                         (_rx(r"\b(?:sing|hum|rap)\b[^.?!\n]{0,30}\b(?:song|birthday|lullaby|anthem|ballad|jingle|voice|lyrics)\b"), 3.0),
+                         (_rx(r"\b(music(?:al)? (?:composition|production|generation|creation)|compos(?:e|ing|ition)s? (?:of )?(?:music|a song|a score|a piece)|(?:background|film|movie|game|cinematic) (?:music|score)|soundtrack|instrumental|lo-?fi beats?|text[- ]to[- ]music)\b"), 3.0),
+                         (_rx(r"\bwrite\b[^.?!\n]{0,20}\b(track|beat|tune|jingle|instrumental|soundtrack)\b|\b(lo-?fi|chillhop|edm|techno|jazz|ambient)\s+(?:track|beat|song|music)s?\b"), 3.0),
+                         (_rx(r"\b(?:(?:piano|guitar|violin|cello|saxophone|flute|orchestra\w*|synth\w*|drum ?kit)\b[^.?!\n]{0,40}\b(?:music|song|track|melody|score|piece|composition|soundtrack)|(?:music|song|track|melody|score|piece|composition|soundtrack)\b[^.?!\n]{0,40}\b(?:piano|guitar|violin|cello|saxophone|flute|orchestra\w*|synth\w*))\b"), 1.0)],
     "presentation": [(_rx(r"\b(presentation|slide deck|slides|powerpoint|pitch deck)\b"), 3.0)],
-    "image_analysis": [(_rx(r"\b(this|the|attached|uploaded)\s+(?:image|photo|picture|screenshot|diagram)\b"), 2.0)],
+    "design": [(_rx(r"\b" + _GEN_VERB + r"\b[^.?!\n]{0,40}\b(dashboard|web ?site|prototype|wireframes?|mock-?ups?|landing page|user interface|ui|ux|diagram|flow ?chart|infographic|brand kit|app screens?|layout)s?\b"), 3.0),
+               (_rx(r"\b(wireframes?|mock-?ups?|prototype|figma|design system|landing page|user interface|architecture diagram|sequence diagram|flow ?chart)\b"), 1.6)],
+    "image_editing": [(_rx(r"\b(?:edit|retouch|enhance|restore|colori[sz]e|upscale|touch up|crop|remove|replace)\b[^.?!\n]{0,30}\b(photo(?:graph)?s?|images?|pictures?|selfie|portrait|background)\b"), 3.0)],
+    "video_analysis": [(_rx(r"\b(?:this|the|attached|uploaded)\s+(video|clip|footage|recording|youtube video)\b"), 3.0)],
+    "image_analysis": [(_rx(r"\b(this|the|attached|uploaded)\s+(?:image|photo(?:graph)?|picture|screenshot|diagram)\b"), 2.0)],
     "audio_transcription": [(_rx(r"\b(transcribe|transcription|speech[- ]to[- ]text)\b"), 3.0)],
 }
 
@@ -202,6 +230,14 @@ def estimate_tokens(text: str) -> Tuple[int, str, bool]:
 
 # ── intents ─────────────────────────────────────────────────────────────────
 
+_CONCEPT_LEAD = _rx(r"^\s*(?:please\s+)?(?:explain|compare|what|why|describe|define|discuss|research|identify|summari[sz]e)\b")
+_CODE_ARTIFACT = _rx(r"```|\b(?:this|my|the following|the below|below|attached|following)\s+(?:\w+\s+){0,2}(?:code|function|script|class|method|snippet|program|query|file|repo(?:sitory)?|pull request)\b|\b(?:write|implement|fix|debug|refactor|generate|create|build|my|our)\b")
+
+
+_TEXT_OBJECT = _rx(r"\b(?:write|draft|create|compose|generate|produce|prepare|outline|plan)\s+(?:an?\s+|the\s+|some\s+|my\s+|our\s+)?(?:[\w-]+\s+){0,4}?(?:script|shot list|storyboard|outline|screenplay|dialogue|dialog|caption|description|copy|speech|essay|story|poem|article|blog post|email|plan|report|summary)\b")
+_MEDIA_OBJECT = _rx(r"\b(?:generate|create|make|produce|draw|render|compose|animate|paint)\s+(?:an?\s+|the\s+|some\s+)?(?:[\w-]+\s+){0,2}?(?:video|clip|animation|image|picture|illustration|logo|poster|song|music|soundtrack|beat|melody|voice-?over|speech|audio)s?\b")
+
+
 def _score_intents(text: str) -> Dict[str, float]:
     raw: Dict[str, float] = {}
     for name, patterns in INTENT_PATTERNS.items():
@@ -211,6 +247,17 @@ def _score_intents(text: str) -> Dict[str, float]:
             total += min(len(distinct), 2) * weight
         if total > 0:
             raw[name] = total
+    if _TEXT_OBJECT.search(text) and not _MEDIA_OBJECT.search(text):
+        for k in ("image_generation", "video_generation", "audio_generation", "music_generation", "image_editing"):
+            raw.pop(k, None)             # "write a script for a video" / "a dialogue between a robot and a gardener": text about a medium, not the medium
+    if _CONCEPT_LEAD.search(text) and not _CODE_ARTIFACT.search(text):
+        # A conceptual question that merely MENTIONS a language or technology ("compare the research on Python vs Rust", "explain SQL vs NoSQL")
+        # is not a request to write or fix code: damp the coding families (documented rule, reported in notes by the caller).
+        for k in ("coding", "debugging"):
+            if k in raw:
+                raw[k] = round(raw[k] * 0.4, 3)
+                if raw[k] < 0.8:
+                    del raw[k]
     return raw
 
 
@@ -221,6 +268,11 @@ def _classify_intents(text: str) -> Tuple[List[Intent], float]:
     # generation intents dominate: they determine modality and hard requirements
     gen = {k: v for k, v in raw.items() if k in GENERATION_REQUIREMENTS or k == "audio_transcription"}
     ordered = sorted(raw.items(), key=lambda kv: (-kv[1], kv[0]))
+    code_score = raw.get("coding", 0.0) + raw.get("debugging", 0.0)
+    if gen:
+        top_gen = max(gen.items(), key=lambda kv: (kv[1], kv[0]))[0]
+        if raw[top_gen] <= code_score:
+            gen = {}                    # code about a media API ("fix the bug in my text-to-speech script") is still a coding request
     if gen:
         top_gen = max(gen.items(), key=lambda kv: (kv[1], kv[0]))[0]
         ordered = [(top_gen, raw[top_gen])] + [kv for kv in ordered if kv[0] != top_gen]
@@ -230,6 +282,25 @@ def _classify_intents(text: str) -> Tuple[List[Intent], float]:
     for name, score in ordered:
         if score >= 0.45 * top and score >= 0.8:
             intents.append(Intent(name=name, score=round(min(1.0, score / top), 3), registry_tags=list(INTENT_TAGS[name])))
+    # Compound requests ("analyse this dataset AND prepare a presentation"): each clause is scored on its own, so a task the strongest
+    # clause outvotes is still reported as a secondary intent instead of being discarded.
+    if intents and len(text.split()) >= 4:
+        clauses = [c for c in re.split(r"\b(?:and then|and also|and|then|plus)\b|[;,]", text, flags=re.I) if len(c.split()) >= 2]
+        if len(clauses) > 1:
+            have = {i.name for i in intents}
+            for clause in clauses:
+                craw = {k: v for k, v in _score_intents(clause).items() if k not in have and v >= 1.0 and k not in {"qa", "reasoning"}}
+                if craw:
+                    name = max(craw.items(), key=lambda kv: (kv[1], kv[0]))[0]
+                    intents.append(Intent(name=name, score=round(min(1.0, craw[name] / top), 3), registry_tags=list(INTENT_TAGS[name])))
+                    have.add(name)
+    # A format request ("... as a Markdown table") modifies a substantive task; it is primary only when it IS the task ("format these records as a table").
+    if len(intents) > 1 and intents[0].name == "structured_output":
+        task = next((i for i in intents[1:] if i.name not in {"qa", "reasoning"} and i.score >= 0.3), None)
+        if task:
+            intents = [Intent(name=task.name, score=1.0, registry_tags=task.registry_tags)] + [i for i in intents if i.name != task.name]
+    if intents and intents[0].name in {"code_review", "tooling"}:
+        intents[0] = Intent(name="coding", score=intents[0].score, registry_tags=list(INTENT_TAGS["coding"]))
     if intents and intents[0].name in {"coding", "debugging"}:
         intents = [i for i in intents if i.name not in {"writing", "reasoning"} or i.score >= 0.9]
     if not intents:
@@ -309,18 +380,27 @@ def _extract_requirements(text: str, tokens: int) -> Tuple[List[Requirement], Li
     return explicit, inferred, structured
 
 
+_QUESTION_FORM = _rx(r"\?|^\s*(?:please\s+)?(?:what|who|when|where|why|how|which|is|are|can|could|should|do|does|tell me)\b")
+# a short imperative that still names something concrete ("python", "invoice", "poem") is not treated as an empty request
+_SPECIFIC_TASK_HINT = _rx(r"\b(?:python|java|code|poem|story|essay|email|invoice|recipe|resume|cv|song|image|video|logo|report|plan|table|list)\b")
+
+
 def _detect_ambiguities(text: str, words: int, has_content_block: bool, intents: List[Intent],
                         explicit: List[Requirement]) -> List[Ambiguity]:
     out: List[Ambiguity] = []
     names = {i.name for i in intents}
-    if words < 3 and not has_content_block:
+    if words < 3 and not has_content_block and not (names & (set(GENERATION_REQUIREMENTS) | {"audio_transcription"})):
         out.append(Ambiguity(kind="too_short", severity="major",
                              message="The request is too short to determine what is being asked.",
                              clarifying_question="What would you like the model to do, and with what input?"))
+    elif words <= 8 and not has_content_block and names <= {"qa"} and not _QUESTION_FORM.search(text) and not _SPECIFIC_TASK_HINT.search(text):
+        out.append(Ambiguity(kind="unclear_objective", severity="major",
+                             message="No concrete task was detected, and the request is not a question, so the system cannot tell what you want done.",
+                             clarifying_question="What exactly should the model produce, and from what input?"))
     elif words <= 5 and not has_content_block and names <= {"qa"}:
         out.append(Ambiguity(kind="unclear_objective", severity="minor",
                              message="No clear task was detected; the request is treated as a general question."))
-    if not has_content_block and _rx(r"^\s*(?:please\s+)?(fix|debug|explain|summari[sz]e|translate|improve|review|rewrite|proofread|analy[sz]e|edit)\s+(this|that|it|these|the above|the following)\b").search(text) and words < 40:
+    if not has_content_block and _rx(r"^\s*(?:please\s+)?(fix|debug|explain|summari[sz]e|translate|improve|review|rewrite|proofread|analy[sz]e|edit|make|polish|shorten|expand)\s+(this|that|it|these|the above|the following)\b").search(text) and words < 40:
         out.append(Ambiguity(kind="missing_referent", severity="major",
                              message="The request refers to content (\"this\", \"the following\") that is not included.",
                              clarifying_question="Paste the content you want the model to work on."))
@@ -481,6 +561,111 @@ def _expected_output_tokens(intent: str, complexity_hint: float, explicit: List[
     return min(4000, int(base * (1 + complexity_hint))), "default_by_intent_and_complexity"
 
 
+_ENTITY_RXS: List[Tuple[str, "re.Pattern"]] = [
+    ("programming_language", _rx(r"\b(python|javascript|typescript|java|c\+\+|c#|rust|golang|sql|bash|php|ruby|kotlin|swift|matlab)\b")),
+    ("framework", _rx(r"\b(fastapi|django|flask|react|vue|angular|node\.?js|spring|pandas|numpy|pytorch|tensorflow)\b")),
+    ("file_format", _rx(r"\b(csv|json|yaml|xml|pdf|xlsx?|docx?|pptx?|png|jpe?g|svg|mp3|wav|mp4|html|markdown)\b")),
+    ("instrument", _rx(r"\b(piano|guitar|violin|cello|drums?|saxophone|flute|orchestra|synth(?:esi[sz]er)?|strings|bass)\b(?=[^.?!\n]*\b(?:music|song|score|soundtrack|beat|melody|compos\w+|instrumental|track)\b)|(?<=\bwith )(?:piano|guitar|violin|strings)\b")),
+    ("human_language", _rx(r"\b(spanish|french|german|hindi|japanese|chinese|korean|italian|portuguese|arabic|russian)\b")),
+    ("quantity", _rx(r"\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|twelve)[- ](slides?|pages?|words?|sentences?|paragraphs?|weeks?|days?|seconds?|minutes?|bullets?|steps?)\b")),
+    ("artifact", _rx(r"\b(logo|poster|dashboard|presentation|pitch deck|report|website|prototype|diagram|soundtrack|song|chart|literature review|unit tests?)\b")),
+]
+_ACTION_RX = _rx(r"\b(generate|create|make|draw|design|render|compose|write|draft|build|fix|debug|explain|summari[sz]e|translate|analy[sz]e|compare|transcribe|convert|edit|refactor|review|prove|calculate|research|identify|prepare|implement|plan)\b")
+
+
+def _extract_keywords(text: str, intents: List[Intent], category, features: List[Dict[str, object]]) -> List[str]:
+    """Phrases that actually fired a rule for the detected intents (not a generic noun list). Order: action verbs, intent triggers, feature terms."""
+    seen: List[str] = []
+
+    def add(term: str) -> None:
+        t = re.sub(r"\s+", " ", term.strip().lower())
+        if 2 <= len(t) <= 40 and t not in seen and not any(t == x for x in seen):
+            seen.append(t)
+
+    for m in _ACTION_RX.finditer(text):
+        add(m.group(1))
+    for it in intents[:3]:
+        for rx, _w in INTENT_PATTERNS.get(it.name, []):
+            for m in rx.finditer(text):
+                grp = [g for g in m.groups() if g] if m.groups() else []
+                add(grp[-1] if grp else m.group(0))
+    for f in features[:6]:
+        add(str(f["feature"]).replace("_", " "))
+    return seen[:14]
+
+
+def _extract_entities(text: str) -> List[Dict[str, str]]:
+    out: List[Dict[str, str]] = []
+    for kind, rx in _ENTITY_RXS:
+        for m in rx.finditer(text):
+            val = re.sub(r"\s+", " ", m.group(0).strip().lower())
+            if {"type": kind, "value": val} not in out:
+                out.append({"type": kind, "value": val})
+    return out[:16]
+
+
+# Intent -> approved-pool category. A generation intent fixes the category so the two detectors can never disagree about what is being made.
+INTENT_CATEGORY: Dict[str, str] = {
+    "music_generation": "music_voice", "audio_generation": "music_voice", "image_generation": "image", "image_editing": "image",
+    "video_generation": "video", "presentation": "document_design", "design": "document_design",
+}
+# Intent -> the feature(s) that DEFINE the requested artefact. Any one of those the query actually triggered becomes a hard eligibility requirement:
+# a slide tool is needed for a presentation, an editing-capable tool for photo editing. Eligibility only; the ER-PCR score formula is untouched.
+INTENT_CORE_FEATURES: Dict[str, Tuple[str, ...]] = {
+    "presentation": ("slides",), "design": ("ui_design", "web_app", "social_graphic"), "image_editing": ("image_edit",),
+    "audio_transcription": ("transcription",), "audio_generation": ("text_to_speech",),
+}
+_OUTPUT_MODALITY: Dict[str, str] = {
+    "image_generation": "image", "image_editing": "image", "video_generation": "video", "audio_generation": "audio", "music_generation": "audio",
+    "presentation": "presentation", "design": "design", "coding": "code", "debugging": "code", "architecture": "text",
+}
+
+
+# ── spelling tolerance ──────────────────────────────────────────────────────
+# Conservative: only tokens of 6+ letters, matched against a closed list of task-defining words are corrected, only for tokens that are not themselves in
+# the list, and only at Damerau-Levenshtein distance 1 (a transposition, a missing, an extra or a wrong letter). Shorter words are never touched,
+# so ordinary words ("plant", "crate") cannot be rewritten into task words. The original text is always kept; the corrected text is reported.
+_TYPO_VOCAB = (
+    "generate", "create", "compose", "presentation", "function", "python", "javascript", "typescript", "summarize", "summarise", "translate",
+    "analyse", "analyze", "diagram", "dashboard", "website", "prototype", "illustration", "soundtrack", "instrumental", "transcribe", "composition",
+    "photograph", "document", "research", "literature", "dataset", "algorithm", "debugging", "refactor", "wireframe", "animation", "narration",
+)
+
+
+def _damerau1(a: str, b: str) -> bool:
+    """True when a and b differ by exactly one insertion, deletion, substitution or adjacent transposition."""
+    if a == b or abs(len(a) - len(b)) > 1:
+        return False
+    if len(a) == len(b):
+        diff = [i for i in range(len(a)) if a[i] != b[i]]
+        if len(diff) == 1:
+            return True
+        return len(diff) == 2 and diff[1] == diff[0] + 1 and a[diff[0]] == b[diff[1]] and a[diff[1]] == b[diff[0]]
+    short, long_ = (a, b) if len(a) < len(b) else (b, a)
+    i = 0
+    while i < len(short) and short[i] == long_[i]:
+        i += 1
+    return short[i:] == long_[i + 1:]
+
+
+def normalize_spelling(text: str) -> Tuple[str, List[Tuple[str, str]]]:
+    fixes: List[Tuple[str, str]] = []
+    vocab = set(_TYPO_VOCAB)
+
+    def fix(m: "re.Match") -> str:
+        w = m.group(0)
+        lw = w.lower()
+        if len(lw) < 6 or lw in vocab:
+            return w
+        for v in _TYPO_VOCAB:
+            if len(v) >= 6 and lw[0] == v[0] and _damerau1(lw, v):
+                fixes.append((w, v))
+                return v if w.islower() else v.capitalize()
+        return w
+
+    return re.sub(r"[A-Za-z]{6,}", fix, text), fixes
+
+
 # ── public API ───────────────────────────────────────────────────────────────
 
 def analyze(query: str, task_type_hint: Optional[str] = None) -> QueryProfileV2:
@@ -490,6 +675,8 @@ def analyze(query: str, task_type_hint: Optional[str] = None) -> QueryProfileV2:
     if len(query) > MAX_QUERY_CHARS:
         raise ValueError("Query exceeds the 50,000-character analysis limit.")
     text = query.strip()
+    original_text = text
+    text, spelling_fixes = normalize_spelling(text)
     has_block = "```" in text or bool(re.search(r"(?m)^\s*>", text)) or len(text.split("\n")) > 6 or len(text.split()) > 60
     words = len(text.split())
 
@@ -500,6 +687,8 @@ def analyze(query: str, task_type_hint: Optional[str] = None) -> QueryProfileV2:
         if hint not in TASK_TYPE_HINTS:
             raise ValueError(f"Unsupported task category: {task_type_hint}")
         forced = TASK_TYPE_TO_INTENT.get(hint, "qa")
+        if forced == "audio_generation" and any(i.name == "music_generation" for i in intents):
+            forced = "music_generation"          # "Audio / music" selected and the wording says music: keep the more specific intent
         rest = [i for i in intents if i.name != forced]
         intents = [Intent(name=forced, score=1.0, registry_tags=list(INTENT_TAGS[forced]))] + rest[:3]
         hint_applied, intent_conf = hint, 0.95
@@ -525,11 +714,15 @@ def analyze(query: str, task_type_hint: Optional[str] = None) -> QueryProfileV2:
     modalities = ["text"]
     for it in intents:
         if it.name in GENERATION_REQUIREMENTS:
+            if primary not in GENERATION_REQUIREMENTS:
+                continue                # a media task mentioned inside a coding/analysis request is a topic, not a hard requirement
             c, m = GENERATION_REQUIREMENTS[it.name]
             caps += [x for x in c if x not in caps]
             modalities = list(m)
         elif it.name == "image_analysis":
             modalities = ["text", "image"]
+        elif it.name == "video_analysis":
+            modalities = ["text", "video"]
         elif it.name == "audio_transcription":
             modalities = ["audio"]
     if "embedding" in aud.required_model_types and "embedding" not in caps:
@@ -566,12 +759,31 @@ def analyze(query: str, task_type_hint: Optional[str] = None) -> QueryProfileV2:
     else:
         notes_extra = ""
     from app.services.routing_engine import ecosystem as ecosystem_mod
-    category = ecosystem_mod.resolve(text, hint_applied, audience_ambiguous=aud.ambiguous)
-    if category.ambiguous and category.runner_up and not aud.ambiguous:
+    intent_category = INTENT_CATEGORY.get(primary) if intents[0].score >= 0.99 and not hint_applied else None
+    category = ecosystem_mod.resolve(text, hint_applied, audience_ambiguous=aud.ambiguous, intent_category=intent_category)
+    if not hint_applied:
+        core = INTENT_CORE_FEATURES.get(primary, ())
+        if category.category == "document_design":
+            core = tuple(dict.fromkeys(core + ("slides", "ui_design", "web_app", "social_graphic")))     # the artefact-defining features of this category
+        category.required_features = [f["feature"] for f in category.features if f["feature"] in core]  # type: ignore[index]
+    if category.hint_conflict:
+        ambiguities.append(Ambiguity(kind="hint_conflict", severity="minor",
+                                     message=f"You selected a task type that routes to {category.label}, but the wording reads like {ecosystem_mod.CATEGORY_LABELS[category.hint_conflict]}. "
+                                             f"Your selection is used; choose Auto-detect to follow the wording instead."))
+    elif category.ambiguous and category.runner_up and not aud.ambiguous:
         ambiguities.append(Ambiguity(kind="category_overlap", severity="minor",
                                      message=f"The request fits {category.label} and also {ecosystem_mod.CATEGORY_LABELS[category.runner_up]}; "
                                              f"{category.label} is used and the other category's best match is not mixed in."))
+    major = any(a.severity == "major" for a in ambiguities)
+    class_conf = round(intent_conf * (0.6 if major else 1.0), 3)
+    keywords = _extract_keywords(text, intents, category, category.features)
+    if spelling_fixes:
+        notes.append("Possible spelling mistakes were read as: " + ", ".join(f"{a} → {b}" for a, b in spelling_fixes) + ".")
     return QueryProfileV2(
+        normalized_query=text if spelling_fixes else None,
+        keywords=keywords, entities=_extract_entities(text), output_modality=[_OUTPUT_MODALITY.get(primary, "text")],
+        classification_method=("explicit_user_hint" if hint_applied else "hybrid_rules: phrase rules, then category signals; clarification when ambiguous"),
+        classification_confidence=class_conf,
         original_query=query, primary_intent=primary, secondary_intents=intents[1:], intents=intents,
         task_type=INTENT_TASK_TYPE[primary], task_tags=task_tags, domain=domain, domain_confidence=dom_conf,
         complexity=complexity, required_capabilities=caps, required_modalities=modalities,

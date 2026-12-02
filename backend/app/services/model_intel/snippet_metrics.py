@@ -38,7 +38,7 @@ def _safety(data: Dict[str, Any], model_id: str, scope_note: str) -> EvidenceRec
     exposure = round(1 - s["value"] / 100, 6)
     return EvidenceRecord(
         metric="risk", value=exposure, unit="0-1 exposure (1 - Safety Index / 100)", source="Artificial Analysis Safety Index (owner-supplied transcription)", tier=T1, model_id=model_id,
-        date=load()["supplied"], method=f"exposure = 1 - Artificial Analysis Safety Index / 100 = 1 - {s['value']:g}/100 ({s['variants']}, mean of {s['mean_of']})", kind="privacy", url=AA,
+        evidence_class="PROXY", date=load()["supplied"], method=f"exposure = 1 - Artificial Analysis Safety Index / 100 = 1 - {s['value']:g}/100 ({s['variants']}, mean of {s['mean_of']})", kind="privacy", url=AA,
         rationale=f"{scope_note} {PROVENANCE} The Index measures how reliably a model refuses harmful requests without refusing harmless ones.")
 
 
@@ -84,8 +84,15 @@ def _listed(product: str):
     return product_evidence.EXPLICIT.get(product)
 
 
+# Products whose IFBench and safety figures must NOT be borrowed from the developers of the models they route to: Perplexity is a search product with its own
+# models and publishes neither figure for them (checked 2026-12-02: its docs, Artificial Analysis, search). Shown as not published.
+NO_PROXY = {"eco/perplexity", "eco/github-copilot", "eco/groq"}
+
+
 def estimate_for(product: str) -> Dict[str, Any]:
     """Lowest developer figure among the models a product officially lists that HAVE a figure, when at least half of the listed models have one."""
+    if product in NO_PROXY:
+        return {}
     keys = _listed(product)
     if not keys:
         return {}
@@ -109,7 +116,7 @@ def display(product_id: str) -> Dict[str, Any]:
 def _proxy_safety(model_id: str, value: float, basis: str) -> EvidenceRecord:
     return EvidenceRecord(
         metric="risk", value=round(1 - value / 100, 6), unit="0-1 exposure (1 - Safety Index / 100)", source="Artificial Analysis Safety Index (owner-supplied), estimated by proxy", tier=T1,
-        model_id=model_id, date=load()["supplied"], kind="privacy", url=AA,
+        model_id=model_id, date=load()["supplied"], kind="privacy", url=AA, evidence_class="PROXY",
         method=f"exposure = 1 - Safety Index / 100 = 1 - {value:g}/100, where {basis}",
         rationale=f"An estimate by proxy, not a measurement of this model: {basis}. {PROVENANCE}")
 
@@ -117,7 +124,7 @@ def _proxy_safety(model_id: str, value: float, basis: str) -> EvidenceRecord:
 def _proxy_if(model_id: str, value: float, basis: str) -> List[EvidenceRecord]:
     return [EvidenceRecord(
         metric="quality", value=round(value / 100, 6), unit="0-1 benchmark success rate", source="IFBench instruction following (owner-supplied), estimated by proxy", tier=T1,
-        model_id=model_id, date=load()["supplied"], scope=scope, kind="benchmark", url=IFBENCH, method=f"IFBench mean accuracy {value:g}%, where {basis}",
+        model_id=model_id, date=load()["supplied"], scope=scope, kind="benchmark", url=IFBENCH, evidence_class="PROXY", method=f"IFBench mean accuracy {value:g}%, where {basis}",
         rationale=f"Instruction following is applied to {scope} tasks only. An estimate by proxy, not a measurement of this model: {basis}. {PROVENANCE}")
         for scope in load()["instruction_following_scopes"]]
 
@@ -131,7 +138,7 @@ def product_records() -> Dict[str, List[EvidenceRecord]]:
         for scope in snap["instruction_following_scopes"]:
             rows.append(EvidenceRecord(
                 metric="quality", value=round(i["value"] / 100, 6), unit="0-1 benchmark success rate", source="IFBench instruction following (owner-supplied), estimated for the product",
-                tier=T1, model_id=product, date=snap["supplied"], scope=scope, kind="benchmark", url=IFBENCH,
+                tier=T1, model_id=product, date=snap["supplied"], scope=scope, kind="benchmark", url=IFBENCH, evidence_class="PROXY",
                 method=f"IFBench mean accuracy over {i['variants']} (arithmetic mean of the variants listed in the owner's table)",
                 rationale=f"Instruction following is applied to {scope} tasks only. An estimate for the product from its variants. {PROVENANCE}"))
         out[product] = rows
@@ -139,11 +146,8 @@ def product_records() -> Dict[str, List[EvidenceRecord]]:
         d = snap["products"][source]
         basis = f"{alias.removeprefix('eco/')} is the same developer's own product, so the developer's figure ({d['safety']['variants']}) is used"
         out[alias] = [_proxy_safety(alias, d["safety"]["value"], basis), *_proxy_if(alias, d["instruction_following"]["value"], basis)]
-    for product in ("eco/perplexity", "eco/github-copilot", "eco/groq"):
-        e = estimate_for(product)
-        if e:
-            basis = e["safety"]["variants"]
-            out[product] = [_proxy_safety(product, e["safety"]["value"], basis), *_proxy_if(product, e["instruction_following"]["value"], basis)]
+    # GitHub Copilot and Groq used to get the lowest developer figure among the models they list. They offer models of several developers, so no figure
+    # describes the product: rejected and left UNKNOWN (evidence audit 2026-12-02).
     return out
 
 

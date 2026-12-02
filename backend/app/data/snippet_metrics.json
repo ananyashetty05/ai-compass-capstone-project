@@ -6,7 +6,8 @@
   "eco/chatgpt":  {"context_window": {"value": 1050000, "variant": "GPT-6.2 API models"},          "instruction_following": {"value": 74.9,  "variants": "2 variants", "mean_of": 2}, "safety": {"value": 79.2,  "variants": "GPT-6.2 Astra", "mean_of": 1, "model_key": "openai:gpt-6.2-astra", "model_name": "GPT-6.2 Astra"}},
   "eco/gemini":   {"context_window": {"value": 1048576, "variant": "Gemini 3.8 Flash family"},     "instruction_following": {"value": 76.7,  "variants": "2 variants", "mean_of": 2}, "safety": {"value": 80.1,  "variants": "Gemini 4 Carbon", "mean_of": 1, "model_key": "google:gemini-4-carbon", "model_name": "Gemini 4 Carbon"}},
   "eco/deepseek": {"context_window": {"value": 1000000, "variant": "DeepSeek V4.1 API models"},    "instruction_following": {"value": 77.85, "variants": "2 variants", "mean_of": 2}, "safety": {"value": 54.6,  "variants": "V4.1 Flash", "mean_of": 1}},
-  "eco/grok":     {"context_window": {"value": 500000,  "variant": "Grok 4.7 API"},                "instruction_following": {"value": 83.3,  "variants": "1 variant", "mean_of": 1},  "safety": {"value": 78.2,  "variants": "4.7", "mean_of": 1, "model_key": "xai:grok-4.7", "model_name": "Grok 4.7"}}
+  "eco/grok":     {"context_window": {"value": 500000,  "variant": "Grok 4.7 API"},                "instruction_following": {"value": 83.3,  "variants": "1 variant: Grok 4.3 Beta (83.3, Artificial Analysis figure as relayed by a third-party leaderboard; the evaluation date is not given)", "mean_of": 1},  "safety": {"value": 78.2,  "variants": "4.7", "mean_of": 1, "model_key": "xai:grok-4.7", "model_name": "Grok 4.7"}}
  },
- "instruction_following_scopes": ["qa", "creative", "summarization", "analysis", "research", "education"]
+ "instruction_following_scopes": ["instruction_following"],
+ "_scope_note": "IFBench measures whether a model follows explicit format, length and structure instructions. It is quality evidence only for requests that carry such instructions (scope 'instruction_following'), never for open-ended writing, factual questions or research, where it says nothing about the answer's quality."
 }

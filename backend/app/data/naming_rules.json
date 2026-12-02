@@ -4,7 +4,7 @@
   "ignored": ["versatile", "instruct", "chat", "it", "latest", "base", "hf", "fp8", "fp16", "bf16", "int4", "int8", "awq", "gptq", "gguf", "free", "batch", "extended", "nitro", "floor", "online", "text"],
   "stage": ["preview", "exp", "experimental", "beta", "alpha", "rc"],
   "embedding_words": ["embedding", "embed", "embeddings"],
-  "image_words": ["image", "imagen", "dall", "flux", "diffusion"],
+  "image_words": ["image", "imagen", "flux", "diffusion"],
   "audio_words": ["tts", "whisper", "speech", "audio", "voice"],
-  "video_words": ["video", "veo", "sora"]
+  "video_words": ["video"]
 }

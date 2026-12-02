@@ -104,6 +104,8 @@ class CategoryResolution(BaseModel):
     features: List[Dict[str, Any]] = Field(default=[], description="Features the query asks for: [{feature, accepts:[strength tags]}]")
     unsatisfiable_features: List[str] = Field(default=[], description="Requested features that NO product in the resolved category documents; they cannot separate products, so they are left out of the fit score")
     reason: str = ""
+    required_features: List[str] = Field(default=[], description="Features that define the artefact the user asked for (e.g. slides for a presentation). A product that documents none of them is not a candidate, however well it fits otherwise")
+    hint_conflict: Optional[str] = Field(default=None, description="Category the wording clearly points to when it differs from the category the user selected")
     method: str = "category_lexical_rules_v2"
 
 
@@ -154,6 +156,12 @@ class QueryProfileV2(BaseModel):
     confidence: Dict[str, float] = {}
     user_hint_applied: Optional[str] = None
     analysis_method: str = "lexical_rule_engine_v2"
+    normalized_query: Optional[str] = Field(default=None, description="The text actually analysed when spelling was corrected; null when the query was analysed as typed")
+    keywords: List[str] = Field(default=[], description="Words and phrases in the query that triggered the detected intents, category and features")
+    entities: List[Dict[str, str]] = Field(default=[], description="Named things found in the query: languages, formats, instruments, quantities ({type, value})")
+    output_modality: List[str] = Field(default=[], description="What the user wants produced (text, image, video, audio, presentation, design, code)")
+    classification_method: str = "hybrid_rules: explicit hint > phrase rules > category signals > clarification"
+    classification_confidence: float = Field(default=0.0, ge=0.0, le=1.0, description="Heuristic confidence in the primary intent: rule-score margin, lowered when the request is ambiguous. Not a calibrated probability")
     notes: List[str] = []
 
 

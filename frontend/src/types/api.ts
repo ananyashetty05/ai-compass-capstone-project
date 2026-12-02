@@ -569,7 +569,7 @@ export type EcosystemCategory = 'conversational' | 'image' | 'video' | 'music_vo
 export interface EngineCategory {
   category: EcosystemCategory; label: string; scores: Record<string, number>; signals: string[]; confidence: number;
   runner_up?: EcosystemCategory | null; runner_up_score: number; ambiguous: boolean; required_subtype?: string | null;
-  features: Array<{ feature: string; accepts: string[] }>; reason: string; method: string;
+  features: Array<{ feature: string; accepts: string[] }>; reason: string; method: string; hint_conflict?: EcosystemCategory | null;
 }
 
 /** One row of the single ranking that feeds Best Match, Suggested and Candidates. */
@@ -611,6 +611,14 @@ export interface EngineProfile {
   confidence: Record<string, number>;
   category?: EngineCategory | null;
   analysis_method: string;
+  /** Phrases in the query that triggered the detected intents, category and features. */
+  keywords?: string[];
+  entities?: Array<{ type: string; value: string }>;
+  output_modality?: string[];
+  normalized_query?: string | null;
+  classification_method?: string;
+  /** Heuristic (not a calibrated probability): rule-score margin, lowered when the request is ambiguous. */
+  classification_confidence?: number;
   notes: string[];
   /** conversational vs developer intent, with the rules that fired */
   audience?: { kind: 'conversational' | 'developer'; category?: 'conversational' | 'developer_api'; ambiguous?: boolean; clarifying_question?: string | null; signals: string[]; required_model_types: string[]; prefers_free: boolean; requires_open_weights: boolean; method: string };
@@ -1184,3 +1192,6 @@ export interface Tutorial {
   completeness: 'detailed' | 'limited' | 'fallback'; completeness_note: string | null;
   sections: TutorialSection[]; sources: { label: string; url: string }[]; generated_by: string;
 }
+
+/** Response of POST /analyze-query: the same profile the router builds, without ranking anything. */
+export interface AnalyzeQueryResponse { profile: EngineProfile }

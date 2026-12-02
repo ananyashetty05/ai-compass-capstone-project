@@ -95,7 +95,7 @@ def _from_store(out: Dict[str, Dict[str, Any]], model_ids: List[str], store: Dic
         r = ifb[0]
         out["instruction_following"] = _metric(
             "instruction_following", "estimated", f"{r.value * 100:g}% mean accuracy (IFBench)", use="rankable", value=r.value, unit="IFBench mean accuracy, 0-1", source=r.source, url=r.url,
-            verified_at=r.date, method=f"{r.method}. Quality evidence for {', '.join(sorted({x.scope for x in ifb}))} tasks only", note=r.rationale)
+            verified_at=r.date, method=f"{r.method}. Quality evidence only for requests that state format, length or structure instructions (a table, JSON, a word limit)", note=r.rationale)
     for r in (r for r in records if r.metric == "quality" and not r.source.startswith("IFBench")):
         identity = (r.scope, r.source, r.value, r.date, r.plan)              # the same result attached to two ids of one model is listed once
         if identity in seen:
@@ -200,11 +200,11 @@ def for_product(model: Any, *, store: Optional[Dict[str, list]] = None, observed
     given = snippet_metrics.display(model.model_id)
     if given:
         i = given["instruction_following"]
-        scopes = ", ".join(snippet_metrics.load()["instruction_following_scopes"])
+        scopes = "requests with explicit format, length or structure instructions"
         metrics["instruction_following"] = _metric(
             "instruction_following", "estimated", f"{i['value']:g}% mean accuracy (IFBench)", use="rankable", value=round(i["value"] / 100, 6), unit="IFBench mean accuracy, 0-1",
             source="IFBench via Artificial Analysis (owner-supplied)", url=snippet_metrics.IFBENCH, verified_at=snippet_metrics.load()["supplied"],
-            method=f"Arithmetic mean of {i['variants']} in the owner's table, used as quality evidence for {scopes} tasks only",
+            method=f"Arithmetic mean of {i['variants']} in the owner's table, used as quality evidence for {scopes} only",
             note=f"A variant-level proxy for the product, not a measurement of the product. {snippet_metrics.PROVENANCE}")
         if not model.context_window and given.get("context_window"):
             c = given["context_window"]
@@ -224,7 +224,7 @@ _PRICE_RANK = {"official_docs": 0, "curated": 0, "openrouter": 1, "artificial_an
 
 
 # Image, video, music and voice tools generate media, not tokens of text, so a token context window does not apply to them.
-NO_TOKEN_CONTEXT = {"nano-banana", "firefly", "gpt-image-1", "midjourney", "dall-e-3", "flux", "sora", "runway-gen-3", "kling", "gemini-omni", "higgsfield", "suno", "elevenlabs",
+NO_TOKEN_CONTEXT = {"nano-banana", "firefly", "midjourney", "flux", "runway-gen-3", "kling", "gemini-omni", "higgsfield", "suno", "elevenlabs",
                     "lyria", "mureka", "cartesia", "gpt-live"}
 
 

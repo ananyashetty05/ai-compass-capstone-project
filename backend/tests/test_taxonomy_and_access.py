@@ -171,21 +171,21 @@ class GenerationRequestTests(Base):
     def test_image_request_selects_an_image_model_not_a_routing_failure(self):
         r = route("I have to create an image of a car. Very realistic and animated yet cost efficient yet fast.")
         self.assertIn("image-generation", r.profile.required_capabilities)
-        self.assertEqual([c.model_id for c in r.candidates], ["gpt-image-1"])
-        self.assertEqual(r.selection.selected_model_id, "gpt-image-1")
+        self.assertTrue(r.candidates)
+        self.assertTrue(all(c.model_id.startswith("app/") for c in r.candidates))      # image tools are applications; no API text model is offered
+        self.assertTrue(r.selection.selected_model_id.startswith("app/"))
         self.assertTrue(any("animation" in c for c in r.selection.caveats))
 
     def test_text_models_are_still_excluded_for_image_requests(self):
         r = route("Generate an image of a red sports car")
         ids = {e.model_id for e in r.exclusions}
         self.assertIn("gpt-4.1", ids)
-        self.assertNotIn("gpt-image-1", ids)
 
     def test_verbless_image_requests_are_image_generation(self):
         for q in ("Car image realistic.", "A photorealistic image of a mountain at dawn", "realistic picture of a red car"):
             r = route(q)
             self.assertIn("image-generation", r.profile.required_capabilities, q)
-            self.assertEqual(r.selection.selected_model_id, "gpt-image-1", q)
+            self.assertTrue(r.selection.selected_model_id.startswith("app/"), q)
 
     def test_analysis_of_an_attached_image_is_not_generation(self):
         r = route("Describe what is in this image and explain the chart")

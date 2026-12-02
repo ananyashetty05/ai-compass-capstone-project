@@ -147,11 +147,27 @@
      "quote": "For Free, Perplexity Pro and Perplexity Max users, AI Data Retention is enabled by default. However, these users can control whether their data is used for AI model training.",
      "url": "https://www.perplexity.ai/help-center/en/articles/11564572-data-collection-at-perplexity",
      "retrieved": "2026-12-02"
+    },
+    {
+     "field": "limits",
+     "text": "Context window of Perplexity's own models: Sonar Pro 200k tokens; Sonar and Sonar Reasoning Pro 127k tokens. The app itself publishes no window, and the Sonar API was retired on 27 September 2026 (it now runs through the Agent API)",
+     "quote": "Sonar Pro supports text input, outputs text, and has a 200k tokens context window.",
+     "url": "https://artificialanalysis.ai/models/sonar-pro",
+     "retrieved": "2026-12-02"
+    },
+    {
+     "field": "uptime",
+     "text": "Status page for Sep 2026 to Dec 2026: App 100% uptime, Website 100%, API 100%, Computer 99.86%",
+     "quote": "API 100% uptime",
+     "url": "https://status.perplexity.com/",
+     "retrieved": "2026-12-02"
     }
    ],
    "blank": {
-    "context_window": "Perplexity's pricing, help-centre, models and privacy pages (read 2026-12-02) state no context window for the app. Its API models list their own windows, but they describe a different product.",
-    "limits": "Weekly and monthly limits for Pro and Max are described only as 'Weekly limits' and 'Monthly limits'; no numbers are published."
+    "context_window": "Perplexity's app publishes no context window. The windows shown come from Artificial Analysis for Perplexity's own Sonar models, so routing does not filter on them.",
+    "limits": "Weekly and monthly limits for Pro and Max are described only as 'Weekly limits' and 'Monthly limits'; no numbers are published.",
+    "instruction_following": "No IFBench score is published for any Perplexity model (Perplexity's docs and Artificial Analysis show none), so none is shown; another developer's score is not used.",
+    "safety": "No safety benchmark score is published for any Perplexity model (Perplexity's docs and Artificial Analysis show none), so none is shown; another developer's score is not used."
    }
   },
   "deepseek": {
@@ -229,17 +245,6 @@
     "url": "https://www.adobe.com/products/firefly.html"
    }
   },
-  "gpt-image-1": {
-   "facts": [
-    {
-     "field": "availability",
-     "text": "Shut down on 23 October 2026",
-     "quote": "GPT Image 1 was shut down on October 23, 2026 and is no longer available.",
-     "url": "https://developers.openai.com/api/docs/models/gpt-image-1.md"
-    }
-   ],
-   "blank": {}
-  },
   "midjourney": {
    "facts": [
     {
@@ -268,17 +273,6 @@
     "url": "https://docs.midjourney.com/hc/en-us/articles/27870484040333-Comparing-Midjourney-Plans"
    }
   },
-  "dall-e-3": {
-   "facts": [
-    {
-     "field": "availability",
-     "text": "Deprecated and removed from the OpenAI API",
-     "quote": "DALL·E 3 has been deprecated and removed from the API.",
-     "url": "https://developers.openai.com/api/docs/models/dall-e-3.md"
-    }
-   ],
-   "blank": {}
-  },
   "flux": {
    "facts": [
     {
@@ -300,17 +294,6 @@
     "quote": "Only pay for what you generate.",
     "url": "https://bfl.ai/pricing"
    }
-  },
-  "sora": {
-   "facts": [
-    {
-     "field": "availability",
-     "text": "Web and app discontinued 26 April 2026; API discontinued 24 September 2026",
-     "quote": "The Sora web and app experiences were discontinued on April 26, 2026.",
-     "url": "https://help.openai.com/en/articles/20001152-what-to-know-about-the-sora-discontinuation"
-    }
-   ],
-   "blank": {}
   },
   "runway-gen-3": {
    "facts": [
@@ -369,12 +352,6 @@
      "text": "Gemini Omni Flash makes videos of 3 to 15 seconds with native audio",
      "quote": "any whole second from 3 to 15 seconds",
      "url": "https://aistudio.google.com/docs/omni.md"
-    },
-    {
-     "field": "availability",
-     "text": "Veo 3.1 Preview in the Gemini API was shut down on 22 October 2026; Gemini Omni Flash replaces it",
-     "quote": "The Veo 3.1 Preview in the Gemini API has been shut down.",
-     "url": "https://aistudio.google.com/docs/video.md"
     }
    ],
    "blank": {},
@@ -797,9 +774,35 @@
      "text": "Free, Pro, Pro+ and Max interactions may be used for training (you can opt out); Business and Enterprise data is not",
      "quote": "Starting on April 24, 2026, if you have a Copilot Free , Copilot Pro , Copilot Pro+ , or Copilot Max plan, GitHub may use your interactions",
      "url": "https://docs.github.com/en/copilot/how-tos/manage-your-account/manage-policies"
+    },
+    {
+     "field": "limits",
+     "text": "Context window: GitHub documents an extended 1 million-token option for supported models in Copilot CLI (and VS Code). It publishes no default context size per model, so none is recorded",
+     "quote": "After you select a supported model, you will be prompted to choose between the default context size or an extended (1 million token) context.",
+     "url": "https://docs.github.com/en/copilot/concepts/copilot-surfaces/copilot-cli",
+     "retrieved": "2026-12-02"
+    },
+    {
+     "field": "availability",
+     "text": "Copilot lets you select among models from several developers (OpenAI, Anthropic, Google, xAI, Microsoft and others), depending on your plan and where you use it. It is not one fixed model",
+     "quote": "The models available to you depend on your Copilot plan and where you're using Copilot, such as GitHub.com or an IDE.",
+     "url": "https://docs.github.com/en/copilot/reference/ai-models/supported-models",
+     "retrieved": "2026-12-02"
+    },
+    {
+     "field": "harness_evaluation",
+     "text": "GitHub's own evaluation (25 June 2026) compares the Copilot CLI agentic harness with model-vendor harnesses on SWE-bench Verified and other benchmarks. The post gives relative differences in charts, no absolute resolve rate, and it covers the CLI, not every Copilot surface",
+     "quote": "These normalizations mean results differ from public benchmark submissions.",
+     "url": "https://blog.github.com/ai-and-ml/github-copilot/evaluating-performance-and-efficiency-of-the-github-copilot-agentic-harness-across-models-and-tasks/",
+     "retrieved": "2026-12-02"
     }
    ],
-   "blank": {},
+   "blank": {
+    "task_success": "No absolute, independently published score for task success for GitHub Copilot as a product was found (checked 2026-12-02: GitHub's harness post gives relative differences only; Epoch AI's benchmark pages list no Copilot entry; the Artificial Analysis coding-agents page lists Copilot among evaluated harnesses but its per-product values could not be read from the page text, and secondary reports of a 35.2 index score for one Copilot-with-one-model setup could not be verified at the source). Results for Claude, GPT, Gemini or Grok models are results for those models, not for Copilot.",
+    "operational_success": "GitHub publishes status and 90-day uptime on githubstatus.com, but no Copilot uptime percentage could be read from the pages fetched, and third-party trackers disagree (96% to 99.9%).",
+    "instruction_following": "No instruction-following score is published for Copilot; the models it offers have their own.",
+    "safety": "The only peer-reviewed Copilot safety study found (Pearce et al., IEEE S&P 2022, arXiv 2108.09293) tested an early 2021 Copilot and found about 40% of 1,689 generated programs vulnerable; it describes a version that no longer exists, so it is not used as a score."
+   },
    "access_class": {
     "value": "free_tier_limited",
     "quote": "For getting started with GitHub Copilot. $ 0 USD",
@@ -832,40 +835,6 @@
     "value": "free_tier_limited",
     "quote": "| Free | $0 | Limited |",
     "url": "https://docs.grok.com/build/agents-window/help/account-and-billing/pricing"
-   }
-  },
-  "amazon-q": {
-   "facts": [
-    {
-     "field": "plans",
-     "text": "Free tier; Pro $19 per user per month",
-     "quote": "Pro Tier: Expanded limits $19/mo. per user",
-     "url": "https://aws.amazon.com/q/developer/pricing/"
-    },
-    {
-     "field": "free",
-     "text": "50 agentic requests a month",
-     "quote": "50 agentic requests per month",
-     "url": "https://aws.amazon.com/q/developer/pricing/"
-    },
-    {
-     "field": "availability",
-     "text": "New sign-ups closed from 15 May 2026; editor plugins and paid subscriptions end 30 April 2027. AWS points to Kiro",
-     "quote": "New signups will no longer available starting May 15, 2026.",
-     "url": "https://aws.amazon.com/blogs/devops/amazon-q-developer-end-of-support-announcement/"
-    },
-    {
-     "field": "data_use",
-     "text": "Free tier: data collection with opt-out; Pro: opted out automatically",
-     "quote": "Data collection Opt-out available Automatically opted out",
-     "url": "https://aws.amazon.com/q/developer/pricing/"
-    }
-   ],
-   "blank": {},
-   "access_class": {
-    "value": "free_tier_limited",
-    "quote": "Free Tier: Advanced capabilities at zero cost",
-    "url": "https://aws.amazon.com/q/developer/pricing/"
    }
   },
   "codex": {

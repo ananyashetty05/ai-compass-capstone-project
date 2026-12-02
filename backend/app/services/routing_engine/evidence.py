@@ -37,6 +37,7 @@ class EvidenceRecord:
     uncertainty: Optional[tuple] = None   # (low, high) only when the source itself supplies it
     kind: Optional[str] = None            # freshness window: pricing | benchmark | telemetry | capability | privacy (None = the metric's default)
     url: Optional[str] = None
+    evidence_class: Optional[str] = None  # EXACT | VARIANT | PROXY | DESCRIPTIVE (audit label; never changes how a record is scored)
 
 
 @dataclass
@@ -106,6 +107,23 @@ def effective_tier(tier: int, fresh: str) -> int:
 
 def applies(record: EvidenceRecord, model_id: str, task_type: Optional[str]) -> bool:
     return record.model_id == model_id and record.scope in ("all", task_type or "")
+
+
+INSTRUCTION_FOLLOWING = "instruction_following"
+_IF_REQUIREMENTS = {"output_format", "length_limit", "length_target"}
+
+
+def quality_scopes(profile) -> List[str]:
+    """Task scopes whose quality evidence applies to this request, most specific first.
+
+    A request whose main job is structured output (a Markdown table, valid JSON) is judged on instruction following first. Any other request uses its task's
+    own benchmark; instruction-following evidence is a fallback only when the request itself states format or length instructions and no task benchmark exists.
+    An instruction-following score is never evidence for open-ended writing, factual questions or research."""
+    task = getattr(profile, "task_type", None) or ""
+    constrained = bool(getattr(profile, "structured_output", None)) or any(r.kind in _IF_REQUIREMENTS for r in getattr(profile, "explicit_requirements", []) or [])
+    if getattr(profile, "primary_intent", None) == "structured_output":
+        return [INSTRUCTION_FOLLOWING, task]
+    return [task, INSTRUCTION_FOLLOWING] if constrained else [task]
 
 
 def records_for(store: Dict[str, List[EvidenceRecord]], model_id: str, task_type: Optional[str], metric: str) -> List[EvidenceRecord]:

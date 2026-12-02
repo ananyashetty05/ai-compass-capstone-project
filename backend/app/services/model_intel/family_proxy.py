@@ -1,11 +1,11 @@
 """Task success and operational success for a current chat model that has none of its own, as a labelled ESTIMATE from its developer's measured models.
 
 Process (tier T1, "estimate with a named process and rationale"; never a measurement, and never over a model's own record):
-  task success per task type (coding, maths, reasoning): the LOWEST Epoch AI score among that developer's other current chat models that have the declared
-      benchmark's single chosen result, when at least MIN_MODELS of them do;
-  operational success: the LOWEST APIMODELS 30-day gateway success rate among that developer's matched models, on the same condition.
-The lowest figure is used so that a model is never credited with more than its developer's weakest measured model. The date of an estimate is the OLDEST
-contributing date, so it goes stale when any part would. A model with its own record for that metric (and task type) keeps it; nothing is added over it.
+  task success per task type (coding, maths, reasoning): the MEDIAN Epoch AI score among that developer's other current chat models whose declared-benchmark
+      result was evaluated inside the 180-day benchmark freshness window, when at least MIN_MODELS of them have one;
+  operational success: the MEDIAN APIMODELS 30-day gateway success rate among that developer's matched models, on the same condition.
+The median of recent results is used (amendment, 2026-12-02) because the earlier lowest-of-all rule, dated by the oldest result, made an estimate depend on how
+many legacy models a developer still lists, which favoured developers with few evaluated models. The date of an estimate is the OLDEST contributing date. A model with its own record for that metric (and task type) keeps it; nothing is added over it.
 ER-PCR's tiers, freshness and rival rules decide what these records can change; none of them is touched here.
 """
 from __future__ import annotations
@@ -19,7 +19,7 @@ from app.services.model_intel.snippet_metrics import FAMILY, NON_CHAT_NAME, NOT_
 from app.services.routing_engine.evidence import T1, EvidenceRecord
 
 MIN_MODELS = 3
-LIMIT = "An estimate by developer proxy, not a measurement of this model: the lowest figure among the developer's measured models is used."
+LIMIT = "An estimate by developer proxy, not a measurement of this model: the median figure of the developer's recently measured models is used."
 
 
 def _chat(key: str) -> bool:
@@ -43,11 +43,14 @@ def _median(values: List[float]) -> float:
 
 
 def records(observed: List[Dict[str, Any]], offerings_by_key: Dict[str, List[str]], current_keys: Optional[Set[str]], have: Dict[str, List[EvidenceRecord]],
-            meta: Optional[Dict[str, Dict[str, Any]]] = None) -> Dict[str, List[EvidenceRecord]]:
+            meta: Optional[Dict[str, Dict[str, Any]]] = None, today=None) -> Dict[str, List[EvidenceRecord]]:
+    from app.services.model_intel.product_evidence import _fresh
     quality: Dict[tuple, List[tuple]] = {}
     for r, why in epoch.assess(observed):
         if why is None and r["canonical_key"] and _chat(r["canonical_key"]):
             o = r["observation"]
+            if not _fresh(parse_date(o["evaluated_at"]).isoformat(), today):
+                continue                     # only results inside the benchmark freshness window describe a developer's current models
             spec = epoch.BENCHMARKS[o["file"]]
             quality.setdefault((r["canonical_key"].split(":")[0], spec["scope"]), []).append((o["score"] * o["scale"], r["canonical_key"], parse_date(o["evaluated_at"]).isoformat(), spec))
     reliability: Dict[str, List[tuple]] = {}
@@ -102,7 +105,7 @@ def records(observed: List[Dict[str, Any]], offerings_by_key: Dict[str, List[str
                     continue
                 dev_found = quality.get((slug, scope), [])
                 if len(dev_found) >= MIN_MODELS:
-                    found, label, pick, who = dev_found, f"lowest of {len(dev_found)} {slug} models", min, f"{slug} models"
+                    found, label, pick, who = dev_found, f"median of {len(dev_found)} recent {slug} models", None, f"{slug} models"
                 elif len(pool_q.get(scope, [])) >= MIN_MODELS:
                     found, label, pick, who = pool_q[scope], f"median of {len(pool_q[scope])} measured chat models (the developer has too few of its own)", None, "the pool of measured chat models"
                 else:
@@ -122,11 +125,12 @@ def records(observed: List[Dict[str, Any]], offerings_by_key: Dict[str, List[str
             if len(rel) < MIN_MODELS:
                 rel = pool_rel
             if len(rel) >= MIN_MODELS and not any(r.metric == "reliability" for r in mine):
-                low = min(rel, key=lambda x: (x[0], x[1]))
+                mid = _median([x[0] for x in rel])
+                low = min(rel, key=lambda x: (abs(x[0] - mid), x[1]))
                 out.setdefault(model_id, []).append(EvidenceRecord(
-                    metric="reliability", value=round(low[0] / 100, 6), unit="0-1 gateway success rate over 30 days", source="APIMODELS gateway (manually supplied snapshot), estimated by developer proxy",
+                    metric="reliability", value=round(mid / 100, 6), unit="0-1 gateway success rate over 30 days", source="APIMODELS gateway (manually supplied snapshot), estimated by developer proxy",
                     tier=T1, model_id=model_id, date=min(x[2] for x in rel), kind="telemetry", url=apimodels_snapshot.URL,
-                    method=f"lowest of {len(rel)} {slug if rel is not pool_rel else 'measured chat'} models' published APIMODELS 30-day gateway success rates ({low[1]} {low[0]:g}%); reporting period unknown; sample size unknown",
+                    method=f"median of {len(rel)} {slug if rel is not pool_rel else 'measured chat'} models' published APIMODELS 30-day gateway success rates (nearest model {low[1]} {low[0]:g}%); reporting period unknown; sample size unknown",
                     rationale=f"{LIMIT} {apimodels_snapshot.LIMITS}"))
     # instruction following and safety for chat models of developers that are not in the owner's table: the median of the table's developers, labelled
     for key, offerings in offerings_by_key.items():

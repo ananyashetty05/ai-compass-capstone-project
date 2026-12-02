@@ -61,10 +61,21 @@ def build(profile: QueryProfileV2, prefs: ResolvedPreferences, rows: List[Candid
         facts.append({"type": "category", "category": "developer_api", "signals": list(aud.signals)})
         why.append("Your request reads as building or integrating AI into a project, so Developer & API models (provider APIs, hosted inference, aggregators and model hubs) were considered. "
                    "Whether a model can be run from AI Compass is shown separately and did not affect the ranking.")
+    elif profile.category and profile.category.category != "conversational":
+        cat = profile.category
+        facts.append({"type": "category", "category": cat.category, "signals": list(cat.signals), "confidence": cat.confidence, "ambiguous": cat.ambiguous})
+        why.append(f"The request was routed into {cat.label} ({cat.reason}) and only products of that category were scored; products of other categories were excluded, not compared.")
     else:
         facts.append({"type": "category", "category": "conversational", "ambiguous": aud.ambiguous})
         why.append("Your request reads as asking for an AI assistant, so only Conversational AI models were considered; Developer & API offerings were not mixed in."
                    + (" The request could also mean finding a model to build with: " + (aud.clarifying_question or "") if aud.ambiguous else ""))
+    why.insert(0, _understood(profile))
+    if excluded:
+        by_code: Dict[str, int] = {}
+        for e in excluded:
+            by_code[e.code] = by_code.get(e.code, 0) + 1
+        facts.append({"type": "exclusions", "total": len(excluded), "by_code": by_code})
+        why.append(f"{len(excluded)} candidate(s) were excluded before ranking: " + ", ".join(f"{n} × {c.replace('_', ' ')}" for c, n in sorted(by_code.items(), key=lambda kv: -kv[1])) + ".")
     why.append(f"{top.model_name} {'is listed first among the tied leaders of' if tied else 'ranked first of'} {pool} with an evidence-credited score of {top.robust_score:.3f}. "
                f"The score counts only evidence that may rank candidates: {', '.join(LABEL[d] for d in pw) or 'nothing'}.")
     if sel.decision_reason:
@@ -134,6 +145,26 @@ def build(profile: QueryProfileV2, prefs: ResolvedPreferences, rows: List[Candid
                   f"and it ranked first of {scored} scored model{'s' if scored != 1 else ''} under your {prefs.weight_source.replace('_', ' ')} objective weights."))
     return DecisionExplanation(summary=summary, why_selected=why, why_alternatives_ranked_lower=lower, hard_constraints_applied=_constraints(prefs),
                                influential_objectives=influential, unavailable_data=unavailable, tradeoffs=tradeoffs, confidence_statement=conf, facts=facts)
+
+
+def _understood(profile: QueryProfileV2) -> str:
+    """What the system understood, rendered from the profile only (the same fields the frontend shows)."""
+    parts = [f"primary intent {profile.primary_intent.replace('_', ' ')}"]
+    if profile.secondary_intents:
+        parts.append("also " + ", ".join(i.name.replace("_", " ") for i in profile.secondary_intents))
+    parts.append(f"task type {profile.task_type}")
+    if profile.domain != "general":
+        parts.append(f"domain {profile.domain.replace('_', ' ')}")
+    parts.append(f"complexity {profile.complexity.category.replace('_', ' ')}")
+    if profile.output_modality:
+        parts.append("output " + "/".join(profile.output_modality))
+    if profile.required_capabilities:
+        parts.append("requires " + ", ".join(profile.required_capabilities))
+    if profile.keywords:
+        parts.append("keywords: " + ", ".join(profile.keywords[:8]))
+    how = "your selected task type" if profile.user_hint_applied else "phrase rules"
+    return (f"Understood from {how}: " + "; ".join(parts) + f". Heuristic classification confidence {profile.classification_confidence:.2f} (not a calibrated probability)"
+            + ("; the request is ambiguous, see the clarification notes." if profile.needs_clarification else "."))
 
 
 def _constraints(prefs: ResolvedPreferences) -> List[str]:

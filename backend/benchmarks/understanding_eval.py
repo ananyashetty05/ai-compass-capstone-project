@@ -47,7 +47,7 @@ CASES: List[Dict[str, Any]] = [
     C("Proofread this paragraph: their going to the store tomorow.", "editing", "general", "simple"),
     C("Write a cover letter for a junior data analyst position, formal tone, under 250 words.", "writing", "business", "moderate", reqs=["length_limit"]),
     C("Write a short story about a lighthouse keeper who discovers a message in a bottle.", "creative", "creative", "simple"),
-    C("Brainstorm ten names for a coffee shop.", "creative", "general", "simple"),
+    C("Brainstorm ten names for a coffee shop.", "naming", "general", "simple"),   # relabelled 2026-12-02: 'naming' (task type creative) was added as its own intent
     # data
     C("Analyse this dataset and identify anomalies:\n" + "\n".join(f"row{i},{i * 3},{i % 4}" for i in range(12)), "data_analysis", "general", "moderate"),
     C("Analyse this dataset, create visualisations and explain the important findings.\n```csv\na,b\n1,2\n3,4\n```", "data_analysis", "general", "moderate", secondary=["reasoning"]),

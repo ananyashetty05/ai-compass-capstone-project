@@ -366,7 +366,6 @@ google:gemini-3.5-live-translate-preview,Gemini 3.5 Live Translate (preview),pub
 anthropic:claude-opus-5-5,Claude Opus 5.5,published,documented,Coding 95.6% · Math 100.0% · Reasoning 90.6%,
 anthropic:claude-sonnet-5-5,Claude Sonnet 5.5,published,documented,Coding 97.8% · Math 100.0% · Reasoning 95.6%,
 openai:o-3,OpenAI: o3,published,unavailable,No verified data,"No dated benchmark result is established for this exact model on a coding, maths or reasoning test."
-openai:gpt-1-image,GPT Image 1,retired,unavailable,No verified data,"No dated benchmark result is established for this exact model on a coding, maths or reasoning test."
 anthropic:claude-4-opus,Claude Opus 4,retired,stale,Math 42.2% · Reasoning 69.2%,
 anthropic:claude-4-sonnet,Claude Sonnet 4,retired,stale,Math 28.9% · Reasoning 66.7%,
 google:gemini-1.1-flash-omni,Google: Gemini Omni 1.1 Flash,retired,unavailable,No verified data,"No dated benchmark result is established for this exact model on a coding, maths or reasoning test."

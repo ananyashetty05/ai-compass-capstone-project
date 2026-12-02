@@ -68,12 +68,18 @@ export function QueryUnderstanding({ engine }: { engine: EngineResult }) {
       <p className="cx-chips">
         <span>Intent · {humanizeToken(p.primary_intent)}</span>
         {p.secondary_intents.map((i) => <span key={i.name}>+ {humanizeToken(i.name)}</span>)}
+        {p.category ? <span>Category · {p.category.label}</span> : null}
         <span>Domain · {humanizeToken(p.domain)}</span>
+        {p.classification_confidence !== undefined ? <span title={p.classification_method}>Confidence · {pct(p.classification_confidence)} (heuristic)</span> : null}
+        {(p.output_modality ?? []).length > 0 ? <span>Output · {(p.output_modality ?? []).map(humanizeToken).join(', ')}</span> : null}
         <span>Complexity · {humanizeToken(p.complexity.category)} ({pct(p.complexity.score)})</span>
         <span>≈ {formatInteger(p.tokens.input_tokens)} in / {formatInteger(p.tokens.output_tokens)} out tokens (estimate)</span>
         {p.structured_output ? <span>Output · {p.structured_output}</span> : null}
         {p.risk.sensitivity !== 'none' ? <span>Sensitivity · {p.risk.sensitivity}</span> : null}
       </p>
+      {(p.keywords ?? []).length > 0 && <p className="cx-chips" aria-label="Detected keywords">{(p.keywords ?? []).map((k) => <span key={k}>{k}</span>)}</p>}
+      {p.required_capabilities.length > 0 && <p className="cx-chips" aria-label="Required capabilities">{p.required_capabilities.map((c) => <span key={c}>Needs · {humanizeToken(c)}</span>)}</p>}
+      {p.normalized_query ? <p className="cx-note">Spelling was corrected before analysis: “{p.normalized_query}”.</p> : null}
       <ul className="cx-bars">
         {comps.map(([k, v]) => (
           <li className="cx-bar" key={k}>

@@ -56,6 +56,8 @@ import { describeError } from '../services/http';
 import { scrollToElement } from '../utils/scroll';
 import { ExampleGallery } from '../components/route/ExampleGallery';
 import { TaskTypeGrid } from '../components/route/TaskTypeGrid';
+import { AutoDetectPanel } from '../components/route/AutoDetectPanel';
+import { useQueryAnalysis } from '../hooks/useQueryAnalysis';
 import { RouteProgress } from '../components/route/RouteProgress';
 import { OBJECTIVES, groupLabel } from '../utils/domain';
 import { formatPercent, formatDuration, formatUsd, toPercent } from '../utils/format';
@@ -87,23 +89,6 @@ const TOOL_TASK_ALIASES: Record<string, string[]> = {
   summarization: ['summarization', 'research', 'writing'],
   reasoning: ['reasoning', 'analysis', 'qa'],
 };
-
-function inferToolTask(query: string): string | null {
-  const text = query.toLowerCase();
-  const intents: Array<[string, RegExp]> = [
-    ['image-generation', /\b(image|illustration|draw|poster|logo|visual)\b/],
-    ['video-generation', /\b(video|film|animation|clip)\b/],
-    ['audio-generation', /\b(audio|music|song|soundtrack|voice)\b/],
-    ['presentation', /\b(presentation|slides?|slide deck)\b/],
-    ['coding', /\b(code|coding|function|program|debug|bug|api|script)\b/],
-    ['research', /\b(research|sources?|citations?|literature|web search)\b/],
-    ['summarization', /\b(summarize|summarise|summary|summarization|summarisation)\b/],
-    ['education', /\b(learn|lesson|tutorial|teach|explain|beginner)\b/],
-    ['analysis', /\b(analy[sz]e|analysis|compare|evaluate|assess)\b/],
-    ['creative', /\b(write|writing|story|essay|article|blog)\b/],
-  ];
-  return intents.find(([, pattern]) => pattern.test(text))?.[0] ?? null;
-}
 
 function getRelevantTools(models: ModelInfo[], task: string | null, query: string): ModelInfo[] {
   if (!task) return [];
@@ -303,10 +288,12 @@ export function RouteQuery() {
   }, [result, optimizedPrompt, push]);
 
   const originalPrompt = query.trim() || result?.query || '';
+  // The task used for tool suggestions comes from the backend (the routed result, or the live analysis of the text as typed); never from a browser-side guess.
+  const liveAnalysis = useQueryAnalysis(query, taskTypeHint, !isRouting);
   const selectedTaskForTools = taskTypeHint
     ?? (query.trim() && result?.query !== query.trim()
-      ? inferToolTask(query)
-      : result?.query_analysis.task_type ?? inferToolTask(query));
+      ? liveAnalysis.analysis?.task_type ?? null
+      : result?.query_analysis.task_type ?? liveAnalysis.analysis?.task_type ?? null);
   const suggestedTools = useMemo(
     () => getRelevantTools(registryModels, selectedTaskForTools, query),
     [registryModels, selectedTaskForTools, query],
@@ -443,6 +430,8 @@ export function RouteQuery() {
             <ExampleGallery onPick={(text) => { setQuery(text); setFieldError(null); }} disabled={isRouting} />
 
             <TaskTypeGrid categories={TASK_CATEGORIES} value={taskTypeHint} onChange={setTaskTypeHint} disabled={isRouting} />
+
+            <AutoDetectPanel state={liveAnalysis} taskTypeHint={taskTypeHint} />
 
             <ConstraintsPanel
               models={selectableModels}
@@ -1048,6 +1037,11 @@ function EcosystemCandidates({ ranking, bestId, suggestedIds, positions }: { pos
   );
 }
 
+function ordinal(n: number): string {
+  const v = n % 100;
+  return `${n}${v >= 11 && v <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th'}`;
+}
+
 function SuggestedFromRanking({ ranking, suggestedIds, positions }: { positions?: Record<string, { position: number; tied: boolean }>; ranking: EngineRankingRow[]; suggestedIds: string[] }) {
   const rows = suggestedIds.map((id) => ranking.find((r) => r.model_id === id)).filter((r): r is EngineRankingRow => !!r);
   return (
@@ -1059,7 +1053,9 @@ function SuggestedFromRanking({ ranking, suggestedIds, positions }: { positions?
           <article key={r.model_id} className="rq-tool-item">
             <div className="rq-tool-icon"><Bot aria-hidden="true" /></div>
             <div className="rq-tool-info">
-              <span className="rq-tool-name">{positionText(positions, r.model_id, r.rank)} {r.model_name}</span>
+              <span className="rq-tool-name" title={positions?.[r.model_id]?.tied ? 'Tied: this product has exactly the same score as at least one other, so they share the position.' : undefined}>
+                {positions?.[r.model_id]?.tied ? `Tied ${ordinal(positions[r.model_id].position)}` : positionText(positions, r.model_id, r.rank)} {r.model_name}
+              </span>
               <span className="rq-tool-provider">{r.provider}</span>
               {r.description ? <p className="rq-tool-desc">{r.description}</p> : null}
             </div>

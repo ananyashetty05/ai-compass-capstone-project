@@ -59,15 +59,18 @@ _CHAT = ("reasoning", "writing", "analysis", "qa", "summarization", "coding", "e
 
 POOL: Tuple[_E, ...] = (
     # ── Conversational AI ───────────────────────────────────────────────────────────────────────────────────────
+    # Web search with cited sources: Claude https://www.anthropic.com/news/web-search (all plans since 2025-05-27); ChatGPT search
+    # https://openai.com/index/introducing-chatgpt-search/ ; Gemini answers with Google Search https://gemini.google/overview/ . Without these tags the three
+    # assistants were scored as unable to research current topics, which they document they can do.
     _E("claude", "Claude", "Anthropic", "conversational", "assistant", "https://claude.ai/",
        "Anthropic's assistant: long documents, careful writing and analysis, coding help.",
-       ("long-context", "writing", "analysis", "reasoning", "coding", "summarization", "document-upload"), caps=_CHAT, pricing="free_tier_limited", api=True),
+       ("long-context", "writing", "analysis", "reasoning", "coding", "summarization", "document-upload", "web-search", "citations"), caps=_CHAT, pricing="free_tier_limited", api=True),
     _E("chatgpt", "ChatGPT", "OpenAI", "conversational", "assistant", "https://chatgpt.com/",
        "OpenAI's general-purpose assistant: chat, reasoning, coding, files, voice and image input.",
-       ("general-purpose", "reasoning", "coding", "writing", "analysis", "multimodal", "voice", "file-analysis"), caps=_CHAT + ("multimodal",), pricing="free_tier_limited", api=True),
+       ("general-purpose", "reasoning", "coding", "writing", "analysis", "multimodal", "voice", "file-analysis", "web-search", "citations"), caps=_CHAT + ("multimodal",), pricing="free_tier_limited", api=True),
     _E("gemini", "Gemini", "Google", "conversational", "assistant", "https://gemini.google.com/",
        "Google's assistant: multimodal input, Google Workspace integration, long context, coding help.",
-       ("multimodal", "long-context", "google-workspace", "reasoning", "coding", "research", "slides", "document-generation"),
+       ("multimodal", "long-context", "google-workspace", "reasoning", "coding", "research", "slides", "document-generation", "web-search"),
        secondary=("document_design", "coding"), caps=_CHAT + ("multimodal", "presentation", "document-generation"), pricing="free_tier_limited", api=True),
     _E("perplexity", "Perplexity", "Perplexity AI", "conversational", "assistant", "https://www.perplexity.ai/",
        "Answer engine with live web search and cited sources.",
@@ -85,29 +88,20 @@ POOL: Tuple[_E, ...] = (
     _E("firefly", "Adobe Firefly", "Adobe", "image", "image_model", "https://firefly.adobe.com/",
        "Adobe's generative image tool, designed for commercial use and integrated with Creative Cloud.",
        ("commercially-safe", "creative-cloud", "design-workflow", "vector", "image-editing", "text-effects"), caps=("image-generation",), pricing="free_tier_limited"),
-    _E("gpt-image-1", "GPT Image 1", "OpenAI", "image", "image_model", "https://platform.openai.com/docs/models/gpt-image-1",
-       "OpenAI's image model: accurate text rendering, instruction following and image editing; available by API.",
-       ("text-rendering", "instruction-following", "image-editing", "api-access", "photorealism"), caps=("image-generation",), api=True),
     _E("midjourney", "Midjourney", "Midjourney", "image", "image_model", "https://www.midjourney.com/",
        "Image generator known for stylised, artistic output.",
        ("artistic", "stylised", "illustration", "concept-art", "aesthetic"), caps=("image-generation",), pricing="paid_subscription"),
-    _E("dall-e-3", "DALL·E 3", "OpenAI", "image", "image_model", "https://openai.com/index/dall-e-3/",
-       "OpenAI's earlier image model with strong prompt adherence.",
-       ("prompt-adherence", "illustration", "text-prompt"), caps=("image-generation",), api=True),
     _E("flux", "FLUX", "Black Forest Labs", "image", "image_model", "https://bfl.ai/",
        "Black Forest Labs' image models; open-weight variants exist.",
        ("photorealism", "prompt-adherence", "open-weights", "api-access", "image-editing"), caps=("image-generation",), weights="open_weights", pricing="pay_as_you_go", api=True),
     # ── Video generation ────────────────────────────────────────────────────────────────────────────────────────
-    _E("sora", "Sora", "OpenAI", "video", "video_model", "https://sora.com/",
-       "OpenAI's text-to-video model.",
-       ("text-to-video", "cinematic", "realism", "storyboard"), caps=("video-generation",)),
     _E("runway-gen-3", "Runway Gen-3", "Runway", "video", "video_model", "https://runwayml.com/",
        "Runway's video model with creative controls for filmmakers.",
        ("text-to-video", "image-to-video", "creative-controls", "film-production", "motion-control"), caps=("video-generation",), pricing="free_tier_limited"),
     _E("kling", "Kling AI", "Kuaishou", "video", "video_model", "https://klingai.com/",
        "Kuaishou's video generator: text-to-video and image-to-video.",
        ("text-to-video", "image-to-video", "realism", "motion"), caps=("video-generation",), pricing="free_tier_limited"),
-    _E("gemini-omni", "Gemini Omni / Veo", "Google", "video", "video_model", "https://deepmind.google/models/veo/",
+    _E("gemini-omni", "Gemini Omni", "Google", "video", "video_model", "https://aistudio.google.com/docs/omni",
        "Google's video generation with native audio.",
        ("text-to-video", "native-audio", "cinematic", "realism"), caps=("video-generation",)),
     _E("higgsfield", "Higgsfield AI", "Higgsfield", "video", "video_model", "https://higgsfield.ai/",
@@ -147,8 +141,8 @@ POOL: Tuple[_E, ...] = (
        ("ui-design", "prototype", "wireframe", "design-system", "collaboration", "mockup"), caps=("design",), pricing="free_tier_limited"),
     _E("canva", "Canva", "Canva", "document_design", "design_tool", "https://www.canva.com/",
        "Design suite with AI tools: presentations, social posts, documents and image generation.",
-       ("slides", "presentation", "poster", "social-media", "templates", "brand-kit", "image-generation", "flyer", "document-generation"),
-       secondary=("image",), caps=("presentation", "design", "document-generation", "image-generation"), pricing="free_tier_limited"),
+       ("slides", "presentation", "poster", "social-media", "templates", "brand-kit", "flyer", "document-generation"),
+       caps=("presentation", "design", "document-generation"), pricing="free_tier_limited"),
     # ── API models & inference ──────────────────────────────────────────────────────────────────────────────────
     _E("huggingface", "Hugging Face", "Hugging Face", "api_models", "model_hub", "https://huggingface.co/models",
        "Model hub and inference providers; the largest open-model catalogue.",
@@ -169,9 +163,6 @@ POOL: Tuple[_E, ...] = (
     _E("cursor", "Cursor", "Anysphere", "coding", "coding_assistant", "https://cursor.com/",
        "AI-first code editor with codebase-aware chat and agent edits.",
        ("ide", "codebase-aware", "multi-file-edit", "agent", "autocomplete", "refactor"), caps=("coding",), pricing="free_tier_limited"),
-    _E("amazon-q", "Amazon Q Developer", "Amazon Web Services", "coding", "coding_assistant", "https://aws.amazon.com/q/developer/",
-       "AWS's coding assistant: code generation, security scanning, and help with AWS services.",
-       ("aws", "cloud", "security-scanning", "ide", "code-transformation", "autocomplete"), caps=("coding",), pricing="free_tier_limited"),
     _E("codex", "Codex", "OpenAI", "coding", "coding_assistant", "https://openai.com/codex/",
        "OpenAI's coding agent for writing, fixing and reviewing code.",
        ("agent", "autonomous-tasks", "code-review", "refactor", "debugging"), caps=("coding",), api=True),
@@ -186,15 +177,11 @@ _ID_PREFIX = "eco/"
 # recommendations through the engine's existing lifecycle filter (lifecycle_status "retired" -> "lifecycle_excluded").
 # slug -> (retired_on, route the entry represents, official source). Dates are the provider's own.
 RETIRED: Dict[str, Tuple[str, str, str]] = {
-    "dall-e-3": ("2026-05-12", "OpenAI API", "https://developers.openai.com/api/docs/deprecations"),
-    "gpt-image-1": ("2026-10-23", "OpenAI API", "https://developers.openai.com/api/docs/deprecations"),
-    "sora": ("2026-04-26", "Sora app and web (the API was retired 2026-09-24)", "https://help.openai.com/en/articles/20001152"),
 }
 
 # Products the provider has closed to new users and is winding down. Treated exactly like a retired entry for routing: kept for history, never recommended.
 # slug -> (closed_on, what closed, official source).
 CLOSED: Dict[str, Tuple[str, str, str]] = {
-    "amazon-q": ("2026-05-15", "new sign-ups closed; editor plugins and paid subscriptions end 2027-04-30", "https://aws.amazon.com/blogs/devops/amazon-q-developer-end-of-support-announcement/"),
 }
 REMOVED = {*RETIRED, *CLOSED}
 
