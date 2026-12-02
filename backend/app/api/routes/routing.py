@@ -74,7 +74,9 @@ def optimize_prompt(req: OptimizePromptRequest):
         mode=result.mode, applied=result.applied, changes=dump["changes"], preserved_constraints=result.preserved_constraints, ambiguities=dump["ambiguities"],
         warnings=result.warnings, intent_preserved=result.intent_preserved, preservation_checks=result.preservation_checks, quality_before=dump["quality_before"],
         quality_after=dump["quality_after"], model_adaptation=result.model_adaptation, isolated_untrusted_blocks=result.isolated_untrusted_blocks,
-        needs_clarification=profile.needs_clarification,
+        needs_clarification=profile.needs_clarification, family=result.family, family_label=result.family_label, detected=result.detected, missing_details=result.missing_details,
+        rubric=result.rubric, score_before=result.score_before, score_after=result.score_after, score_potential=result.score_potential, tokens_before=result.tokens_before,
+        tokens_after=result.tokens_after,
         analysis={"primary_intent": profile.primary_intent, "secondary_intents": [i.name for i in profile.secondary_intents], "complexity": profile.complexity.category,
                   "domain": profile.domain, "sensitivity": profile.risk.sensitivity, "tokens_estimate": profile.tokens.input_tokens})
 

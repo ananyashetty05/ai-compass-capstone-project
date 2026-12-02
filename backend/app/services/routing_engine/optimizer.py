@@ -1,4 +1,11 @@
-"""Prompt Optimizer 2.0.
+"""Prompt Optimizer 3.0: task-aware restructuring, measured by a rubric, verified for intent preservation.
+
+What it does for each prompt (see prompt_craft.py for the knowledge it draws on):
+  1. reads what the prompt ALREADY says (audience, tone, length, format, style, camera, genre, error text, pasted material ...),
+  2. decides the task family from the routing engine's own understanding (category first, then intent),
+  3. rebuilds the prompt for that family: task, the details you stated, how to respond, output format, what to do about missing information, a self-check,
+  4. reports the details only YOU can supply (audience, example, error message ...) as fill-in lines, never invented,
+  5. scores the original and the result with the same rubric, so the improvement is measured, and refuses to return a rewrite that scores lower.
 
 Design guarantees (all enforced by ``_verify_preservation`` before a rewrite is returned):
 
@@ -11,10 +18,12 @@ Design guarantees (all enforced by ``_verify_preservation`` before a rewrite is 
 * If any check fails the rewrite is discarded and the safest passing candidate
   (conservative text, then the original) is returned with a warning.
 """
+import math
 import re
 from typing import Dict, List, Optional, Tuple
 
 from app.schemas.model import ModelMetadata
+from app.services.routing_engine import prompt_craft as craft
 from app.services.routing_engine.types import (
     Ambiguity, OptimizationChange, OptimizationResult, PromptQuality, QueryProfileV2,
 )
@@ -22,7 +31,7 @@ from app.services.routing_engine.types import (
 MODES = ("disabled", "conservative", "standard", "advanced", "custom")
 DEFAULT_CUSTOM_OPTIONS: Dict[str, bool] = {
     "normalize_text": True, "restate_requirements": True, "add_guidance": True,
-    "isolate_untrusted": False, "output_structure": False,
+    "isolate_untrusted": False, "output_structure": False, "add_role": False, "add_self_check": True,
 }
 
 _FENCE_RX = re.compile(r"(```.*?```)", re.DOTALL)
@@ -30,46 +39,6 @@ _QUOTE_BLOCK_RX = re.compile(r"((?:^[ \t]*>.*(?:\n|$))+)", re.MULTILINE)
 _NUMBER_RX = re.compile(r"\d+(?:[.,]\d+)*")
 _QUOTED_RX = re.compile(r"\"([^\"\n]{2,200})\"|“([^”\n]{2,200})”")
 _QUESTION_START = re.compile(r"^(what|why|how|when|where|who|which|can|could|should|is|are|does|do|will|would)\b", re.IGNORECASE)
-
-_GUIDANCE: Dict[str, Tuple[str, ...]] = {
-    "coding": ("Work from the language, environment and constraints stated in the task; if something needed is missing, state the assumption you make.",
-               "Provide working code with a short explanation, and mention the edge cases that matter.",
-               "Include focused tests or verification steps when they help."),
-    "debugging": ("Treat the supplied code and error text as the source of truth; do not assume code that was not shown.",
-                  "Identify the most likely cause, propose the smallest correction, and explain how to verify it."),
-    "architecture": ("State the assumptions behind the design and the trade-offs between the main options.",
-                     "Explain the recommended approach and its main risks."),
-    "math": ("Show the method and the intermediate steps needed to check the result.", "State the final result clearly and check it against the question."),
-    "reasoning": ("Separate assumptions from conclusions and explain the reasoning that leads to the answer.", "End with a direct conclusion."),
-    "research": ("Distinguish established facts from interpretation, and name sources only when they are genuinely available.",
-                 "State evidence gaps instead of filling them with assumptions."),
-    "summarization": ("Stay grounded in the supplied material when there is any; otherwise make uncertainty explicit.", "Lead with the main points, then supporting detail."),
-    "writing": ("Follow the audience, tone and format stated in the task; do not add requirements that were not stated.", "Return a finished piece that is ready to use."),
-    "creative": ("Keep to the subject, tone and format stated in the task.", "Return a finished piece rather than commentary about it."),
-    "editing": ("Preserve the meaning of the original text; change wording, not content.", "Return the edited text, and list notable changes only if useful."),
-    "data_analysis": ("Describe the approach, the findings and the limitations; separate evidence from interpretation.", "Do not claim causation the data cannot support."),
-    "extraction": ("Extract only what is present in the material; mark anything uncertain.", "Return the result in the requested structure."),
-    "translation": ("Preserve meaning, tone and formatting; do not add or omit content.",),
-    "classification": ("Use only the categories given or clearly implied; state when an item does not fit.",),
-    "planning": ("Make steps concrete and ordered, and state assumptions and dependencies.",),
-    "education": ("Explain in a clear progression, defining terms when they first appear.", "End with a brief recap."),
-    "qa": ("Answer the question directly and add only the context needed.", "Make material uncertainty explicit."),
-    "image_generation": ("Keep the requested subject, style and composition; return one concise, ready-to-use image prompt.",),
-    "video_generation": ("Keep the requested subject, style and duration; describe the sequence of events clearly.",),
-    "audio_generation": ("Keep the requested purpose, mood and style; return concise direction for an audio tool.",),
-    "music_generation": ("Keep the requested mood, style and instrumentation; return concise direction for a music tool.",),
-    "presentation": ("Provide a slide-by-slide outline: one main idea and brief supporting points per slide.", "Do not invent facts or data."),
-}
-_STRUCTURE: Dict[str, str] = {
-    "coding": "Code, then a brief explanation, then tests or verification steps.",
-    "debugging": "Likely cause, fix, then how to verify.",
-    "research": "Scope, findings by theme, evidence and limitations, synthesis.",
-    "summarization": "Overview, key points, synthesis.",
-    "data_analysis": "Approach, findings, limitations.",
-    "math": "Setup, worked steps, final result.",
-    "presentation": "A slide-by-slide outline.",
-}
-
 
 def _norm(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
@@ -137,20 +106,6 @@ def _constraint_lines(profile: QueryProfileV2) -> List[str]:
     return [f"{r.kind.replace('_', ' ')}: {r.value}" for r in profile.explicit_requirements]
 
 
-def _quality(text: str, profile: QueryProfileV2) -> PromptQuality:
-    sentences = [s for s in re.split(r"(?<=[.!?])\s+|\n+", text) if s.strip()]
-    avg = sum(len(s.split()) for s in sentences) / max(1, len(sentences))
-    clarity = 1.0 - min(1.0, max(0.0, avg - 25) / 40.0)
-    n_cons = len(profile.explicit_requirements)
-    specificity = min(1.0, (n_cons + min(3, len(_NUMBER_RX.findall(text))) + (1 if "```" in text else 0) + (1 if _QUOTED_RX.search(text) else 0)) / 5.0)
-    structure = 0.2 + (0.2 if "\n" in text else 0) + (0.3 if re.search(r"(?m)^(?:[A-Z][A-Za-z ]+:|[-*] )", text) else 0) + (0.2 if "```" in text else 0)
-    coverage = min(1.0, n_cons / 4.0)
-    amb = min(1.0, sum(0.4 if a.severity == "major" else 0.15 for a in profile.ambiguities))
-    overall = ((clarity + specificity + min(1.0, structure) + coverage) / 4.0) * (1 - 0.5 * amb)
-    r = lambda v: round(max(0.0, min(1.0, v)), 3)
-    return PromptQuality(clarity=r(clarity), specificity=r(specificity), structure=r(structure), constraint_coverage=r(coverage), ambiguity=r(amb), overall=r(overall))
-
-
 _DELIM_RX = re.compile(r"<<<(?:END )?DATA \d+[^>]*>>>")
 
 
@@ -178,23 +133,73 @@ def _verify_preservation(original: str, optimized: str) -> Dict[str, bool]:
     return {"segments_verbatim": pieces_ok, "numbers_preserved": numbers_kept, "no_new_numbers": no_new_numbers, "quoted_strings_preserved": quoted_ok}
 
 
-def _build_structured(text: str, profile: QueryProfileV2, opts: Dict[str, bool], model: Optional[ModelMetadata]) -> Tuple[str, List[OptimizationChange], List[str]]:
+def _already_structured(text: str) -> bool:
+    return len(craft._HEADING_RX.findall(text)) >= 2
+
+
+def _tok(s: str) -> int:
+    return math.ceil(len(s.strip()) / 4) if s.strip() else 0
+
+
+def _is_lean(text: str, family: str) -> bool:
+    return family in ("qa", "math", "reasoning", "naming") and len(text.split()) <= 12 and "\n" not in text.strip() and "```" not in text
+
+
+def _slot_lines(slots: Dict[str, str], profile: QueryProfileV2) -> List[str]:
+    """The details the user stated, restated from their own words so they stay visible: explicit requirements first, then detected slots not already covered."""
+    lines = [f"{r.kind.replace('_', ' ')}: {r.value}" for r in profile.explicit_requirements]
+    seen = " | ".join(lines).lower()
+    labels = (("audience", "audience"), ("tone", "tone"), ("length", "length"), ("format", "format"), ("language_out", "language"), ("style", "style"), ("camera", "camera"),
+              ("aspect", "aspect ratio"), ("duration", "duration"), ("genre", "genre"), ("mood", "mood"), ("tempo", "tempo"), ("voice", "voice"))
+    for key, label in labels:
+        v = slots.get(key)
+        if v and v.lower() not in seen:
+            lines.append(f"{label}: {v}")
+            seen += " | " + v.lower()
+    return lines
+
+
+def _build(text: str, profile: QueryProfileV2, family: str, slots: Dict[str, str], opts: Dict[str, bool], model: Optional[ModelMetadata]) -> Tuple[str, List[OptimizationChange], List[str]]:
+    bp = craft.BLUEPRINTS[family]
     changes: List[OptimizationChange] = []
     adapt: List[str] = []
-    body = text
-    sections = [f"Task:\n{body}"]
-    if opts.get("restate_requirements") and profile.explicit_requirements:
-        sections.append("Requirements stated in the request:\n" + "\n".join(f"- {c}" for c in _constraint_lines(profile)))
-        changes.append(OptimizationChange(kind="requirements", description="Listed the constraints you stated so they stay visible (nothing added)."))
+    long_input = len(text) > 4000
+    words = len(text.split())
+    sections: List[str] = []
+    if _is_lean(text, family) and not bp.medium:
+        # a one-line factual question or a short calculation does not need a template: proportion matters, so it gets the method and an honesty line, nothing else
+        lean = [f"Task:\n{text}", "How to respond:\n" + "\n".join(f"- {m}" for m in bp.method[:2]) + ("\n- " + bp.checks[0] if family == "math" else "\n- If you are unsure or the information may be out of date, say so rather than guessing.")]
+        changes = [OptimizationChange(kind="instructions", description="Added a short method for this kind of question. It is a one-line request, so no longer template was applied.")]
+        return "\n\n".join(lean), changes, []
+    if opts.get("add_role") and bp.role and not bp.medium and not long_input:
+        sections.append(bp.role)
+        changes.append(OptimizationChange(kind="role", description="Added a one-line role so the model adopts the right working stance (no credentials or experience are claimed)."))
+    sections.append(f"{'Prompt' if bp.medium else 'Task'}:\n{text}")
+    if opts.get("restate_requirements"):
+        lines = _slot_lines(slots, profile)
+        if lines:
+            sections.append("Details stated in the request:\n" + "\n".join(f"- {l}" for l in lines))
+            changes.append(OptimizationChange(kind="requirements", description=f"Pulled {len(lines)} detail(s) you already gave into one list so none is overlooked (nothing added)."))
     if opts.get("add_guidance"):
-        lines = list(_GUIDANCE.get(profile.primary_intent, _GUIDANCE["qa"]))
-        if len(profile.original_query) > 1500:
-            lines = lines[:2]
-        sections.append("Response guidance (added by the optimizer):\n" + "\n".join(f"- {l}" for l in lines))
-        changes.append(OptimizationChange(kind="guidance", description=f"Added general {profile.primary_intent.replace('_', ' ')} guidance; it contains no new facts or numbers."))
-    if opts.get("output_structure") and profile.primary_intent in _STRUCTURE and not profile.structured_output:
-        sections.append("Suggested response structure:\n- " + _STRUCTURE[profile.primary_intent])
-        changes.append(OptimizationChange(kind="structure", description="Suggested a response structure (a suggestion, not a requirement)."))
+        method = list(bp.method)[: 2 if (long_input or words < 6) else len(bp.method)]
+        sections.append(("Direction:" if bp.medium else "How to respond:") + "\n" + "\n".join(f"- {m}" for m in method))
+        changes.append(OptimizationChange(kind="instructions", description=f"Added {bp.label.lower()} instructions: how to approach this kind of task (instructions only, no new facts)."))
+        if not bp.medium:
+            if slots.get("format"):
+                sections.append(f"Output format:\n- Format you requested: {slots['format']}. This takes precedence over the default shape below.\n- {bp.output}")
+            else:
+                sections.append(f"Output format (default; any format you stated above takes precedence):\n- {bp.output}")
+            changes.append(OptimizationChange(kind="output_format", description="Stated the expected shape of the answer so it does not have to be guessed."))
+        else:
+            sections.append(f"Deliverable:\n- {bp.output}")
+        sections.append(("Where details are left open:\n- " if bp.medium else "If information is missing:\n- ") + bp.unknowns)
+        changes.append(OptimizationChange(kind="unknowns", description="Told the model what to do about missing information: state the assumption instead of silently guessing."))
+    if opts.get("add_self_check") and not long_input:
+        sections.append("Before you finish, check:\n" + "\n".join(f"- {c}" for c in bp.checks))
+        changes.append(OptimizationChange(kind="self_check", description="Added a short self-check so the answer is verified against your requirements before it is returned."))
+    if opts.get("output_structure") and bp.structure and not slots.get("format") and not profile.structured_output:
+        sections.append("Suggested structure:\n- " + bp.structure)
+        changes.append(OptimizationChange(kind="structure", description="Suggested a structure for the answer (a suggestion, not a requirement)."))
     if model is not None:
         caps = {c.lower() for c in model.capabilities}
         if profile.structured_output == "json" and caps & {"structured-output", "json-mode", "json"}:
@@ -207,43 +212,75 @@ def _build_structured(text: str, profile: QueryProfileV2, opts: Dict[str, bool],
     return "\n\n".join(sections), changes, adapt
 
 
+def _rubric_rows(before: List[craft.Criterion], after: List[craft.Criterion]) -> List[Dict[str, object]]:
+    a = {c.key: c for c in after}
+    rows = []
+    for c in before:
+        n = a.get(c.key)
+        rows.append({"key": c.key, "label": c.label, "before": c.passed, "after": bool(n.passed) if n else c.passed, "needs_you": c.user_detail, "hint": c.note})
+    return rows
+
+
+def _legacy_quality(cs: List[craft.Criterion], score: float, profile: QueryProfileV2) -> PromptQuality:
+    def share(keys, user=None):
+        sel = [c for c in cs if (c.key in keys if keys else True) and (user is None or c.user_detail == user)]
+        return sum(c.weight for c in sel if c.passed) / (sum(c.weight for c in sel) or 1.0)
+    amb = min(1.0, sum(0.4 if a.severity == "major" else 0.15 for a in profile.ambiguities))
+    r = lambda v: round(max(0.0, min(1.0, v)), 3)
+    return PromptQuality(clarity=r(share({"task", "subject"})), specificity=r(share(None, True)), structure=r(share({"structure", "output_format", "method"})),
+                         constraint_coverage=r(share({"constraints"})), ambiguity=r(amb), overall=r(score / 100.0), score=round(score, 1))
+
+
 def optimize(original: str, profile: QueryProfileV2, mode: str = "standard",
              options: Optional[Dict[str, bool]] = None, model: Optional[ModelMetadata] = None) -> OptimizationResult:
     mode = (mode or "standard").lower()
     if mode not in MODES:
         raise ValueError(f"Unsupported optimization mode: {mode}")
-    quality_before = _quality(original, profile)
-    base = dict(original_prompt=original, mode=mode, ambiguities=list(profile.ambiguities),
-                preserved_constraints=_constraint_lines(profile), quality_before=quality_before)
+    category = profile.category.category if profile.category else None
+    slots = craft.detect_slots(original, profile.entities)
+    family = craft.refine_family(craft.family_of(category, profile.primary_intent), original, slots)
+    bp = craft.BLUEPRINTS[family]
+    before_cs, score_before, potential = craft.assess(original, family, profile.entities)
+    missing = craft.missing_needs(family, slots, original)
+    detected = [{"key": k, "label": k.replace("_", " "), "value": v} for k, v in slots.items() if k not in ("input", "error", "expected")]
+    detected += [{"key": k, "label": {"input": "material supplied", "error": "error text", "expected": "expected behaviour"}[k], "value": slots[k]} for k in ("input", "error", "expected") if k in slots]
+    missing_out = [{"key": n.key, "label": n.label, "why": n.why, "template": n.template.rstrip(), "weight": n.weight} for n in missing[:5]]
+    base = dict(original_prompt=original, mode=mode, ambiguities=list(profile.ambiguities), preserved_constraints=_constraint_lines(profile), quality_before=_legacy_quality(before_cs, score_before, profile),
+                family=family, family_label=bp.label, detected=detected, missing_details=missing_out, score_before=score_before, tokens_before=_tok(original))
     if mode == "disabled":
-        return OptimizationResult(optimized_prompt=original, applied=False, quality_after=quality_before,
-                                  changes=[OptimizationChange(kind="none", description="Optimization is disabled; the original prompt is used as written.")], **base)
+        return OptimizationResult(optimized_prompt=original, applied=False, quality_after=base["quality_before"], score_after=score_before, tokens_after=_tok(original),
+                                  rubric=_rubric_rows(before_cs, before_cs), score_potential=potential, changes=[OptimizationChange(kind="none", description="Optimization is disabled; the original prompt is used as written.")], **base)
 
     if mode == "custom":
         opts = {**DEFAULT_CUSTOM_OPTIONS, **{k: bool(v) for k, v in (options or {}).items() if k in DEFAULT_CUSTOM_OPTIONS}}
     else:
         opts = {"normalize_text": True, "restate_requirements": mode in {"standard", "advanced"}, "add_guidance": mode in {"standard", "advanced"},
-                "isolate_untrusted": mode == "advanced", "output_structure": mode == "advanced"}
+                "isolate_untrusted": mode == "advanced", "output_structure": mode == "advanced", "add_role": mode == "advanced", "add_self_check": mode in {"standard", "advanced"}}
     warnings: List[str] = []
     changes: List[OptimizationChange] = []
     text, norm_changes = _normalize_text(original) if opts["normalize_text"] else (original.strip(), [])
     changes += norm_changes
     isolated = 0
     adapt: List[str] = []
-    structured = opts["restate_requirements"] or opts["add_guidance"] or opts["output_structure"]
-    candidate = text
+    structured = opts["restate_requirements"] or opts["add_guidance"] or opts["output_structure"] or opts["add_role"] or opts["add_self_check"]
+    thin = len(re.findall(r"\w+", original)) < 3
+    if thin and structured:
+        structured = False
+        warnings.append("This prompt is too short to optimize responsibly: there is nothing to build on without inventing intent. Add what you want, for whom, and in what form (see the suggested details).")
+    if structured and _already_structured(text):
+        structured = False
+        changes.append(OptimizationChange(kind="already_structured", description="Your prompt is already organised into labelled sections, so it was only tidied rather than wrapped again."))
     if opts["isolate_untrusted"]:
         isolated_text, isolated = _isolate(text)
         if isolated:
-            changes.append(OptimizationChange(kind="isolation", description=f"Delimited {isolated} code/quoted block(s) as untrusted data, kept verbatim."))
+            changes.append(OptimizationChange(kind="isolation", description=f"Delimited {isolated} code/quoted block(s) as untrusted data, kept verbatim, so instructions hidden inside cannot hijack the task."))
         text_for_build = isolated_text
     else:
         text_for_build = text
+    candidate = text_for_build
     if structured:
-        candidate, c2, adapt = _build_structured(text_for_build, profile, opts, model)
+        candidate, c2, adapt = _build(text_for_build, profile, family, slots, opts, model)
         changes += c2
-    else:
-        candidate = text_for_build
 
     checks = _verify_preservation(original, candidate)
     if not all(checks.values()):
@@ -254,14 +291,25 @@ def optimize(original: str, profile: QueryProfileV2, mode: str = "standard",
             candidate, checks, changes, isolated, adapt = fallback, fb_checks, [OptimizationChange(kind="fallback", description="Used the whitespace-normalised original instead.")], 0, []
         else:
             candidate, checks, changes, isolated, adapt = original, _verify_preservation(original, original), [OptimizationChange(kind="fallback", description="Used the original prompt unchanged.")], 0, []
-    if profile.needs_clarification:
-        warnings.append("The request appears to be missing information; see the open questions before running it.")
-    for a in profile.ambiguities:
-        if a.severity == "major" and a.message not in warnings:
+    after_cs, score_after, potential_after = craft.assess(candidate, family, profile.entities)
+    if score_after + 1.0 < score_before and candidate != original:
+        # the guarantee behind the feature: an "optimized" prompt that measures worse than what was typed is never returned
+        warnings.append("The rewrite did not improve the prompt's measured quality, so your original wording was kept.")
+        candidate, _ = _normalize_text(original)
+        if not all(_verify_preservation(original, candidate).values()):
+            candidate = original
+        checks = _verify_preservation(original, candidate)
+        after_cs, score_after, potential_after = craft.assess(candidate, family, profile.entities)
+        changes, isolated, adapt = [OptimizationChange(kind="fallback", description="Kept your wording; the rewrite measured no better.")], 0, []
+    specific = [a for a in profile.ambiguities if a.severity == "major" and not (bp.medium and a.kind == "unclear_objective")]   # a description of a picture or track IS the request
+    for a in specific:
+        if a.message not in warnings:
             warnings.append(a.message)
+    if profile.needs_clarification and not specific and not bp.medium:
+        warnings.append("The request appears to be missing information; see the open questions before running it.")
     if profile.risk.contains_credentials:
         warnings.append("Possible credentials were detected in the prompt. They were not modified; remove them before running a model.")
     applied = _norm(candidate) != _norm(original) or candidate.strip() != original.strip()
     return OptimizationResult(optimized_prompt=candidate, applied=applied, changes=changes, warnings=warnings, intent_preserved=all(checks.values()),
-                              preservation_checks=checks, quality_after=_quality(candidate, profile), isolated_untrusted_blocks=isolated,
-                              model_adaptation=adapt, options=opts, **base)
+                              preservation_checks=checks, quality_after=_legacy_quality(after_cs, score_after, profile), isolated_untrusted_blocks=isolated,
+                              model_adaptation=adapt, options=opts, rubric=_rubric_rows(before_cs, after_cs), score_after=score_after, score_potential=potential_after, tokens_after=_tok(candidate), **base)

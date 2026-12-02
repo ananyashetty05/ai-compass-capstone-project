@@ -1191,3 +1191,50 @@ details.eng-adv > summary:focus-visible { outline: 2px solid var(--color-primary
 
 /* Registry evidence notes are full sentences: unlike other inline notes they must wrap. */
 .cx-note-inline.rq-reg-note { white-space: normal; overflow-wrap: anywhere; }
+
+/* ── Prompt Optimizer 3.0: score meter, missing-detail chips, rubric ───────────────────────────────────────────────────────────────────── */
+.po-score { display: grid; gap: .6rem; padding: 1rem 1.15rem; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--color-surface-muted) 55%, transparent); animation: po-fade 320ms var(--ease-out); }
+.po-score-nums { display: flex; align-items: baseline; flex-wrap: wrap; gap: .55rem; font-variant-numeric: tabular-nums; }
+.po-score-nums svg { width: 1rem; height: 1rem; align-self: center; color: var(--color-text-muted); }
+.po-score-before { font-size: var(--font-size-lg); color: var(--color-text-muted); }
+.po-score-after { font-size: calc(var(--font-size-xl, 1.5rem) * 1.15); line-height: 1; color: var(--color-text-primary); }
+.po-score[data-trend='up'] .po-score-after { color: var(--color-success-text); }
+.po-score-unit { font-size: var(--font-size-sm); color: var(--color-text-muted); }
+.po-score-gain { margin-left: .25rem; padding: .1rem .55rem; border-radius: 999px; font-size: var(--font-size-xs); font-weight: 700; color: var(--color-success-text); background: var(--color-success-subtle); border: 1px solid var(--color-success-border); }
+.po-score-track { position: relative; height: 8px; border-radius: 999px; background: var(--color-surface-muted); overflow: hidden; }
+.po-score-track i { position: absolute; inset: 0 auto 0 0; display: block; border-radius: inherit; transition: width 700ms var(--ease-out); }
+.po-score-potential { background: color-mix(in srgb, var(--color-primary) 18%, transparent); }
+.po-score-after-fill { background: linear-gradient(90deg, var(--color-primary), color-mix(in srgb, var(--color-primary) 55%, #8b5cf6)); }
+.po-score-before-fill { background: color-mix(in srgb, var(--color-text-muted) 55%, transparent); z-index: 2; }
+.po-score-caption { margin: 0; font-size: var(--font-size-xs); color: var(--color-text-muted); }
+.po-score-caption strong { color: var(--color-text-primary); }
+
+.po-missing { padding: 1.1rem 1.25rem; border: 1px dashed var(--color-primary-border, var(--color-border)); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--color-primary) 4%, transparent); animation: po-fade 320ms var(--ease-out); }
+.po-hint-inline { font-size: var(--font-size-xs); color: var(--color-text-muted); }
+.po-detail-chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .65rem; }
+.po-detail-chip { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: .55rem; row-gap: .15rem; padding: .7rem .85rem; text-align: left; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text-primary); transition: border-color var(--duration-base), background var(--duration-base), translate var(--duration-fast) var(--ease-out); }
+.po-detail-chip svg { grid-row: 1 / span 2; width: 1rem; height: 1rem; color: var(--color-primary); }
+.po-detail-chip:hover:not(:disabled) { translate: 0 -1px; border-color: var(--color-primary-border); background: var(--color-primary-subtle); }
+.po-detail-chip:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.po-detail-chip[data-added='true'] { opacity: .65; cursor: default; }
+.po-detail-chip[data-added='true'] svg { color: var(--color-success-text); }
+.po-detail-name { font-size: var(--font-size-sm); font-weight: 650; }
+.po-detail-why { font-size: var(--font-size-xs); color: var(--color-text-muted); line-height: 1.4; }
+
+.po-found { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.po-found-label { display: inline-flex; align-items: center; gap: .4rem; margin-right: .25rem; font-size: var(--font-size-xs); font-weight: 650; letter-spacing: .04em; text-transform: uppercase; color: var(--color-text-muted); }
+.po-found-label svg { width: .9rem; height: .9rem; }
+.po-found-chip { padding: .25rem .7rem; border: 1px solid var(--color-border); border-radius: 999px; font-size: var(--font-size-xs); color: var(--color-text-primary); background: var(--color-surface); }
+.po-found-chip em { font-style: normal; margin-right: .3rem; color: var(--color-text-muted); }
+
+.po-rubric { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .45rem 1.5rem; margin: 0; padding: 0; list-style: none; }
+.po-rubric li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .55rem; padding: .35rem 0; border-bottom: 1px solid var(--color-border-subtle, var(--color-border)); font-size: var(--font-size-sm); }
+.po-rubric-mark svg { width: 1.05rem; height: 1.05rem; display: block; }
+.po-rubric li[data-state='gained'] .po-rubric-mark { color: var(--color-success-text); }
+.po-rubric li[data-state='kept'] .po-rubric-mark { color: var(--color-text-muted); }
+.po-rubric li[data-state='open'] .po-rubric-mark { color: var(--color-warning-text); }
+.po-rubric-label { color: var(--color-text-primary); }
+.po-rubric-note { font-size: var(--font-size-xs); color: var(--color-text-muted); white-space: nowrap; }
+.po-rubric li[data-state='gained'] .po-rubric-note { color: var(--color-success-text); font-weight: 600; }
+.po-rubric li[data-state='open'] .po-rubric-note { color: var(--color-warning-text); }
+@media (prefers-reduced-motion: reduce) { .po-score-track i, .po-detail-chip { transition: none; } }

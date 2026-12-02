@@ -23,12 +23,13 @@ class OptimizerModeTests(unittest.TestCase):
 
     def test_standard_adds_labelled_guidance_and_restates_constraints(self):
         r = opt(self.Q, "standard")
-        self.assertIn("Response guidance (added by the optimizer)", r.optimized_prompt)
+        self.assertIn("How to respond:", r.optimized_prompt)
+        self.assertIn("Before you finish, check:", r.optimized_prompt)
         self.assertIn("programming language: python", r.optimized_prompt)
         self.assertTrue(r.applied)
 
     def test_advanced_adds_structure_suggestion_for_coding(self):
-        self.assertIn("Suggested response structure", opt("Implement binary search in Java.", "advanced").optimized_prompt)
+        self.assertIn("Suggested structure", opt("Implement binary search in Java.", "advanced").optimized_prompt)
 
     def test_custom_respects_options(self):
         r = opt("Implement binary search in Java.", "custom", options={"add_guidance": False, "restate_requirements": False})

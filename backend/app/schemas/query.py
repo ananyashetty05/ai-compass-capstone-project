@@ -73,6 +73,17 @@ class OptimizePromptResponse(BaseModel):
     isolated_untrusted_blocks: int = 0
     needs_clarification: bool = False
     analysis: Dict[str, Any] = {}
+    # Optimizer 3.0 fields
+    family: str = "qa"
+    family_label: str = "Question"
+    detected: List[Dict[str, Any]] = []
+    missing_details: List[Dict[str, Any]] = []
+    rubric: List[Dict[str, Any]] = []
+    score_before: float = 0.0
+    score_after: float = 0.0
+    score_potential: float = 0.0
+    tokens_before: int = 0
+    tokens_after: int = 0
 
 
 class QueryProfile(BaseModel):

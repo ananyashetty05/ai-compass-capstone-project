@@ -50,3 +50,16 @@ Caveats: the held-out set is small and was written by the same author as the tra
 labels are arguable. The training prompts include the app's own example gallery (in-sample by design). The semantic layer adds numpy and a 30 MB model; it is not installed
 on the Vercel deployment unless added to the build, which is why the without-semantic row is reported. Stated confidence is calibrated on out-of-fold data, and on the held-out set it
 averaged 0.89 when right and 0.67 when wrong.
+
+## Prompt Optimizer 3.0
+
+`routing_engine/prompt_craft.py` holds the knowledge (slot detection, one blueprint per task family, the rubric); `routing_engine/optimizer.py` builds and verifies.
+
+1. **Read** what the prompt already states (audience, tone, length, format, style, camera, genre, error text, pasted material).
+2. **Family** from the routing engine's category first, then intent (coding, debugging, writing, summarisation, image, video, music, presentation ...). A coding prompt that describes a failure is refined to debugging.
+3. **Build** per family: task, the details you stated, how to respond, output format, what to do about missing information, a self-check. Advanced adds a role, a suggested structure and data isolation. One-line factual questions get a short form, not a template; already-structured prompts are only tidied; prompts under three words are not inflated.
+4. **Missing details** only the user can supply are returned with a fill-in line and never invented.
+5. **Measure**: one rubric scores the original and the result; `score_potential` is the ceiling if the user adds the missing details. A rewrite that scores lower than the original is discarded.
+6. **Verify**: every word, number, quoted string and code block of the original must survive; the library text contains no digits, so no figure can be invented.
+
+The score measures prompt completeness. It is not a prediction of answer quality. Tests: `tests/test_prompt_optimizer_v3.py` (invariants over the held-out and validation prompts, all modes).

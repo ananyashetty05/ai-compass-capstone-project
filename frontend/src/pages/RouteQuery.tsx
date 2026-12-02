@@ -349,6 +349,17 @@ export function RouteQuery() {
     [result, compareWith],
   );
 
+  const addDetailLine = useCallback((template: string) => {
+    setOptimizedPrompt(prev => {
+      const base = (prev.trim() ? prev : originalPrompt).trimEnd();
+      if (base.includes(template)) return prev;
+      return `${base}\n${template} `;
+    });
+    setPromptEdited(true);
+    setSubmitChoice('optimized');
+    setOptimizerError(null);
+  }, [originalPrompt]);
+
   const optimizerPanel = (
     <PromptOptimizerPanel
       original={originalPrompt}
@@ -365,6 +376,7 @@ export function RouteQuery() {
       copied={copied}
       onOptimize={() => void optimizeCurrentPrompt()}
       onRestore={resetOptimizedPrompt}
+      onAddDetail={addDetailLine}
       onCopy={() => void copyResult(submitChoice === 'original' ? originalPrompt : optimizedPrompt)}
     />
   );

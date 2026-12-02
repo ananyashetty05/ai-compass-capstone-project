@@ -524,8 +524,14 @@ export interface PromptQuality {
   constraint_coverage: number;
   ambiguity: number;
   overall: number;
+  /** Rubric score 0-100 (weighted share of applicable prompt-quality criteria satisfied). */
+  score?: number;
   method: string;
 }
+
+export interface OptimizerRubricRow { key: string; label: string; before: boolean; after: boolean; needs_you: boolean; hint?: string }
+export interface OptimizerDetected { key: string; label: string; value: string }
+export interface OptimizerMissingDetail { key: string; label: string; why: string; template: string; weight?: number }
 
 export interface EngineAmbiguity {
   kind: string;
@@ -553,6 +559,17 @@ export interface OptimizePromptResponse {
   model_adaptation?: string[];
   isolated_untrusted_blocks?: number;
   needs_clarification?: boolean;
+  /** Optimizer 3.0 */
+  family?: string;
+  family_label?: string;
+  detected?: OptimizerDetected[];
+  missing_details?: OptimizerMissingDetail[];
+  rubric?: OptimizerRubricRow[];
+  score_before?: number;
+  score_after?: number;
+  score_potential?: number;
+  tokens_before?: number;
+  tokens_after?: number;
   analysis?: {
     primary_intent: string;
     secondary_intents: string[];

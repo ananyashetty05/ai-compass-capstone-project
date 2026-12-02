@@ -1,17 +1,20 @@
 /**
- * Prompt Optimizer — preview, edit, restore and choose which prompt is submitted.
- * The original is read-only and always one click away; quality figures are heuristic indicators and say so.
+ * Prompt Optimizer: rebuilds the prompt for the kind of task it is, measures the improvement, and shows exactly what is still missing.
+ *
+ * The original is read-only and always one click away. The score is a transparent rubric (every row below it is a pass/fail you can read), applied identically
+ * to the original and the optimized text; it is a measure of how complete the PROMPT is, not a prediction of answer quality, and it says so.
  */
-import { AlertTriangle, Check, CheckCircle2, Clipboard, FileText, Lightbulb, ListChecks, Loader2, RotateCcw, ShieldCheck, Sparkles, Type, Wand2, XCircle } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Check, CheckCircle2, Circle, Clipboard, FileText, Lightbulb, ListChecks, Loader2, PenLine, Plus, RotateCcw, ShieldCheck, Sparkles, Type, UserRound, Wand2, XCircle } from 'lucide-react';
+import { useRef } from 'react';
 import type { ReactNode } from 'react';
-import { humanizeToken, formatPercent } from '../../utils/format';
+import { humanizeToken } from '../../utils/format';
 import type { OptimizationMode, OptimizePromptResponse, SubmitPrompt } from '../../types';
 
 export const OPTIMIZATION_MODES: { value: OptimizationMode; label: string; hint: string }[] = [
   { value: 'disabled', label: 'Off', hint: 'Use your prompt exactly as written.' },
-  { value: 'conservative', label: 'Light', hint: 'Whitespace, capitalisation and punctuation only.' },
-  { value: 'standard', label: 'Standard', hint: 'Adds your stated constraints and short task guidance.' },
-  { value: 'advanced', label: 'Advanced', hint: 'Also isolates pasted code/quotes as data and suggests a structure.' },
+  { value: 'conservative', label: 'Light', hint: 'Tidy spacing, capitalisation and punctuation only. Your wording is untouched.' },
+  { value: 'standard', label: 'Standard', hint: 'Rebuilds the prompt for this kind of task: your details, how to respond, output format, what to do if something is missing, and a self-check.' },
+  { value: 'advanced', label: 'Advanced', hint: 'Everything in Standard, plus a working role, a suggested structure, and pasted code or quotes isolated as data so hidden instructions cannot hijack the task.' },
 ];
 
 interface Props {
@@ -21,6 +24,7 @@ interface Props {
   result: OptimizePromptResponse | null;
   prompt: string;
   onPromptChange: (v: string) => void;
+  onAddDetail: (template: string) => void;
   submit: SubmitPrompt;
   onSubmitChange: (v: SubmitPrompt) => void;
   stale: boolean;
@@ -33,32 +37,64 @@ interface Props {
 }
 
 const CHANGE_ICON: Record<string, ReactNode> = {
-  punctuation: <Type />,
-  requirements: <ListChecks />,
-  guidance: <Lightbulb />,
+  capitalisation: <Type />, punctuation: <Type />, whitespace: <Type />,
+  requirements: <ListChecks />, instructions: <Lightbulb />, output_format: <FileText />, unknowns: <AlertTriangle />,
+  self_check: <CheckCircle2 />, role: <UserRound />, isolation: <ShieldCheck />, structure: <ListChecks />,
+};
+const CHANGE_TITLE: Record<string, string> = {
+  capitalisation: 'Capitalised', punctuation: 'Punctuation', whitespace: 'Tidied spacing', requirements: 'Your details, gathered', instructions: 'How to respond',
+  output_format: 'Output format', unknowns: 'Missing information', self_check: 'Self-check', role: 'Working role', isolation: 'Data isolated', structure: 'Suggested structure',
+  already_structured: 'Already structured', fallback: 'Kept your wording',
 };
 
-function Indicator({ label, before, after }: { label: string; before: number; after: number }) {
-  const up = after > before;
+const pct = (n: number | undefined) => Math.round(Math.max(0, Math.min(100, n ?? 0)));
+
+function ScoreMeter({ before, after, potential }: { before: number; after: number; potential: number }) {
+  const gain = after - before;
   return (
-    <div className="po-indicator" data-trend={up ? 'up' : after < before ? 'down' : 'flat'}>
-      <span className="po-indicator-label">{label}</span>
-      <span className="po-indicator-values"><span>{formatPercent(before, 0)}</span><span aria-hidden="true">→</span><strong>{formatPercent(after, 0)}</strong></span>
-      <span className="po-indicator-bar" aria-hidden="true"><i style={{ width: `${Math.max(0, Math.min(1, after)) * 100}%` }} /></span>
+    <div className="po-score" data-trend={gain > 0.5 ? 'up' : 'flat'} aria-label={`Prompt completeness ${pct(before)} before, ${pct(after)} after, up to ${pct(potential)} with your details`}>
+      <div className="po-score-nums">
+        <span className="po-score-before">{pct(before)}</span>
+        <ArrowRight aria-hidden="true" />
+        <strong className="po-score-after">{pct(after)}</strong>
+        <span className="po-score-unit">/ 100</span>
+        {gain > 0.5 && <span className="po-score-gain">+{pct(gain)}</span>}
+      </div>
+      <div className="po-score-track" aria-hidden="true">
+        <i className="po-score-potential" style={{ width: `${pct(potential)}%` }} />
+        <i className="po-score-before-fill" style={{ width: `${pct(before)}%` }} />
+        <i className="po-score-after-fill" style={{ width: `${pct(after)}%` }} />
+      </div>
+      <p className="po-score-caption">Prompt completeness, measured the same way before and after. {pct(potential) > pct(after) ? <>Up to <strong>{pct(potential)}</strong> once you add the details below.</> : 'Nothing further to add.'}</p>
     </div>
   );
 }
 
 export function PromptOptimizerPanel(p: Props) {
   const r = p.result;
+  const areaRef = useRef<HTMLTextAreaElement | null>(null);
   const edited = !!r && p.prompt !== r.optimized_prompt;
   const tokens = p.prompt.trim() ? Math.ceil(p.prompt.trim().length / 4) : 0;
   const modeHint = OPTIMIZATION_MODES.find((m) => m.value === p.mode)?.hint;
-  const changes = r?.changes ?? [];
+  const changes = (r?.changes ?? []).filter((c) => c.kind !== 'none');
   const adaptation = r?.model_adaptation ?? [];
-  const ambiguities = r?.ambiguities ?? [];
   const warnings = r?.warnings ?? [];
-  const hasReport = !!r && (changes.length > 0 || adaptation.length > 0 || ambiguities.length > 0 || warnings.length > 0);
+  const missing = r?.missing_details ?? [];
+  const detected = r?.detected ?? [];
+  const rubric = r?.rubric ?? [];
+  const hasScore = r?.score_before != null && r?.score_after != null;
+  const unchanged = !!r && r.applied === false && r.mode !== 'disabled';
+
+  const addDetail = (template: string) => {
+    p.onAddDetail(template);
+    requestAnimationFrame(() => {
+      const el = areaRef.current;
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(el.value.length, el.value.length);
+      el.scrollTop = el.scrollHeight;
+    });
+  };
 
   return (
     <section className="po-card" aria-labelledby="optimized-prompt-title">
@@ -66,9 +102,9 @@ export function PromptOptimizerPanel(p: Props) {
         <span className="po-head-icon" aria-hidden="true"><Wand2 /></span>
         <div className="po-head-text">
           <h3 id="optimized-prompt-title">Prompt Optimizer</h3>
-          <p>Preview, edit or restore the prompt before it is used. Your original is never overwritten.</p>
+          <p>Rebuilds your prompt for the kind of task it is, shows what changed and what is still missing. Your original is never overwritten.</p>
         </div>
-        <span className="po-badge" data-ready={!!r}>{r ? humanizeToken(r.method ?? 'optimizer') : 'Not run yet'}</span>
+        <span className="po-badge" data-ready={!!r} title={r ? 'The kind of task the optimizer recognised' : undefined}>{r?.family_label ?? 'Not run yet'}</span>
       </header>
 
       <div className="po-section">
@@ -83,6 +119,8 @@ export function PromptOptimizerPanel(p: Props) {
 
       {p.stale && <p className="po-alert" data-tone="warn" role="status"><AlertTriangle aria-hidden="true" /> The query or mode changed since this prompt was generated. Re-optimize to sync it.</p>}
 
+      {r && hasScore && <ScoreMeter before={r.score_before ?? 0} after={r.score_after ?? 0} potential={r.score_potential ?? r.score_after ?? 0} />}
+
       <div className="po-panes">
         <div className="po-pane">
           <div className="po-pane-head"><span className="po-label">Original</span><span className="po-tag">Read-only</span></div>
@@ -93,36 +131,74 @@ export function PromptOptimizerPanel(p: Props) {
             <label className="po-label" htmlFor="rq-optimized-prompt">Optimized</label>
             {edited ? <span className="po-tag" data-tone="accent">Edited by you</span> : <span className="po-tag">Editable</span>}
           </div>
-          <textarea id="rq-optimized-prompt" className="po-pane-body po-textarea" value={p.prompt} rows={9}
-            onChange={(e) => p.onPromptChange(e.target.value)} placeholder="Click Optimize to generate a task-aware prompt." aria-label="Editable optimized prompt" />
+          <textarea id="rq-optimized-prompt" ref={areaRef} className="po-pane-body po-textarea" value={p.prompt} rows={12}
+            onChange={(e) => p.onPromptChange(e.target.value)} placeholder="Click Optimize to rebuild this prompt for its task." aria-label="Editable optimized prompt" />
         </div>
       </div>
+
+      {unchanged && <p className="po-alert" data-tone="warn" role="status"><AlertTriangle aria-hidden="true" /> The prompt came back unchanged. {warnings[0] ?? 'There was nothing safe to add without inventing intent.'}</p>}
+
+      {missing.length > 0 && (
+        <div className="po-section po-missing">
+          <div className="po-section-head">
+            <h4>Add what only you know</h4>
+            <span className="po-hint-inline">Tap to add a fill-in line to the optimized prompt. The optimizer never guesses these for you.</span>
+          </div>
+          <div className="po-detail-chips">
+            {missing.map((m) => {
+              const present = p.prompt.includes(m.template);
+              return (
+                <button key={m.key} type="button" className="po-detail-chip" data-added={present} onClick={() => addDetail(m.template)} disabled={present || p.busy} title={m.why}>
+                  {present ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}
+                  <span className="po-detail-name">{m.label}</span>
+                  <span className="po-detail-why">{m.why}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {r && (
         <div className="po-section po-report">
           <div className="po-section-head">
             <h4>Optimization report</h4>
             <div className="po-chips">
-              <span data-tone={r.intent_preserved ? 'ok' : 'bad'} title="Checks that your numbers, quoted text and code blocks survived the rewrite"><ShieldCheck aria-hidden="true" /> Intent {r.intent_preserved ? 'preserved' : 'NOT verified'}</span>
-              {r.applied === false && <span>No changes applied</span>}
+              <span data-tone={r.intent_preserved ? 'ok' : 'bad'} title="Checks that your words, numbers, quoted text and code blocks all survived the rewrite"><ShieldCheck aria-hidden="true" /> Intent {r.intent_preserved ? 'preserved' : 'NOT verified'}</span>
               {!!r.isolated_untrusted_blocks && <span>{r.isolated_untrusted_blocks} block(s) isolated as data</span>}
-              {(r.preserved_constraints ?? []).map((c) => <span key={c}>Kept · {c}</span>)}
+              {r.tokens_before != null && r.tokens_after != null && <span title="Rough estimate: about four characters per token">≈ {r.tokens_before} → {r.tokens_after} tokens</span>}
             </div>
           </div>
 
-          {r.preservation_checks && (
-            <ul className="po-checks">
-              {Object.entries(r.preservation_checks).map(([k, v]) => (
-                <li key={k} data-ok={!!v}>{v ? <CheckCircle2 aria-hidden="true" /> : <XCircle aria-hidden="true" />}{humanizeToken(k)}</li>
-              ))}
+          {detected.length > 0 && (
+            <div className="po-found">
+              <span className="po-found-label"><PenLine aria-hidden="true" /> Found in your prompt</span>
+              {detected.map((d) => <span key={d.key} className="po-found-chip"><em>{humanizeToken(d.label)}</em> {d.value}</span>)}
+            </div>
+          )}
+
+          {rubric.length > 0 && (
+            <ul className="po-rubric" aria-label="What a complete prompt contains">
+              {rubric.map((row) => {
+                const state = row.after ? (row.before ? 'kept' : 'gained') : 'open';
+                return (
+                  <li key={row.key} data-state={state}>
+                    <span className="po-rubric-mark" aria-hidden="true">{row.after ? <CheckCircle2 /> : <Circle />}</span>
+                    <span className="po-rubric-label">{row.label}</span>
+                    <span className="po-rubric-note">
+                      {state === 'gained' ? 'added' : state === 'kept' ? 'already there' : row.needs_you ? 'needs your input' : 'not covered'}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           )}
 
-          {hasReport && (
+          {(changes.length > 0 || adaptation.length > 0 || warnings.length > 0 || (r.ambiguities ?? []).length > 0) && (
             <div className="po-boxes">
               {changes.map((c, i) => (
                 <article key={`c${i}`} className="po-box">
-                  <h5><span className="po-box-icon" aria-hidden="true">{CHANGE_ICON[c.kind] ?? <Sparkles />}</span>{humanizeToken(c.kind)}</h5>
+                  <h5><span className="po-box-icon" aria-hidden="true">{CHANGE_ICON[c.kind] ?? <Sparkles />}</span>{CHANGE_TITLE[c.kind] ?? humanizeToken(c.kind)}</h5>
                   <p>{c.description}</p>
                 </article>
               ))}
@@ -132,29 +208,15 @@ export function PromptOptimizerPanel(p: Props) {
                   <p>{a}</p>
                 </article>
               ))}
-              {ambiguities.map((a, i) => (
-                <article key={`m${i}`} className="po-box" data-tone="warn">
-                  <h5><span className="po-box-icon" aria-hidden="true"><AlertTriangle /></span>Needs clarity</h5>
-                  <p>{a.message}{a.clarifying_question ? ` ${a.clarifying_question}` : ''}</p>
-                </article>
-              ))}
               {warnings.map((a, i) => (
                 <article key={`w${i}`} className="po-box" data-tone="warn">
-                  <h5><span className="po-box-icon" aria-hidden="true"><AlertTriangle /></span>Warning</h5>
+                  <h5><span className="po-box-icon" aria-hidden="true"><AlertTriangle /></span>Heads up</h5>
                   <p>{a}</p>
                 </article>
               ))}
             </div>
           )}
-
-          {r.quality_before && r.quality_after && (
-            <div className="po-indicators">
-              <Indicator label="Clarity" before={r.quality_before.clarity} after={r.quality_after.clarity} />
-              <Indicator label="Specificity" before={r.quality_before.specificity} after={r.quality_after.specificity} />
-              <Indicator label="Structure" before={r.quality_before.structure} after={r.quality_after.structure} />
-              <p className="po-footnote">Heuristic prompt indicators, not validated against answer quality.</p>
-            </div>
-          )}
+          <p className="po-footnote">The score measures how complete the prompt is, using the rubric above. It is not a prediction of answer quality.</p>
         </div>
       )}
       {p.error && <p className="po-alert" data-tone="bad" role="alert"><XCircle aria-hidden="true" /> {p.error}</p>}

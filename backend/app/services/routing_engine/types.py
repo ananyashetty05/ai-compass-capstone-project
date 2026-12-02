@@ -180,6 +180,7 @@ class PromptQuality(BaseModel):
     constraint_coverage: float
     ambiguity: float = Field(description="Higher means more ambiguous")
     overall: float
+    score: float = Field(default=0.0, description="Rubric score 0-100: the weighted share of applicable prompt-quality criteria the text satisfies")
     method: str = "heuristic_indicator_not_validated_against_answer_quality"
 
 
@@ -198,8 +199,18 @@ class OptimizationResult(BaseModel):
     quality_after: Optional[PromptQuality] = None
     isolated_untrusted_blocks: int = 0
     model_adaptation: List[str] = []
-    method: str = "task_aware_prompt_optimizer_v2"
+    method: str = "task_aware_prompt_optimizer_v3"
     options: Dict[str, bool] = {}
+    family: str = "qa"
+    family_label: str = "Question"
+    detected: List[Dict[str, str]] = Field(default=[], description="What the prompt already states (audience, tone, length, format, style ...), read from the user's own words")
+    missing_details: List[Dict[str, Any]] = Field(default=[], description="Details only the user can supply, each with a fill-in line; never invented by the optimizer")
+    rubric: List[Dict[str, Any]] = Field(default=[], description="Per-criterion pass/fail for the original and the optimized prompt, scored by the same function")
+    score_before: float = 0.0
+    score_after: float = 0.0
+    score_potential: float = Field(default=0.0, description="Ceiling for this prompt: the score if the user also supplied every missing detail")
+    tokens_before: int = 0
+    tokens_after: int = 0
 
 
 # ── Preferences ──────────────────────────────────────────────────────────────
