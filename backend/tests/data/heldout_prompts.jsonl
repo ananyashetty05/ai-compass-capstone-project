@@ -1,0 +1,70 @@
+{"category": "conversational", "query": "How does a neural network learn from its mistakes?"}
+{"category": "conversational", "query": "Explain how video compression like H.264 reduces file size"}
+{"category": "conversational", "query": "Can you teach me the basics of music theory, like scales and chords?"}
+{"category": "conversational", "query": "Write a toast for my sister's wedding that is funny but heartfelt"}
+{"category": "conversational", "query": "Should I learn Python or JavaScript first as a complete beginner?"}
+{"category": "conversational", "query": "What were the main causes of the French Revolution?"}
+{"category": "conversational", "query": "Give me a week of healthy dinner ideas for two people"}
+{"category": "conversational", "query": "Write lyrics for a ballad about leaving your hometown"}
+{"category": "conversational", "query": "Describe what a photographer does all day"}
+{"category": "conversational", "query": "I'm nervous about my job interview tomorrow, any tips?"}
+{"category": "coding", "query": "Why does my Flask route return a 404 even though the URL looks right?"}
+{"category": "coding", "query": "Write a bash script that backs up my home folder every night"}
+{"category": "coding", "query": "The page freezes whenever I click the submit button, here is the handler code"}
+{"category": "coding", "query": "Convert this Python loop into a list comprehension"}
+{"category": "coding", "query": "I keep getting 'cannot read property of undefined' in my React app"}
+{"category": "coding", "query": "Can you write a regex that matches valid email addresses?"}
+{"category": "coding", "query": "Set up a GitHub Actions workflow that runs my tests on every push"}
+{"category": "coding", "query": "Optimize this SQL join, it takes minutes on a large table"}
+{"category": "coding", "query": "How do I make my Node server handle more requests per second?"}
+{"category": "coding", "query": "Build a REST endpoint that returns the ten latest orders as JSON"}
+{"category": "image", "query": "A cozy cabin in a snowy forest at night, warm light in the windows, digital painting"}
+{"category": "image", "query": "I need a profile picture of a friendly robot for my channel"}
+{"category": "image", "query": "Can you make an image of two cats playing chess?"}
+{"category": "image", "query": "Remove the people from the background of my holiday photo"}
+{"category": "image", "query": "Render a futuristic skyline with flying cars at sunset"}
+{"category": "image", "query": "Give me a cartoon avatar of myself with glasses and a beard"}
+{"category": "image", "query": "Picture an underwater library with glowing fish, make it look like a movie poster"}
+{"category": "image", "query": "Create banner art for my gaming stream, neon style"}
+{"category": "image", "query": "Make a vintage travel poster of Lisbon"}
+{"category": "image", "query": "Sketch a tattoo design of a mountain and a moon"}
+{"category": "video", "query": "Make a ten second video of a cat chasing a laser pointer"}
+{"category": "video", "query": "I want an animated intro for my YouTube channel"}
+{"category": "video", "query": "Generate a time-lapse of a flower blooming"}
+{"category": "video", "query": "Create a cinematic drone shot flying over a rainforest"}
+{"category": "video", "query": "Produce a 15 second advert for my coffee brand with upbeat motion"}
+{"category": "video", "query": "Bring this still photo of a waterfall to life as a looping clip"}
+{"category": "video", "query": "Animate a logo reveal with sparks and a glow"}
+{"category": "video", "query": "Show me a short film scene of two astronauts meeting on Mars"}
+{"category": "video", "query": "Can you generate a reel of a skateboarder doing a trick in slow motion?"}
+{"category": "video", "query": "Make a stop-motion style clip of a paper airplane flying"}
+{"category": "music_voice", "query": "Write me an upbeat pop tune about summer road trips with a catchy chorus"}
+{"category": "music_voice", "query": "I need relaxing background audio for a meditation app, no singing"}
+{"category": "music_voice", "query": "Read this paragraph aloud in a calm British voice"}
+{"category": "music_voice", "query": "Make a theme song for my podcast"}
+{"category": "music_voice", "query": "Turn this recording of my lecture into text"}
+{"category": "music_voice", "query": "Clone my voice so I can narrate my audiobook"}
+{"category": "music_voice", "query": "Generate a jazz piano piece for a rainy evening"}
+{"category": "music_voice", "query": "Dub this video into Spanish with natural-sounding voices"}
+{"category": "music_voice", "query": "A deep movie-trailer voice saying 'in a world without wifi'"}
+{"category": "music_voice", "query": "Compose an epic orchestral cue for a boss fight"}
+{"category": "document_design", "query": "Turn my quarterly results into a slide deck for the board"}
+{"category": "document_design", "query": "Mock up a mobile app screen for tracking water intake"}
+{"category": "document_design", "query": "Make a one-page flyer for our bake sale with our brand colours"}
+{"category": "document_design", "query": "Build a simple website for my photography portfolio"}
+{"category": "document_design", "query": "Draw a flowchart of our customer onboarding process"}
+{"category": "document_design", "query": "Create an infographic about the benefits of sleep"}
+{"category": "document_design", "query": "Design a clean resume template in two columns"}
+{"category": "document_design", "query": "Put together a ten-slide talk about renewable energy for my class"}
+{"category": "document_design", "query": "I need a landing page for my yoga studio's new course"}
+{"category": "document_design", "query": "Lay out a brochure for a local museum"}
+{"category": "api_models", "query": "Which hosted API gives me the cheapest access to open-source LLMs?"}
+{"category": "api_models", "query": "I want to host my own fine-tuned model, where should I run it?"}
+{"category": "api_models", "query": "What's a good embedding model for searching my company's documents?"}
+{"category": "api_models", "query": "Is there one service that lets me call lots of different AI models with one key?"}
+{"category": "api_models", "query": "Where can I download and test open-weight models quickly?"}
+{"category": "api_models", "query": "Which platform has the fastest inference for Llama models?"}
+{"category": "api_models", "query": "Recommend a provider for running models privately inside my own cloud"}
+{"category": "api_models", "query": "I'm building a chatbot and need an LLM API with a generous free tier"}
+{"category": "api_models", "query": "Which model API handles very long documents best for my startup's product?"}
+{"category": "api_models", "query": "Suggest a service to deploy an open-source model behind my own endpoint"}

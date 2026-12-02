@@ -156,6 +156,7 @@ class QueryProfileV2(BaseModel):
     confidence: Dict[str, float] = {}
     user_hint_applied: Optional[str] = None
     analysis_method: str = "lexical_rule_engine_v2"
+    category_votes: Optional[Dict[str, Any]] = Field(default=None, description="How the category was decided: each voter's pick (rules, learned classifier, semantic layer), their agreement and the calibrated combined probability")
     normalized_query: Optional[str] = Field(default=None, description="The text actually analysed when spelling was corrected; null when the query was analysed as typed")
     keywords: List[str] = Field(default=[], description="Words and phrases in the query that triggered the detected intents, category and features")
     entities: List[Dict[str, str]] = Field(default=[], description="Named things found in the query: languages, formats, instruments, quantities ({type, value})")

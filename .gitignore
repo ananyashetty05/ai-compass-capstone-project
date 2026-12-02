@@ -17,3 +17,6 @@ dist/
 # Supplied Epoch AI snapshot files (CC BY 4.0; underlying benchmarks have their own terms). Kept locally, not committed.
 /benchmark_data/
 /AI Models public table.csv
+
+# optional semantic model, fetched by backend/scripts/fetch_semantic_model.py
+backend/app/data/semantic_model/

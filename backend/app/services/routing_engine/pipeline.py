@@ -9,6 +9,7 @@ from app.services import access_category
 from app.services.model_intel import bridge as registry_bridge
 from app.services.routing_engine import access as access_mod, confidence as confidence_mod, counterfactual, explain, provenance as provenance_mod, filtering, observed as observed_mod, optimizer, preferences, scoring, understanding
 from app.services.routing_engine import execution as execution_mod
+from app.services.routing_engine.cells import objective_cells
 from app.services.routing_engine import familiarity as familiarity_mod
 from app.services.routing_engine import registry_discovery, requirements as requirements_mod
 from app.services.task_eval import evidence as task_evidence_mod
@@ -31,6 +32,7 @@ class PipelineRequest(BaseModel):
     submit_prompt: str = "optimized"
     max_cost: Optional[float] = None
     max_latency: Optional[float] = None
+    min_quality: Optional[float] = Field(default=None, ge=0.0, le=1.0, description="Hard floor on task-specific quality evidence (0-1); unknown quality is unverifiable, not compliant")
     require_capabilities: Optional[List[str]] = None
     privacy_requirement: Optional[str] = None
     model_ids: Optional[List[str]] = None
@@ -180,7 +182,7 @@ def run(req: PipelineRequest, *, saved_weights: Optional[Dict[str, float]], user
         stages.append(StageRecord(name="category_resolution", label="Category resolution", status="completed",
                                   detail=f"{profile.category.label} (confidence {profile.category.confidence:.2f}); signals: {', '.join(profile.category.signals) or 'none'}"))
     prefs = tm.run("preference_resolution", "Preference resolution", lambda: preferences.resolve(
-        profile, saved_weights=saved_weights, weight_overrides=req.weight_overrides, max_cost=req.max_cost, max_latency=req.max_latency,
+        profile, saved_weights=saved_weights, weight_overrides=req.weight_overrides, max_cost=req.max_cost, max_latency=req.max_latency, min_quality=req.min_quality,
         require_capabilities=req.require_capabilities, privacy_requirement=req.privacy_requirement, model_ids=req.model_ids,
         preferred_providers=req.preferred_providers, excluded_providers=req.excluded_providers, excluded_model_ids=req.excluded_model_ids,
         max_input_price_per_million=req.max_input_price_per_million, max_output_price_per_million=req.max_output_price_per_million, saved_explicit=saved_explicit, familiarity=familiarity),
@@ -275,6 +277,24 @@ def run(req: PipelineRequest, *, saved_weights: Optional[Dict[str, float]], user
         return passing, excl
     passing, excl = tm.run("hard_constraint_filtering", "Hard-constraint filtering", do_filter, lambda r: f"{len(r[0])} eligible, {len(r[1])} excluded")
     exclusions += excl
+    floor = next((c.value for c in prefs.hard_constraints if c.kind == "min_quality"), None)
+    if floor is not None and passing:
+        # Minimum quality is a HARD constraint, applied before ranking. It reads the same task-specific quality cell the scorer uses (same store, same scope rules);
+        # a candidate whose quality for this task is unknown cannot be shown to meet it, so it is excluded as unverifiable, never assumed to pass.
+        store = evidence_store if evidence_store is not None else scoring.default_store()
+        kept: List[ModelMetadata] = []
+        for m in passing:
+            cell = objective_cells(m, profile, ecosystem=bool(getattr(m, "ecosystem_approved", False)), store=store)["quality"]
+            value = cell.value if cell is not None else None
+            if value is None:
+                exclusions.append(ExclusionRecord(model_id=m.model_id, model_name=m.model_name, provider=m.provider, code="quality_unverifiable", requirement=f"task quality ≥ {floor:g}",
+                                                  reason="No rankable quality evidence exists for this kind of task, so the minimum-quality constraint cannot be verified", permanence="unknown", stage="hard_constraint_filtering"))
+            elif value < floor:
+                exclusions.append(ExclusionRecord(model_id=m.model_id, model_name=m.model_name, provider=m.provider, code="quality_below_minimum", requirement=f"task quality ≥ {floor:g}",
+                                                  reason=f"Task-specific quality evidence is {value:.3f}, below the requested minimum {floor:g}", permanence="temporary", stage="hard_constraint_filtering"))
+            else:
+                kept.append(m)
+        passing = kept
 
     cfg = ScoringConfig()
     rows: List[CandidateScore] = []

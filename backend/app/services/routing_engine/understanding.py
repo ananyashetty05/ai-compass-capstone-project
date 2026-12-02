@@ -14,8 +14,9 @@ Methodology (all deterministic, no external calls):
 """
 import math
 import re
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
+from app.services.routing_engine import ensemble as ensemble_mod
 from app.services.routing_engine.types import (
     Ambiguity, ComplexityAssessment, Intent, QueryProfileV2, Requirement,
     RiskAssessment, RiskIndicator, TokenEstimate,
@@ -108,7 +109,7 @@ INTENT_PATTERNS: Dict[str, List[Tuple["re.Pattern", float]]] = {
     "reasoning": [(_rx(r"\b(why|explain|reason(?:ing)?|analy[sz]e|compare|evaluate|assess|argue|critique|implications?|pros and cons|trade-?offs?|justify|derive|infer|deduce|puzzle|logic(?:al)?)\b"), 0.8)],
     "education": [(_rx(r"\b(teach|lesson|tutorial|beginner|eli5|walk me through|for a (?:child|student|beginner|kid)|quiz me|learn)\b"), 1.2),
                   (_rx(r"\bto an? (?:\w+ )?(?:year[- ]old|child|kid|beginner|novice|layperson)\b"), 1.6)],
-    "qa": [(_rx(r"\b(?:which|what|suggest|recommend|best)\b[^.?!\n]{0,40}\b(?:models?|llms?)\b(?![^.?!\n]{0,40}\b(?:research|papers?|literature|studies|approaches|architectures?|routing)\b)"), 2.2)],
+    "qa": [(_rx(r"\b(?:which|what|suggest|recommend|best)\b[^.?!\n]{0,40}\b(?:models?|llms?|apis?|providers?|platforms?|model hubs?)\b(?![^.?!\n]{0,40}\b(?:research|papers?|literature|studies|approaches|architectures?|routing)\b)"), 2.2)],
     "naming": [(_rx(r"\b(?:suggest|come up with|brainstorm|generate|give me|think of|need|create|propose|find)\b[^.?!\n]{0,30}\b(names?|titles?|taglines?|slogans?|brand names?|domain names?)\b|\b(names?|naming ideas?) (?:for|ideas for) (?:my|our|a|an|the)\b"), 3.0)],
     "structured_output": [(_rx(r"\b(markdown tables?|(?:as|in|into) (?:a )?(?:markdown )?tables?|tabular|(?:valid|well-formed|as|in|return|output|generate)\s+(?:a\s+)?json|json schema|matching (?:the|this|a) schema|(?:as|in|into) yaml|(?:as|in|into) csv)\b"), 3.0)],
     "image_generation": [(_rx(r"\b" + _GEN_VERB + r"\b[^.?!\n]{0,40}\b(image|picture|illustration|logo|poster|photo|icon|artwork|portrait|wallpaper|banner)s?\b"), 3.0),
@@ -118,7 +119,8 @@ INTENT_PATTERNS: Dict[str, List[Tuple["re.Pattern", float]]] = {
                          (_rx(r"\b(?:image|picture|illustration|artwork|render|wallpaper|logo|poster)s?\s+of\b"), 2.2),
                          (_rx(r"\b(?:realistic|photo-?realistic|cartoon|animated|anime|3d|hd)\s+(?:image|picture|photo|illustration|render)s?\b"), 2.2),
                          (_rx(r"\b(?:image|picture|photo|illustration)s?\b[^.?!\n]{0,12}\b(?:realistic|photo-?realistic|cartoon|animated|anime)\b"), 2.2)],
-    "video_generation": [(_rx(r"\b" + _GEN_VERB + r"\b[^.?!\n]{0,40}\b(video|film|animation|clip|animated)\b"), 3.0)],
+    "video_generation": [(_rx(r"\b" + _GEN_VERB + r"\b[^.?!\n]{0,40}\b(video|film|animation|clip|animated|reel|trailer|footage|short film)\b"), 3.0),
+                         (_rx(r"\b(?:animate|turn|convert|make|bring)\b[^.?!\n]{0,40}\b(?:photo(?:graph)?|image|picture|drawing)s?\b[^.?!\n]{0,40}\b(video|clip|animation|movie)\b"), 3.0)],
     "audio_generation": [(_rx(r"\b" + _GEN_VERB + r"\b[^.?!\n]{0,40}\b(audio|voice-?over|sound effects?|narration)\b"), 3.0),
                          (_rx(r"\b(text[- ]to[- ]speech|tts|speech synthesis|voice[- ]?over|synthetic voice|ai voice|voice clon\w+|audiobook)\b"), 1.8),
                          (_rx(r"\b(?:generate|create|make|produce|synthesi[sz]e)\s+(?:a\s+|some\s+)?(speech|spoken audio|voice-?over|narration)\b|\bspeech from (?:this |the |my )?(?:text|script)\b"), 3.0),
@@ -247,6 +249,13 @@ def _score_intents(text: str) -> Dict[str, float]:
             total += min(len(distinct), 2) * weight
         if total > 0:
             raw[name] = total
+    from app.services.routing_engine import ecosystem as _e
+    if _e._BUILD_OBJECT.search(text) and not _MEDIA_OBJECT.search(text):
+        for k in ("image_generation", "video_generation", "audio_generation", "music_generation", "image_editing"):
+            raw.pop(k, None)             # building an app that handles photos or audio is software, not a request for that medium
+    if _e._NEGATED_CODE.search(text):
+        for k in ("coding", "debugging", "tooling", "code_review"):
+            raw.pop(k, None)
     if _TEXT_OBJECT.search(text) and not _MEDIA_OBJECT.search(text):
         for k in ("image_generation", "video_generation", "audio_generation", "music_generation", "image_editing"):
             raw.pop(k, None)             # "write a script for a video" / "a dialogue between a robot and a gardener": text about a medium, not the medium
@@ -666,6 +675,40 @@ def normalize_spelling(text: str) -> Tuple[str, List[Tuple[str, str]]]:
     return re.sub(r"[A-Za-z]{6,}", fix, text), fixes
 
 
+_GENERATIVE_OR_TECH = {"image_generation", "image_editing", "video_generation", "audio_generation", "music_generation", "presentation", "design", "coding", "debugging",
+                       "tooling", "code_review", "architecture", "video_analysis", "image_analysis", "audio_transcription"}
+
+
+def _adapt_intents(category: str, intents: List[Intent], text: str) -> List[Intent]:
+    """The ensemble overruled the phrase rules' category, so the intent list must describe the same request (the caps, modalities and eligibility derive from it)."""
+    names = [i.name for i in intents]
+
+    def one(name: str) -> List[Intent]:
+        rest = [i for i in intents if i.name != name and i.name not in _GENERATIVE_OR_TECH]
+        return [Intent(name=name, score=1.0, registry_tags=list(INTENT_TAGS[name]))] + rest[:2]
+
+    low = text.lower()
+    if category == "image":
+        return one("image_editing" if re.search(r"\b(?:edit|retouch|remove|replace|upscale|colori[sz]e|change)\b", low) else "image_generation")
+    if category == "video":
+        return one("video_generation")
+    if category == "music_voice":
+        if re.search(r"\b(?:transcri\w+|speech[- ]to[- ]text|into text|to text)\b", low):
+            return one("audio_transcription")
+        if re.search(r"\b(?:voice|speech|narrat\w+|read|aloud|dub\w*|speak|say)\b", low) and not re.search(r"\b(?:song|music|tune|beat|track|melody|sing|jingle|soundtrack|lullaby)\b", low):
+            return one("audio_generation")
+        return one("music_generation")
+    if category == "document_design":
+        return one("presentation" if re.search(r"\b(?:slides?|deck|presentation|talk|keynote)\b", low) else "design")
+    if category == "coding":
+        return one("debugging" if "debugging" in names else "coding") if "coding" not in names else intents
+    if category == "api_models":
+        return one("qa")
+    # conversational: drop a generative or technical primary the ensemble disagreed with
+    kept = [i for i in intents if i.name not in _GENERATIVE_OR_TECH]
+    return kept or [Intent(name="qa", score=0.6, registry_tags=list(INTENT_TAGS["qa"]))]
+
+
 # ── public API ───────────────────────────────────────────────────────────────
 
 def analyze(query: str, task_type_hint: Optional[str] = None) -> QueryProfileV2:
@@ -681,6 +724,7 @@ def analyze(query: str, task_type_hint: Optional[str] = None) -> QueryProfileV2:
     words = len(text.split())
 
     intents, intent_conf = _classify_intents(text)
+    rule_intent_names = {i.name for i in intents}          # what the phrase rules themselves found, before any learned voter adjusts the intents
     hint_applied: Optional[str] = None
     if task_type_hint:
         hint = task_type_hint.strip().lower()
@@ -692,6 +736,25 @@ def analyze(query: str, task_type_hint: Optional[str] = None) -> QueryProfileV2:
         rest = [i for i in intents if i.name != forced]
         intents = [Intent(name=forced, score=1.0, registry_tags=list(INTENT_TAGS[forced]))] + rest[:3]
         hint_applied, intent_conf = hint, 0.95
+    votes: Optional[Dict[str, Any]] = None
+    forced_category: Optional[str] = None
+    if not hint_applied:
+        from app.services.routing_engine import ecosystem as _eco
+        rule_scores_all = _eco.rule_scores(text)[0]
+        veto = ["image", "video", "music_voice"] if (_eco._TEXT_OBJECT.search(text) and not _eco._MEDIA_OBJECT.search(text)) else []
+        if (_eco._CONCEPT_LEAD.search(text) and not _eco._CODE_ARTIFACT.search(text)) or _eco._NEGATED_CODE.search(text):
+            veto = veto + ["coding"]            # "explain a deadlock" is a concept question for an assistant; attached code or a verb like fix/write would lift this
+        veto = veto or None
+        votes = ensemble_mod.decide(text, rule_scores_all, exclude=veto)
+        rules_top = max(rule_scores_all, key=lambda c: (rule_scores_all[c], -_eco.CATEGORY_PRIORITY.index(c))) if max(rule_scores_all.values()) > 0 else None
+        # An explicit imperative that the phrase rules matched strongly ("... and prepare a presentation", "create a logo") stands against the learned voters; they may
+        # overrule the rules where the rules are weak or silent, or where the request is a question or a concept lead ("how does a text to speech system work?").
+        explicit_imperative = rules_top is not None and rule_scores_all[rules_top] >= 3.0 and not (_CONCEPT_LEAD.search(text) or "?" in text)
+        baseline = rules_top or "conversational"          # with no rule signal the default category is already conversational: agreeing with it changes nothing
+        if votes["category"] != baseline and votes["override_ok"] and not explicit_imperative and words >= 3:    # one or two words are too short for a learned vote to be trusted
+            forced_category = votes["category"]
+            intents = _adapt_intents(forced_category, intents, text)
+            intent_conf = votes["probability"]
     primary = intents[0].name
     domain, dom_conf = _classify_domain(text)
     in_tokens, tok_method, exact = estimate_tokens(text)
@@ -701,7 +764,7 @@ def analyze(query: str, task_type_hint: Optional[str] = None) -> QueryProfileV2:
     risk = assess_risk(text)
     complexity = _assess_complexity(text, intents, in_tokens, out_tokens, structured, domain, risk.score)
     out_tokens, out_basis = _expected_output_tokens(primary, complexity.score, explicit)
-    ambiguities = _detect_ambiguities(text, words, has_block, intents, explicit)
+    ambiguities = _detect_ambiguities(text, words, has_block, [i for i in intents if i.name in rule_intent_names] or intents, explicit)
     from app.services.routing_engine import audience as audience_mod
     aud = audience_mod.assess(text)
     if aud.ambiguous:
@@ -714,8 +777,8 @@ def analyze(query: str, task_type_hint: Optional[str] = None) -> QueryProfileV2:
     modalities = ["text"]
     for it in intents:
         if it.name in GENERATION_REQUIREMENTS:
-            if primary not in GENERATION_REQUIREMENTS:
-                continue                # a media task mentioned inside a coding/analysis request is a topic, not a hard requirement
+            if primary not in GENERATION_REQUIREMENTS or it.name != primary:
+                continue                # a media task mentioned inside another request, or a second medium, is a topic: only the PRIMARY medium is a hard requirement
             c, m = GENERATION_REQUIREMENTS[it.name]
             caps += [x for x in c if x not in caps]
             modalities = list(m)
@@ -727,7 +790,10 @@ def analyze(query: str, task_type_hint: Optional[str] = None) -> QueryProfileV2:
             modalities = ["audio"]
     if "embedding" in aud.required_model_types and "embedding" not in caps:
         caps.append("embedding")
-    if aud.kind == "developer" and any(i.name in {"coding", "debugging", "architecture"} for i in intents) and "coding" not in caps:
+    # coding is a requirement on the model only when the model itself must write code ("a model for a coding assistant"); a chatbot project that merely
+    # needs an API is not asking for a coding model
+    if aud.kind == "developer" and "coding" not in caps and (primary in {"coding", "debugging", "architecture"} or re.search(
+            r"\b(?:coding|code|programming)\s+(?:assistants?|models?|agents?|copilots?|generation|tools?)\b|\bfor (?:coding|programming)\b", text, re.I)):
         caps.append("coding")
     if complexity.category == "simple" and primary == "math":
         reasoning_req = "light"          # arithmetic or a one-step problem does not need a reasoning model
@@ -760,12 +826,19 @@ def analyze(query: str, task_type_hint: Optional[str] = None) -> QueryProfileV2:
         notes_extra = ""
     from app.services.routing_engine import ecosystem as ecosystem_mod
     intent_category = INTENT_CATEGORY.get(primary) if intents[0].score >= 0.99 and not hint_applied else None
-    category = ecosystem_mod.resolve(text, hint_applied, audience_ambiguous=aud.ambiguous, intent_category=intent_category)
+    category = ecosystem_mod.resolve(text, hint_applied, audience_ambiguous=aud.ambiguous, intent_category=intent_category, forced_category=forced_category,
+                                     forced_reason="learned_ensemble: " + (votes["agreement"] if votes else ""))
     if not hint_applied:
         core = INTENT_CORE_FEATURES.get(primary, ())
         if category.category == "document_design":
             core = tuple(dict.fromkeys(core + ("slides", "ui_design", "web_app", "social_graphic")))     # the artefact-defining features of this category
         category.required_features = [f["feature"] for f in category.features if f["feature"] in core]  # type: ignore[index]
+    medium_category = INTENT_CATEGORY.get(primary)
+    if medium_category and medium_category != category.category and not hint_applied:
+        # e.g. "an Instagram poster with my brand kit": the wording is image-like but the request resolves to Documents & Design. The category is the gate;
+        # a medium requirement from the intent would contradict it, so it is not kept as a hard capability.
+        caps = [c for c in caps if c not in GENERATION_REQUIREMENTS.get(primary, ([], []))[0]]
+        notes.append(f"The request reads like {primary.replace('_', ' ')} but resolves to {category.label}; the category decides eligibility.")
     if category.hint_conflict:
         ambiguities.append(Ambiguity(kind="hint_conflict", severity="minor",
                                      message=f"You selected a task type that routes to {category.label}, but the wording reads like {ecosystem_mod.CATEGORY_LABELS[category.hint_conflict]}. "
@@ -774,15 +847,27 @@ def analyze(query: str, task_type_hint: Optional[str] = None) -> QueryProfileV2:
         ambiguities.append(Ambiguity(kind="category_overlap", severity="minor",
                                      message=f"The request fits {category.label} and also {ecosystem_mod.CATEGORY_LABELS[category.runner_up]}; "
                                              f"{category.label} is used and the other category's best match is not mixed in."))
+    if votes is not None:
+        chosen_p = votes["probabilities"].get(category.category, 0.0)
+        if votes["clarify"] or chosen_p < ensemble_mod.config()[votes["configuration"]]["clarify_below"]:
+            ambiguities.append(Ambiguity(kind="unclear_task_type", severity="major",
+                                         message=f"The wording does not make clear what kind of result you want: the three readings of it disagree and none is confident enough ({chosen_p:.0%} for {category.label}).",
+                                         clarifying_question="Do you want a written answer, code, an image, a video, music or voice, a slide deck or design, or help choosing a model or API?"))
+        elif votes["agreement"].startswith("1 of") and chosen_p < 0.7 and not hint_applied:
+            ambiguities.append(Ambiguity(kind="readings_differ", severity="minor", message=f"Only one of the ways of reading your request points to {category.label} ({votes['agreement']}); check it is what you meant."))
     major = any(a.severity == "major" for a in ambiguities)
-    class_conf = round(intent_conf * (0.6 if major else 1.0), 3)
+    # With the ensemble, the confidence IS the calibrated combined probability of the chosen category; otherwise the rule-margin heuristic remains.
+    base_conf = votes["probabilities"].get(category.category, intent_conf) if votes is not None else intent_conf
+    class_conf = round(min(base_conf * 0.6, 0.45) if major else base_conf, 3)       # a request that must be clarified is never reported as confidently understood
     keywords = _extract_keywords(text, intents, category, category.features)
     if spelling_fixes:
         notes.append("Possible spelling mistakes were read as: " + ", ".join(f"{a} → {b}" for a, b in spelling_fixes) + ".")
     return QueryProfileV2(
         normalized_query=text if spelling_fixes else None,
-        keywords=keywords, entities=_extract_entities(text), output_modality=[_OUTPUT_MODALITY.get(primary, "text")],
-        classification_method=("explicit_user_hint" if hint_applied else "hybrid_rules: phrase rules, then category signals; clarification when ambiguous"),
+        keywords=keywords, entities=_extract_entities(text), output_modality=[_OUTPUT_MODALITY.get(primary, "text")], category_votes=votes,
+        classification_method=("explicit_user_hint" if hint_applied else
+                               ("three-voter ensemble (phrase rules, learned classifier" + (", semantic layer" if votes and votes["configuration"] == "with_semantic" else "") + "); clarification when uncertain" if votes else
+                                "hybrid_rules: phrase rules, then category signals; clarification when ambiguous")),
         classification_confidence=class_conf,
         original_query=query, primary_intent=primary, secondary_intents=intents[1:], intents=intents,
         task_type=INTENT_TASK_TYPE[primary], task_tags=task_tags, domain=domain, domain_confidence=dom_conf,

@@ -125,7 +125,15 @@ def build(profile: QueryProfileV2, prefs: ResolvedPreferences, rows: List[Candid
         unavailable.append("Evidence older than its freshness window was demoted one tier: " + ", ".join(groups["stale"]) + ".")
     facts.append({"type": "data_quality", "missing": top.missing_dimensions, "estimated": groups["unverified_estimate"], "evidence_by_tier": groups, "ranking_objectives": list(pw)})
 
-    conf = f"{sel.confidence_level.capitalize()} decision-reliability index ({sel.confidence_value:.2f}); this is a heuristic index, not a probability of being correct."
+    ranked_objs = [d for d in pw if pw[d] > 0]
+    usable = [d for d in ranked_objs if top.utilities.get(d) is not None]
+    coverage = f"{len(usable)} of {len(ranked_objs)}"
+    facts.append({"type": "evidence_coverage", "ranking_objectives": len(ranked_objs), "usable": len(usable), "missing": [d for d in ranked_objs if d not in usable],
+                  "classification_confidence": profile.classification_confidence})
+    unavailable.append(f"Evidence coverage for {top.model_name}: {coverage} ranking objectives have usable evidence"
+                       + (f" (missing: {', '.join(LABEL[d] for d in ranked_objs if d not in usable)})." if len(usable) < len(ranked_objs) else "."))
+    conf = (f"Understanding of your request: heuristic classification confidence {profile.classification_confidence:.2f} (how sure the system is about WHAT you asked). "
+            f"Ranking: {sel.confidence_level} decision-reliability index ({sel.confidence_value:.2f}); both are heuristic indices, not a probability of being correct.")
     if sel.weight_stability is not None and not tied:
         conf += f" The winner survives {_pct(sel.weight_stability)} of a 10% re-weighting in the least favourable direction (weight stability)."
     if sel.score_margin is not None:

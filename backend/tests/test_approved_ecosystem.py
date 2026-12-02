@@ -100,7 +100,7 @@ class CategoryRoutingTests(unittest.TestCase):
                         if mid.removeprefix("eco/") in eco.REMOVED:        # retired or closed by the provider: kept on record, excluded for that reason in every query
                             self.assertIn("lifecycle_excluded", {e.code for e in r.exclusions if e.model_id == mid})
                         else:
-                            self.assertIn(excluded[mid].code, {"category_mismatch", "subtype_unsupported", "feature_unsupported"})
+                            self.assertIn(excluded[mid].code, {"category_mismatch", "subtype_unsupported", "feature_unsupported", "capability_not_documented"})
 
     def test_music_and_voice_subtypes_are_not_mixed(self):
         song = {c.model_name for c in route("Generate a song with vocals about summer").candidates}

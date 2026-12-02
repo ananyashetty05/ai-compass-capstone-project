@@ -1,0 +1,2 @@
+# Optional semantic layer (see scripts/fetch_semantic_model.py). Adds numpy and a ~30 MB model; the router works without it.
+model2vec>=0.5.0

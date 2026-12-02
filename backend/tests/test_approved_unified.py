@@ -37,7 +37,7 @@ class ExactOrdering(unittest.TestCase):
     def test_a_product_that_does_not_document_the_requested_artefact_is_not_a_candidate(self):
         res = route("Create a presentation for my final-year project.")
         self.assertFalse({"eco/lovable", "eco/figma"} & {c.model_id for c in res.candidates})
-        self.assertIn(("eco/lovable", "feature_unsupported"), {(e.model_id, e.code) for e in res.exclusions})
+        self.assertIn(next(e.code for e in res.exclusions if e.model_id == "eco/lovable"), {"feature_unsupported", "capability_not_documented"})   # either way: not a slide tool
         poster = route("Create an Instagram poster with my brand kit.")
         self.assertEqual([c.model_id for c in poster.candidates], ["eco/canva"])
         dash = route("Design a dashboard.")

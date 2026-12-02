@@ -1,0 +1,20 @@
+{
+ "with_semantic": {
+  "w_rules": 0.5,
+  "w_nb": 0.25,
+  "w_sem": 1.5,
+  "rule_scale": 2.0,
+  "temperature": 1.493,
+  "clarify_below": 0.3,
+  "override_above": 0.3
+ },
+ "without_semantic": {
+  "w_rules": 1.0,
+  "w_nb": 1.0,
+  "w_sem": 0.0,
+  "rule_scale": 2.0,
+  "temperature": 1.2442,
+  "clarify_below": 0.55,
+  "override_above": 0.3
+ }
+}

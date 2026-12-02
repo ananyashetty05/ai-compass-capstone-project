@@ -92,6 +92,9 @@ def _audience_checks(model: ModelMetadata, profile: QueryProfileV2, fail) -> Non
              f"{model.model_name} is an embedding model; it cannot generate answers", "permanent", model_type=model.model_type)
 
 
+ENFORCED_CAPABILITIES = {"image-generation", "video-generation", "audio-generation", "music-generation", "presentation", "embedding"}
+
+
 def _category_checks(model: ModelMetadata, profile: QueryProfileV2, fail) -> None:
     """Approved-ecosystem gate. Runs before scoring, so products from different categories are never ranked against each other.
     Credentials are never consulted: the gate depends only on the resolved category and the product's curated classification."""
@@ -107,6 +110,13 @@ def _category_checks(model: ModelMetadata, profile: QueryProfileV2, fail) -> Non
     if not ecosystem.subtype_ok(model, cat.required_subtype):
         fail("subtype_unsupported", f"{cat.required_subtype} generation requested",
              f"{model.model_name} is not documented for {cat.required_subtype} output", "permanent", required_subtype=cat.required_subtype)
+        return
+    # Only MEDIUM and model-type capabilities are enforced against an approved product's documented list. Skill tags such as "coding" or "reasoning" are
+    # carried by the category and the intent (an inference API is not a coding assistant, yet it can serve a coding project), so they are not gated here.
+    lacking = [c for c in (profile.required_capabilities or []) if c in ENFORCED_CAPABILITIES and c not in {x.lower() for x in (model.capabilities or [])}]
+    if lacking:
+        fail("capability_not_documented", "required capability: " + ", ".join(lacking),
+             f"{model.model_name} does not document {', '.join(lacking)}; an undocumented capability is never assumed to be supported", "permanent", required_capabilities=lacking)
         return
     if cat.required_features and not ecosystem.supports_any_feature(model, cat.features, cat.required_features):
         fail("feature_unsupported", "requested artefact: " + ", ".join(f.replace("_", " ") for f in cat.required_features),

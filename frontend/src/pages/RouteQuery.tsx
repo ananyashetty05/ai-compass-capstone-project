@@ -678,9 +678,24 @@ function RecommendationEmpty() {
   );
 }
 
+/** Products that share the top position (exactly equal scores). The backend decides ties; this only reads its positions. */
+function tiedLeaders(result: RouteResponse): string[] {
+  const pos = result.engine?.positions;
+  const ranking = result.engine?.ranking ?? [];
+  if (!pos) return [];
+  const leaders = ranking.filter((r) => pos[r.model_id]?.tied && pos[r.model_id]?.position === 1);
+  return leaders.length > 1 ? leaders.map((r) => r.model_name) : [];
+}
+
+function joinNames(names: string[]): string {
+  return names.length <= 2 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
 /** For beginners: what the decision means, without scoring vocabulary. States no more than the decision does. */
 function plainSummary(result: RouteResponse): string {
   const name = result.final_model_name;
+  const tied = tiedLeaders(result);
+  if (tied.length > 1) return `${joinNames(tied)} fit your request equally well on the evidence AI Compass has, so none of them is shown as the winner. ${name} is only listed first.`;
   switch (result.engine?.selection.decision_status) {
     case 'indistinguishable': return `Several options fit your request equally well. ${name} is listed first, but that does not make it better than the others tied with it.`;
     case 'needs_clarification': return `Your request could be read in more than one way. ${name} is a provisional suggestion: check it matches what you meant.`;
@@ -692,6 +707,7 @@ function plainSummary(result: RouteResponse): string {
 
 /** The badge never claims more than the decision does: a tie is not a "best match". */
 function recommendationBadge(result: RouteResponse): string {
+  if (tiedLeaders(result).length > 1) return `Tied · ${tiedLeaders(result).length} equal matches`;
   switch (result.engine?.selection.decision_status) {
     case 'indistinguishable': return 'Tied · listed first';
     case 'needs_clarification': return 'Provisional match';
@@ -1017,7 +1033,7 @@ function EcosystemCandidates({ ranking, bestId, suggestedIds, positions }: { pos
       </div>
       <ol className="rq-cand-list">
         {ranking.map((r) => {
-          const tag = r.model_id === bestId ? 'Best match' : suggestedIds.includes(r.model_id) ? 'Suggested' : null;
+          const tag = positions?.[r.model_id]?.tied && positions[r.model_id].position === 1 ? 'Tied best' : r.model_id === bestId ? 'Best match' : suggestedIds.includes(r.model_id) ? 'Suggested' : null;
           const width = top > 0 ? Math.max(4, Math.round((r.score / top) * 100)) : 0;
           return (
             <li key={r.model_id} className="rq-cand-row" data-tag={tag ? tag.toLowerCase().replace(' ', '-') : undefined}>

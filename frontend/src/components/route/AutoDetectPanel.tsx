@@ -44,6 +44,11 @@ export function AutoDetectPanel({ state, taskTypeHint }: Props) {
               {p.explicit_requirements.map((r, i) => <span key={`${r.kind}${i}`} title="Stated in your request">{humanizeToken(r.kind)}: {r.value}</span>)}
             </p>
           )}
+          {p.category_votes && (
+            <p className="cx-note" title={Object.entries(p.category_votes.voters).map(([k, v]) => `${k}: ${v ?? 'no signal'}`).join(' · ')}>
+              Read by {p.category_votes.configuration === 'with_semantic' ? 'phrase rules, a learned classifier and a semantic model' : 'phrase rules and a learned classifier'}: {p.category_votes.agreement} agree on {p.category?.label ?? p.category_votes.category}.
+            </p>
+          )}
           {p.normalized_query && <p className="cx-note">Read with spelling corrected: “{p.normalized_query}”.</p>}
           {p.ambiguities.length > 0 && (
             <ul className="rq-detect-warn">

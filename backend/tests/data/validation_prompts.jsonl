@@ -1,0 +1,56 @@
+{"category": "conversational", "query": "Don't write any code, just explain what a closure is"}
+{"category": "conversational", "query": "I used to play piano; write me a reflection on what that taught me about patience"}
+{"category": "music_voice", "query": "My band needs a track for our demo, can you help?"}
+{"category": "image", "query": "Help me visualize what a dragon sleeping on gold would look like"}
+{"category": "image", "query": "I need pictures for my blog post about hiking"}
+{"category": "video", "query": "Show me a clip of rain on a window"}
+{"category": "coding", "query": "Why is my app so sluggish when many users log in at once?"}
+{"category": "coding", "query": "The login page returns 500 after I changed the database password"}
+{"category": "conversational", "query": "What should I name my golden retriever puppy?"}
+{"category": "conversational", "query": "Can you check whether my argument for this essay holds up?"}
+{"category": "document_design", "query": "Turn these meeting notes into something I can present to the board"}
+{"category": "coding", "query": "Write a function"}
+{"category": "conversational", "query": "Is it better to rent or buy a house in Bangalore?"}
+{"category": "conversational", "query": "Write the lyrics for a rap about recycling"}
+{"category": "conversational", "query": "Make my resume look more professional"}
+{"category": "conversational", "query": "How would a text-to-speech system work internally?"}
+{"category": "conversational", "query": "Explain how image generation models like diffusion work"}
+{"category": "conversational", "query": "Roast my startup idea: an Uber for dog walkers"}
+{"category": "conversational", "query": "what's 15% of 2400"}
+{"category": "coding", "query": "My code works but I want it faster"}
+{"category": "conversational", "query": "Draft something to tell my landlord the heater is broken"}
+{"category": "video", "query": "A 3 minute explainer for kids about volcanoes, animated"}
+{"category": "music_voice", "query": "Voice for my podcast intro, warm and calm"}
+{"category": "conversational", "query": "Translate this"}
+{"category": "conversational", "query": "Which database should I use?"}
+{"category": "image", "query": "Design a logo and write a tagline for my bakery"}
+{"category": "conversational", "query": "What's the difference between weather and climate?"}
+{"category": "conversational", "query": "Write a short bedtime story about a sleepy bear"}
+{"category": "conversational", "query": "Help me figure out how to split rent fairly with two roommates"}
+{"category": "conversational", "query": "Explain the plot of Inception without spoilers"}
+{"category": "conversational", "query": "What does a product manager actually do?"}
+{"category": "conversational", "query": "Write a sarcastic review of Mondays"}
+{"category": "coding", "query": "Here's my SQL, why does it return duplicate rows?"}
+{"category": "coding", "query": "Write a Python class for a bank account with deposit and withdraw"}
+{"category": "coding", "query": "My CSS grid items overlap on small screens"}
+{"category": "coding", "query": "Script to rename all .jpeg files to .jpg in a folder"}
+{"category": "coding", "query": "The app crashes on startup with an out of memory error"}
+{"category": "coding", "query": "Add pagination to my Django list view"}
+{"category": "image", "query": "I want a picture of a samurai cat for my wall"}
+{"category": "image", "query": "Make a cover image for my podcast, minimal, blue tones"}
+{"category": "image", "query": "Turn this selfie into a oil painting"}
+{"category": "image", "query": "Draw a map of a fantasy island"}
+{"category": "video", "query": "Make a clip of a candle flickering in the dark"}
+{"category": "video", "query": "I need a short animated explainer about how rain forms"}
+{"category": "video", "query": "Generate a looping video of falling snow for my screen"}
+{"category": "video", "query": "Create a teaser video for my new app"}
+{"category": "music_voice", "query": "Make me a chill playlist-style beat for coding"}
+{"category": "music_voice", "query": "Say this sentence in a friendly female voice"}
+{"category": "music_voice", "query": "Turn my voice memo into a written transcript"}
+{"category": "music_voice", "query": "Write and sing a song about Mondays"}
+{"category": "document_design", "query": "Make slides from this report for tomorrow's meeting"}
+{"category": "document_design", "query": "Sketch a layout for a news website homepage"}
+{"category": "document_design", "query": "Make a poster for our college fest with the logo and schedule"}
+{"category": "document_design", "query": "Create a pricing page design for my SaaS"}
+{"category": "api_models", "query": "Which AI API should I use for a customer support bot?"}
+{"category": "api_models", "query": "Where can I run Mistral models without managing GPUs?"}

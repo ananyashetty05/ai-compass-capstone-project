@@ -615,6 +615,8 @@ export interface EngineProfile {
   keywords?: string[];
   entities?: Array<{ type: string; value: string }>;
   output_modality?: string[];
+  /** How the category was decided: each method's pick, their agreement and the calibrated combined probability. */
+  category_votes?: { category: string; probability: number; margin: number; agreement: string; configuration: string; voters: Record<string, string | null>; clarify: boolean } | null;
   normalized_query?: string | null;
   classification_method?: string;
   /** Heuristic (not a calibrated probability): rule-score margin, lowered when the request is ambiguous. */

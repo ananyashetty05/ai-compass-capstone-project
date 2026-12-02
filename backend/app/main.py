@@ -15,6 +15,15 @@ def _warm_in_background() -> None:
     """Open database connections and load the catalogue and live registry ahead of the first request (non-blocking, best effort)."""
     import threading
 
+    def work_semantic():
+        try:
+            from app.services.routing_engine import semantic
+            semantic.available()                 # loads the optional model and embeds the training examples once; a no-op when it is not installed
+        except Exception:
+            pass
+
+    threading.Thread(target=work_semantic, name="startup-warm-semantic", daemon=True).start()
+
     def work():
         try:
             if settings.DATABASE_URL:

@@ -35,6 +35,7 @@ _RULES: Dict[str, List[Tuple[str, "re.Pattern", float]]] = {
         ("text_to_video", _rx(r"\b(?:text|image)[- ]to[- ]video\b|\bvideo generat\w+|\bai video\b"), 3.5),
         ("video_noun_phrase", _rx(r"\b(?:cinematic|b-?roll|camera (?:pan|move\w*)|drone shot|tracking shot|slow[- ]motion)\b"), 1.6),
         ("video_of", _rx(r"\bvideos?\s+of\b"), 2.0),
+        ("image_to_video", _rx(r"\b(?:animate|turn|convert|make|bring)\b[^.?!\n]{0,40}\b(?:photo(?:graph)?|image|picture|drawing)s?\b[^.?!\n]{0,40}\b(?:video|clip|animation|movie)\b"), 6.0),
     ],
     "music_voice": [
         ("generate_music", _rx(r"\b" + _GEN + r"\b[^.?!\n]{0,40}\b(?:music|song|soundtrack|melody|beat|jingle|instrumental|track|lo-?fi|tune|composition|symphony|lullaby|anthem|ballad|ringtone|theme song)\b"), 3.5),
@@ -67,6 +68,7 @@ _RULES: Dict[str, List[Tuple[str, "re.Pattern", float]]] = {
         ("api_access", _rx(r"\b(?:llm apis?|model apis?|inference apis?|api keys?|(?:free|cheap|open) (?:\w+\s+){0,2}apis?|through an api|via (?:an? )?api|apis? for (?:models|llms))\b"), 3.5),
         ("inference_platform", _rx(r"\b(?:groq|openrouter|hugging ?face|ai21|together ai|fireworks|replicate|inference providers?|model hub|model router|inference)\b"), 3.5),
         ("open_weights", _rx(r"\b(?:open[- ]weights?|open[- ]source (?:models?|llms?)|self[- ]host\w*|run (?:it |them |models? )?locally|on[- ]prem\w*|(?:i|we)\s+(?:want|need|plan|would like)\s+to\s+fine[- ]?tun\w+|fine[- ]?tun(?:e|ing)\s+(?:my|our|it|them)\b|can (?:i|we) fine[- ]?tune)\b"), 3.0),
+        ("provider_question", _rx(r"\b(?:which|what|recommend|suggest|best)\b[^.?!\n]{0,30}\b(?:providers?|platforms?|model hubs?|inference (?:apis?|services?))\b|\b(?:deploy|host|serve)\w*\b[^.?!\n]{0,30}\b(?:private |dedicated )?(?:model|llm)s?\b[^.?!\n]{0,20}\b(?:endpoint|api)\b|\bprivate (?:model )?endpoints?\b"), 3.5),
         ("integrate_model", _rx(r"\b(?:integrat\w+|plug (?:it )?into|embed (?:it )?(?:in|into)|sdk)\b[^.?!\n]{0,40}\b(?:model|llm|ai)\b|\b(?:model|llm)s?\b[^.?!\n]{0,40}\b(?:integrat\w+|sdk|into my app|for my app|in my app)\b"), 3.0),
         ("unified_api", _rx(r"\b(?:one|single|unified|common)\s+api\b[^.?!\n]{0,40}\b(?:models?|llms?|providers?)\b|\bswitch(?:ing)? between\b[^.?!\n]{0,20}\b(?:models?|providers?|llms?)\b|\bmany (?:models|providers) (?:through|via|with) one\b"), 3.5),
         ("embeddings_rag", _rx(r"\b(?:embeddings?|vector (?:search|database|store)|rerank\w*|rag pipeline)\b"), 2.4),
@@ -147,6 +149,10 @@ _TEXT_OBJECT = _rx(r"\b(?:write|draft|create|compose|generate|produce|prepare|ou
 _MEDIA_OBJECT = _rx(r"\b(?:generate|create|make|produce|draw|render|compose|animate|paint)\s+(?:an?\s+|the\s+|some\s+)?(?:[\w-]+\s+){0,2}?(?:video|clip|animation|image|picture|illustration|logo|poster|song|music|soundtrack|beat|melody|voice-?over|speech|audio)s?\b")
 
 
+_NEGATED_CODE = _rx(r"\b(?:don'?t|do not|no|without|never|skip the)\b[^.?!\n]{0,25}\b(?:code|coding|script|programming|snippets?)\b|\b(?:just|only)\s+(?:explain|describe|tell|list)\b[^.?!\n]{0,30}$")
+_BUILD_OBJECT = _rx(r"\b(?:create|build|make|develop|write|code|implement)\s+(?:me\s+)?(?:an?\s+|the\s+|my\s+)?(?:[\w-]+\s+){0,2}?(?:app|application|bot|chatbot|platform|service|plugin|extension|program|tool|script|api|pipeline|backend|frontend)\b")
+
+
 def _score_category(text: str) -> Tuple[Dict[str, float], Dict[str, List[str]]]:
     scores: Dict[str, float] = {c: 0.0 for c in CATEGORIES}
     signals: Dict[str, List[str]] = {c: [] for c in CATEGORIES}
@@ -188,16 +194,31 @@ def split_satisfiable(category: str, features: List[Dict[str, object]]) -> Tuple
     return keep, dropped
 
 
-def resolve(text: str, hint: Optional[str] = None, *, audience_ambiguous: bool = False, intent_category: Optional[str] = None) -> CategoryResolution:
-    """Pick ONE category. ``hint`` (a UI task-type hint) adds a bounded nudge but can never override explicit query evidence."""
+def rule_scores(text: str) -> Tuple[Dict[str, float], Dict[str, List[str]]]:
+    """The phrase rules' score per category, after their own guards (a text artefact about a medium is not that medium; a concept question that merely
+    names a technology is not a coding request). No hint, no learned vote: this is the rules' opinion alone."""
     scores, signals = _score_category(text)
     if _TEXT_OBJECT.search(text) and not _MEDIA_OBJECT.search(text):
         for media in ("image", "video", "music_voice"):             # "write a script for a video" asks for TEXT about a video
             scores[media] = 0.0
             signals[media] = []
+    if _BUILD_OBJECT.search(text) and not _MEDIA_OBJECT.search(text):
+        for media in ("image", "video", "music_voice"):             # "build an APP that tags uploaded photos" is software; the photos are what the app handles
+            scores[media] = 0.0
+            signals[media] = []
+    if _NEGATED_CODE.search(text):
+        scores["coding"] = 0.0          # "don't write any code, just explain" explicitly asks for no code
+        signals["coding"] = []
     if _CONCEPT_LEAD.search(text) and not _CODE_ARTIFACT.search(text) and signals["coding"] == ["code_words"]:
         scores["coding"] = 0.0          # a conceptual comparison that only NAMES a technology is not a request for a coding assistant
         signals["coding"] = []
+    return scores, signals
+
+
+def resolve(text: str, hint: Optional[str] = None, *, audience_ambiguous: bool = False, intent_category: Optional[str] = None, forced_category: Optional[str] = None,
+            forced_reason: str = "") -> CategoryResolution:
+    """Pick ONE category. ``hint`` (a UI task-type hint) adds a bounded nudge but can never override explicit query evidence."""
+    scores, signals = rule_scores(text)
     hint_map = {"coding": "coding", "image-generation": "image", "video-generation": "video", "audio-generation": "music_voice", "music-generation": "music_voice",
                 "presentation": "document_design", "design": "document_design", "research": "conversational"}
     hinted = hint_map.get(hint or "")
@@ -214,6 +235,10 @@ def resolve(text: str, hint: Optional[str] = None, *, audience_ambiguous: bool =
         # reported signal so the two detectors cannot disagree about what is being made. A confident category rule is never overridden by it.
         scores[intent_category] += 3.0
         signals[intent_category].append("intent_detected")
+    if forced_category in scores and not hinted:
+        # the three-voter ensemble overruled (or filled in for) the phrase rules; recorded as a signal so the explanation can say so
+        scores[forced_category] = max(scores.values()) + 0.01
+        signals[forced_category].append(forced_reason or "learned_ensemble")
     ranked = sorted(CATEGORIES, key=lambda c: (-scores[c], CATEGORY_PRIORITY.index(c)))
     top, second = ranked[0], ranked[1]
     top_score, second_score = scores[top], scores[second]

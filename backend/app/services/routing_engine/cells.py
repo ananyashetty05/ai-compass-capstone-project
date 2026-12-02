@@ -91,10 +91,18 @@ def objective_cells(m: ModelMetadata, profile: QueryProfileV2, *, ecosystem: boo
     src = m.provider_source or m.external_url
     cells: Dict[str, Cell] = {}
 
+    # A PROXY record describes the product's own model family in its PRIMARY role (Gemini's chat models for the conversational category). It says nothing about
+    # the same product in a SECONDARY role (Gemini making slides, Gemini in a coding category), so it is not applied there: that role is UNKNOWN, exactly as it
+    # is for the specialists that compete with it. Without this rule a general assistant out-scored every specialist in their own category only because
+    # reliability and safety proxies existed for it and not for them.
+    secondary_role = bool(ecosystem and profile.category is not None and getattr(m, "ecosystem_category", None) not in (None, profile.category.category))
+
     def rec(metric: str) -> Optional[Cell]:
         # quality evidence is task-specific: the first scope that has records wins (see evidence.quality_scopes); other objectives use the task scope
         for scope in (quality_scopes(profile) if metric == "quality" else [task]):
             rs = records_for(store, m.model_id, scope, metric)
+            if secondary_role:
+                rs = [r for r in rs if r.evidence_class != "PROXY"]
             if rs:
                 return _best_record(metric, rs, policy, today)
         return None

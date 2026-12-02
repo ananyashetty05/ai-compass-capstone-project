@@ -1,0 +1,1272 @@
+{
+  "production_path": true,
+  "pool": "approved_ecosystem",
+  "scenarios": 72,
+  "classification": {
+    "category_accuracy": 1.0,
+    "intent_accuracy": 1.0,
+    "both": 1.0
+  },
+  "constraint_violations": 0,
+  "invalid_capability_picks": 0,
+  "missing_evidence_failures": 0,
+  "determinism": "72/72",
+  "tied_leader_scenarios": 12,
+  "no_eligible_candidate_scenarios": 2,
+  "needs_clarification_scenarios": 2,
+  "winners": {
+    "eco/claude-code": 9,
+    "eco/gemini-omni": 8,
+    "eco/groq": 8,
+    "eco/claude": 7,
+    "eco/nano-banana": 6,
+    "eco/lovable": 6,
+    "eco/suno": 4,
+    "eco/midjourney": 3,
+    "eco/elevenlabs": 3,
+    "eco/gamma": 3,
+    "eco/grok": 2,
+    "eco/lyria": 2,
+    "eco/gemini": 1,
+    "eco/codex": 1,
+    "eco/firefly": 1,
+    "eco/runway-gen-3": 1,
+    "eco/higgsfield": 1,
+    "eco/gpt-live": 1,
+    "eco/canva": 1,
+    "eco/openrouter": 1,
+    "eco/huggingface": 1
+  },
+  "winners_by_category": {
+    "conversational": {
+      "eco/claude": 7,
+      "eco/grok": 2,
+      "eco/gemini": 1
+    },
+    "coding": {
+      "eco/claude-code": 9,
+      "eco/codex": 1
+    },
+    "image": {
+      "eco/nano-banana": 6,
+      "eco/midjourney": 3,
+      "eco/firefly": 1
+    },
+    "video": {
+      "eco/gemini-omni": 8,
+      "eco/runway-gen-3": 1,
+      "eco/higgsfield": 1
+    },
+    "music_voice": {
+      "eco/suno": 4,
+      "eco/elevenlabs": 3,
+      "eco/lyria": 2,
+      "eco/gpt-live": 1
+    },
+    "document_design": {
+      "eco/lovable": 6,
+      "eco/gamma": 3,
+      "eco/canva": 1
+    },
+    "api_models": {
+      "eco/groq": 8,
+      "eco/openrouter": 1,
+      "eco/huggingface": 1
+    }
+  },
+  "latency_ms": {
+    "mean": 150.5,
+    "p95": 9.7,
+    "max": 10346.7
+  },
+  "rows": [
+    {
+      "query": "What is the capital of Australia?",
+      "expected_category": "conversational",
+      "category": "conversational",
+      "intent": "qa",
+      "ok": true,
+      "eligible": 6,
+      "selected": "eco/claude",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Explain how the Krebs cycle produces ATP and why oxygen matters.",
+      "expected_category": "conversational",
+      "category": "conversational",
+      "intent": "reasoning",
+      "ok": true,
+      "eligible": 6,
+      "selected": "eco/gemini",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Write a poem about the first rain after a long summer.",
+      "expected_category": "conversational",
+      "category": "conversational",
+      "intent": "creative",
+      "ok": true,
+      "eligible": 6,
+      "selected": "eco/claude",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Suggest a name for a new line of vegan skincare.",
+      "expected_category": "conversational",
+      "category": "conversational",
+      "intent": "naming",
+      "ok": true,
+      "eligible": 6,
+      "selected": "eco/claude",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Research and compare retrieval-augmented generation with long-context prompting.",
+      "expected_category": "conversational",
+      "category": "conversational",
+      "intent": "research",
+      "ok": true,
+      "eligible": 6,
+      "selected": "eco/claude",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Summarize this report on rural broadband access in five bullet points:\nBroadband",
+      "expected_category": "conversational",
+      "category": "conversational",
+      "intent": "summarization",
+      "ok": true,
+      "eligible": 6,
+      "selected": "eco/grok",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Return these records as a Markdown table: Ana 31 Pune, Ben 25 Delhi, Caro 40 Goa",
+      "expected_category": "conversational",
+      "category": "conversational",
+      "intent": "structured_output",
+      "ok": true,
+      "eligible": 6,
+      "selected": "eco/grok",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Prove that the sum of two odd integers is even.",
+      "expected_category": "conversational",
+      "category": "conversational",
+      "intent": "math",
+      "ok": true,
+      "eligible": 6,
+      "selected": "eco/claude",
+      "status": "qualified",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "What are common side effects of ibuprofen and when should someone see a doctor?",
+      "expected_category": "conversational",
+      "category": "conversational",
+      "intent": "qa",
+      "ok": true,
+      "eligible": 0,
+      "selected": null,
+      "status": "recommended",
+      "tied_leaders": 0,
+      "exclusion_codes": [
+        "category_mismatch",
+        "privacy_unverified"
+      ],
+      "constraints": {
+        "privacy_requirement": "strict"
+      },
+      "deterministic": true
+    },
+    {
+      "query": "Translate 'the meeting starts at nine' into Spanish.",
+      "expected_category": "conversational",
+      "category": "conversational",
+      "intent": "translation",
+      "ok": true,
+      "eligible": 6,
+      "selected": "eco/claude",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Analyse these monthly sales numbers and point out anomalies: 120, 135, 128, 410,",
+      "expected_category": "conversational",
+      "category": "conversational",
+      "intent": "data_analysis",
+      "ok": true,
+      "eligible": 6,
+      "selected": "eco/claude",
+      "status": "needs_clarification",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Write a Python function that removes duplicates from a list while keeping order.",
+      "expected_category": "coding",
+      "category": "coding",
+      "intent": "coding",
+      "ok": true,
+      "eligible": 5,
+      "selected": "eco/claude-code",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Write a SQL query that returns the top three products by revenue for each month.",
+      "expected_category": "coding",
+      "category": "coding",
+      "intent": "coding",
+      "ok": true,
+      "eligible": 5,
+      "selected": "eco/claude-code",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "My script crashes with TypeError: unsupported operand type(s) for +: 'int' and '",
+      "expected_category": "coding",
+      "category": "coding",
+      "intent": "debugging",
+      "ok": true,
+      "eligible": 5,
+      "selected": "eco/claude-code",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Review my pull request for security problems and readability.",
+      "expected_category": "coding",
+      "category": "coding",
+      "intent": "coding",
+      "ok": true,
+      "eligible": 5,
+      "selected": "eco/codex",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Find the race condition in this Python code where two threads increment a shared",
+      "expected_category": "coding",
+      "category": "coding",
+      "intent": "debugging",
+      "ok": true,
+      "eligible": 5,
+      "selected": "eco/claude-code",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Implement an LRU cache in Go with O(1) get and put and unit tests.",
+      "expected_category": "coding",
+      "category": "coding",
+      "intent": "coding",
+      "ok": true,
+      "eligible": 5,
+      "selected": "eco/claude-code",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Refactor this function to remove duplication:\n```python\ndef f(a):\n    return a+1",
+      "expected_category": "coding",
+      "category": "coding",
+      "intent": "coding",
+      "ok": true,
+      "eligible": 5,
+      "selected": "eco/claude-code",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Explain why this SQL query is slow when the table has ten million rows.",
+      "expected_category": "coding",
+      "category": "coding",
+      "intent": "debugging",
+      "ok": true,
+      "eligible": 5,
+      "selected": "eco/claude-code",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Write unit tests for a shopping cart class.",
+      "expected_category": "coding",
+      "category": "coding",
+      "intent": "coding",
+      "ok": true,
+      "eligible": 5,
+      "selected": "eco/claude-code",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Write a Python function that debounces another function.",
+      "expected_category": "coding",
+      "category": "coding",
+      "intent": "coding",
+      "ok": true,
+      "eligible": 0,
+      "selected": null,
+      "status": "recommended",
+      "tied_leaders": 0,
+      "exclusion_codes": [
+        "category_mismatch",
+        "cost_unverifiable"
+      ],
+      "constraints": {
+        "max_cost": 0.5
+      },
+      "deterministic": true
+    },
+    {
+      "query": "Write a small command-line tool in Rust that counts words in a file.",
+      "expected_category": "coding",
+      "category": "coding",
+      "intent": "coding",
+      "ok": true,
+      "eligible": 5,
+      "selected": "eco/claude-code",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Generate an image of a lighthouse at dawn.",
+      "expected_category": "image",
+      "category": "image",
+      "intent": "image_generation",
+      "ok": true,
+      "eligible": 4,
+      "selected": "eco/nano-banana",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Create a minimalist logo for a bakery called Crumb.",
+      "expected_category": "image",
+      "category": "image",
+      "intent": "image_generation",
+      "ok": true,
+      "eligible": 4,
+      "selected": "eco/nano-banana",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Draw a watercolour of a mountain village in the rain.",
+      "expected_category": "image",
+      "category": "image",
+      "intent": "image_generation",
+      "ok": true,
+      "eligible": 4,
+      "selected": "eco/nano-banana",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Make an anime style portrait of a knight.",
+      "expected_category": "image",
+      "category": "image",
+      "intent": "image_generation",
+      "ok": true,
+      "eligible": 4,
+      "selected": "eco/midjourney",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Edit this photograph to remove the background.",
+      "expected_category": "image",
+      "category": "image",
+      "intent": "image_editing",
+      "ok": true,
+      "eligible": 3,
+      "selected": "eco/nano-banana",
+      "status": "needs_clarification",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch",
+        "feature_unsupported"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Generate a photorealistic product photo of a steel water bottle on a wooden tabl",
+      "expected_category": "image",
+      "category": "image",
+      "intent": "image_generation",
+      "ok": true,
+      "eligible": 4,
+      "selected": "eco/nano-banana",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Create concept art of a floating city above the clouds.",
+      "expected_category": "image",
+      "category": "image",
+      "intent": "image_generation",
+      "ok": true,
+      "eligible": 4,
+      "selected": "eco/midjourney",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Generate a poster with readable text that says OPEN MIC NIGHT.",
+      "expected_category": "image",
+      "category": "image",
+      "intent": "image_generation",
+      "ok": true,
+      "eligible": 4,
+      "selected": "eco/firefly",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Design a sticker of a smiling cactus.",
+      "expected_category": "image",
+      "category": "image",
+      "intent": "image_generation",
+      "ok": true,
+      "eligible": 4,
+      "selected": "eco/nano-banana",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Create an illustration for a children's book about a shy dragon.",
+      "expected_category": "image",
+      "category": "image",
+      "intent": "image_generation",
+      "ok": true,
+      "eligible": 4,
+      "selected": "eco/midjourney",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Generate a product advertisement video for a smart water bottle.",
+      "expected_category": "video",
+      "category": "video",
+      "intent": "video_generation",
+      "ok": true,
+      "eligible": 4,
+      "selected": "eco/gemini-omni",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Create a cinematic video concept of a city at night.",
+      "expected_category": "video",
+      "category": "video",
+      "intent": "video_generation",
+      "ok": true,
+      "eligible": 4,
+      "selected": "eco/gemini-omni",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Make a short animated clip of a rocket launch.",
+      "expected_category": "video",
+      "category": "video",
+      "intent": "video_generation",
+      "ok": true,
+      "eligible": 4,
+      "selected": "eco/gemini-omni",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Generate a 10 second video of ocean waves at sunset.",
+      "expected_category": "video",
+      "category": "video",
+      "intent": "video_generation",
+      "ok": true,
+      "eligible": 4,
+      "selected": "eco/gemini-omni",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Create a slow-motion video of a coffee pour.",
+      "expected_category": "video",
+      "category": "video",
+      "intent": "video_generation",
+      "ok": true,
+      "eligible": 4,
+      "selected": "eco/gemini-omni",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Animate a photo of my dog into a short video.",
+      "expected_category": "video",
+      "category": "video",
+      "intent": "video_generation",
+      "ok": true,
+      "eligible": 4,
+      "selected": "eco/runway-gen-3",
+      "status": "insufficient_evidence",
+      "tied_leaders": 3,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Generate a social media reel about a new sneaker drop.",
+      "expected_category": "video",
+      "category": "video",
+      "intent": "video_generation",
+      "ok": true,
+      "eligible": 4,
+      "selected": "eco/higgsfield",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Create a trailer-style video for a fantasy game.",
+      "expected_category": "video",
+      "category": "video",
+      "intent": "video_generation",
+      "ok": true,
+      "eligible": 4,
+      "selected": "eco/gemini-omni",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Make a drone-shot style video of a mountain road.",
+      "expected_category": "video",
+      "category": "video",
+      "intent": "video_generation",
+      "ok": true,
+      "eligible": 4,
+      "selected": "eco/gemini-omni",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Generate a video of a paper boat sailing down a stream.",
+      "expected_category": "video",
+      "category": "video",
+      "intent": "video_generation",
+      "ok": true,
+      "eligible": 4,
+      "selected": "eco/gemini-omni",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Compose a song with vocals about summer.",
+      "expected_category": "music_voice",
+      "category": "music_voice",
+      "intent": "music_generation",
+      "ok": true,
+      "eligible": 3,
+      "selected": "eco/suno",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch",
+        "subtype_unsupported"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Generate an instrumental soundtrack for a study session.",
+      "expected_category": "music_voice",
+      "category": "music_voice",
+      "intent": "music_generation",
+      "ok": true,
+      "eligible": 3,
+      "selected": "eco/lyria",
+      "status": "insufficient_evidence",
+      "tied_leaders": 2,
+      "exclusion_codes": [
+        "category_mismatch",
+        "subtype_unsupported"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Make a lo-fi beat.",
+      "expected_category": "music_voice",
+      "category": "music_voice",
+      "intent": "music_generation",
+      "ok": true,
+      "eligible": 3,
+      "selected": "eco/suno",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch",
+        "subtype_unsupported"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Create background music with piano and strings.",
+      "expected_category": "music_voice",
+      "category": "music_voice",
+      "intent": "music_generation",
+      "ok": true,
+      "eligible": 3,
+      "selected": "eco/lyria",
+      "status": "insufficient_evidence",
+      "tied_leaders": 2,
+      "exclusion_codes": [
+        "category_mismatch",
+        "subtype_unsupported"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Convert this text to speech in a natural voice.",
+      "expected_category": "music_voice",
+      "category": "music_voice",
+      "intent": "audio_generation",
+      "ok": true,
+      "eligible": 3,
+      "selected": "eco/elevenlabs",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch",
+        "feature_unsupported",
+        "subtype_unsupported"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Transcribe this audio recording of a meeting.",
+      "expected_category": "music_voice",
+      "category": "music_voice",
+      "intent": "audio_transcription",
+      "ok": true,
+      "eligible": 2,
+      "selected": "eco/elevenlabs",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch",
+        "feature_unsupported",
+        "subtype_unsupported"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Generate a voice-over narration for my product demo.",
+      "expected_category": "music_voice",
+      "category": "music_voice",
+      "intent": "audio_generation",
+      "ok": true,
+      "eligible": 3,
+      "selected": "eco/elevenlabs",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch",
+        "feature_unsupported",
+        "subtype_unsupported"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Sing a happy birthday song with a female voice.",
+      "expected_category": "music_voice",
+      "category": "music_voice",
+      "intent": "music_generation",
+      "ok": true,
+      "eligible": 3,
+      "selected": "eco/suno",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch",
+        "subtype_unsupported"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Compose a lullaby for my baby.",
+      "expected_category": "music_voice",
+      "category": "music_voice",
+      "intent": "music_generation",
+      "ok": true,
+      "eligible": 3,
+      "selected": "eco/suno",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch",
+        "subtype_unsupported"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Create a voice agent that answers customer calls in real time.",
+      "expected_category": "music_voice",
+      "category": "music_voice",
+      "intent": "qa",
+      "ok": true,
+      "eligible": 4,
+      "selected": "eco/gpt-live",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch",
+        "subtype_unsupported"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Create a ten-slide presentation for my final-year project.",
+      "expected_category": "document_design",
+      "category": "document_design",
+      "intent": "presentation",
+      "ok": true,
+      "eligible": 3,
+      "selected": "eco/gamma",
+      "status": "insufficient_evidence",
+      "tied_leaders": 2,
+      "exclusion_codes": [
+        "capability_not_documented",
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Make a pitch deck for my startup.",
+      "expected_category": "document_design",
+      "category": "document_design",
+      "intent": "presentation",
+      "ok": true,
+      "eligible": 3,
+      "selected": "eco/gamma",
+      "status": "insufficient_evidence",
+      "tied_leaders": 2,
+      "exclusion_codes": [
+        "capability_not_documented",
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Design a dashboard for tracking weekly sales.",
+      "expected_category": "document_design",
+      "category": "document_design",
+      "intent": "design",
+      "ok": true,
+      "eligible": 2,
+      "selected": "eco/lovable",
+      "status": "insufficient_evidence",
+      "tied_leaders": 2,
+      "exclusion_codes": [
+        "category_mismatch",
+        "feature_unsupported"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Create a website prototype for a bookstore.",
+      "expected_category": "document_design",
+      "category": "document_design",
+      "intent": "design",
+      "ok": true,
+      "eligible": 2,
+      "selected": "eco/lovable",
+      "status": "insufficient_evidence",
+      "tied_leaders": 2,
+      "exclusion_codes": [
+        "category_mismatch",
+        "feature_unsupported"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Generate a system architecture diagram for a ride-sharing app.",
+      "expected_category": "document_design",
+      "category": "document_design",
+      "intent": "design",
+      "ok": true,
+      "eligible": 2,
+      "selected": "eco/lovable",
+      "status": "insufficient_evidence",
+      "tied_leaders": 2,
+      "exclusion_codes": [
+        "category_mismatch",
+        "feature_unsupported"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Build me a landing page for my bakery.",
+      "expected_category": "document_design",
+      "category": "document_design",
+      "intent": "design",
+      "ok": true,
+      "eligible": 2,
+      "selected": "eco/lovable",
+      "status": "insufficient_evidence",
+      "tied_leaders": 2,
+      "exclusion_codes": [
+        "category_mismatch",
+        "feature_unsupported"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Create a wireframe for a mobile banking app.",
+      "expected_category": "document_design",
+      "category": "document_design",
+      "intent": "design",
+      "ok": true,
+      "eligible": 2,
+      "selected": "eco/lovable",
+      "status": "insufficient_evidence",
+      "tied_leaders": 2,
+      "exclusion_codes": [
+        "category_mismatch",
+        "feature_unsupported"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Create an Instagram poster with my brand kit.",
+      "expected_category": "document_design",
+      "category": "document_design",
+      "intent": "image_generation",
+      "ok": true,
+      "eligible": 1,
+      "selected": "eco/canva",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch",
+        "feature_unsupported"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Design a slide deck outline for a quarterly business review.",
+      "expected_category": "document_design",
+      "category": "document_design",
+      "intent": "presentation",
+      "ok": true,
+      "eligible": 3,
+      "selected": "eco/gamma",
+      "status": "insufficient_evidence",
+      "tied_leaders": 2,
+      "exclusion_codes": [
+        "capability_not_documented",
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Make a no-code web app for tracking gym workouts.",
+      "expected_category": "document_design",
+      "category": "document_design",
+      "intent": "coding",
+      "ok": true,
+      "eligible": 2,
+      "selected": "eco/lovable",
+      "status": "insufficient_evidence",
+      "tied_leaders": 2,
+      "exclusion_codes": [
+        "category_mismatch",
+        "feature_unsupported"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Which free LLM API should I use for my chatbot project?",
+      "expected_category": "api_models",
+      "category": "api_models",
+      "intent": "qa",
+      "ok": true,
+      "eligible": 4,
+      "selected": "eco/groq",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "I need an open-source model I can self-host and fine-tune.",
+      "expected_category": "api_models",
+      "category": "api_models",
+      "intent": "qa",
+      "ok": true,
+      "eligible": 4,
+      "selected": "eco/groq",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "I'm building an app and want one API to switch between many models.",
+      "expected_category": "api_models",
+      "category": "api_models",
+      "intent": "coding",
+      "ok": true,
+      "eligible": 4,
+      "selected": "eco/openrouter",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Suggest an embedding model for semantic search in my college project.",
+      "expected_category": "api_models",
+      "category": "api_models",
+      "intent": "qa",
+      "ok": true,
+      "eligible": 1,
+      "selected": "eco/huggingface",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "capability_not_documented",
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Which inference API has the lowest latency for open-weight models?",
+      "expected_category": "api_models",
+      "category": "api_models",
+      "intent": "qa",
+      "ok": true,
+      "eligible": 4,
+      "selected": "eco/groq",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "I want to run open-source models through an API for my startup's chatbot.",
+      "expected_category": "api_models",
+      "category": "api_models",
+      "intent": "coding",
+      "ok": true,
+      "eligible": 4,
+      "selected": "eco/groq",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Recommend a model hub where I can find and fine-tune open models.",
+      "expected_category": "api_models",
+      "category": "api_models",
+      "intent": "qa",
+      "ok": true,
+      "eligible": 4,
+      "selected": "eco/groq",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Which provider lets me deploy a private model endpoint for my team?",
+      "expected_category": "api_models",
+      "category": "api_models",
+      "intent": "qa",
+      "ok": true,
+      "eligible": 4,
+      "selected": "eco/groq",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "I need a long-context model API for processing contracts in my app.",
+      "expected_category": "api_models",
+      "category": "api_models",
+      "intent": "coding",
+      "ok": true,
+      "eligible": 4,
+      "selected": "eco/groq",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    },
+    {
+      "query": "Suggest a cheap LLM API I can call from my Python backend.",
+      "expected_category": "api_models",
+      "category": "api_models",
+      "intent": "qa",
+      "ok": true,
+      "eligible": 4,
+      "selected": "eco/groq",
+      "status": "insufficient_evidence",
+      "tied_leaders": 1,
+      "exclusion_codes": [
+        "category_mismatch"
+      ],
+      "constraints": {},
+      "deterministic": true
+    }
+  ],
+  "not_measured": [
+    "answer quality of any recommended product",
+    "real latency or spend",
+    "user satisfaction"
+  ]
+}

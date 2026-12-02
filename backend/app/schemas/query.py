@@ -25,6 +25,7 @@ class QueryRequest(BaseModel):
     # Hard constraints (request level)
     max_cost: Optional[float] = Field(default=None, gt=0, description="USD per request, estimated from published prices and estimated tokens")
     max_latency: Optional[float] = Field(default=None, gt=0, description="Seconds")
+    min_quality: Optional[float] = Field(default=None, ge=0, le=1, description="Hard floor on the task-specific quality evidence (0-1). A candidate whose quality for this kind of task is unknown cannot be shown to meet it and is excluded")
     require_capabilities: Optional[List[str]] = Field(default=None, max_length=32)
     privacy_requirement: Optional[str] = Field(default=None, pattern="^(standard|strict)$",
                                                description="strict excludes models without documented data-handling metadata")

@@ -45,7 +45,7 @@ def normalize_weights(supplied: Optional[Dict[str, Any]]) -> Dict[str, float]:
 
 
 def resolve(profile: QueryProfileV2, *, saved_weights: Optional[Dict[str, Any]] = None, weight_overrides: Optional[Dict[str, Any]] = None,
-            max_cost: Optional[float] = None, max_latency: Optional[float] = None, require_capabilities: Optional[List[str]] = None,
+            max_cost: Optional[float] = None, max_latency: Optional[float] = None, min_quality: Optional[float] = None, require_capabilities: Optional[List[str]] = None,
             privacy_requirement: Optional[str] = None, model_ids: Optional[List[str]] = None,
             preferred_providers: Optional[List[str]] = None, excluded_providers: Optional[List[str]] = None,
             excluded_model_ids: Optional[List[str]] = None, max_input_price_per_million: Optional[float] = None,
@@ -138,6 +138,8 @@ def resolve(profile: QueryProfileV2, *, saved_weights: Optional[Dict[str, Any]] 
         hard.append(HardConstraint(kind="max_output_price_per_million", value=max_output_price_per_million, source="request"))
     if max_latency is not None:
         hard.append(HardConstraint(kind="max_latency_seconds", value=max_latency, source="request"))
+    if min_quality is not None:
+        hard.append(HardConstraint(kind="min_quality", value=min_quality, source="request"))
     if require_capabilities:
         hard.append(HardConstraint(kind="require_capabilities", value=list(require_capabilities), source="request"))
     if privacy_requirement == "strict":
